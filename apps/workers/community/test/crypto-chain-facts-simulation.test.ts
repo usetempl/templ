@@ -53,7 +53,7 @@ const SCENARIOS = [
   "choose-wallet", "need-address", "need-explorer",
   "unavailable", "not-found", "refused", "timeout", "busy",
   "unlinked", "revoked", "newer", "edited", "repeats-target", "unsupported-figure",
-  "flag-off", "other-room",
+  "flag-off", "other-room", "revised", "latest-follow-up",
 ] as const;
 type Scenario = (typeof SCENARIOS)[number];
 
@@ -131,6 +131,12 @@ async function runDesk(draw: Rng, scenario: Scenario) {
       ask(2, CRYPTO_LOOKUP_REPLIES["choose-network"], bot),
       ask(3, draw.pick(["Ethereum", "on ethereum", "Ethereum mainnet"])),
     );
+  } else if (scenario === "latest-follow-up") {
+    verified = [{ chain, address: address(draw, chain) }];
+    target = verified[0].address;
+    messages.push(ask(1, `What activity is visible in my verified ${NAME[chain]} wallet?`),
+      ask(2, "The recent wallet activity is available.", bot),
+      ask(3, "Please check the latest transaction in that wallet."));
   } else if (scenario === "choose-wallet") {
     verified = draw.shuffle(["bitcoin", "ethereum", "solana"] as const).slice(0, 2).map((item) => ({ chain: item, address: address(draw, item) }));
     messages.push(ask(1, "Can you check my wallet activity?"));
@@ -224,12 +230,15 @@ async function runDesk(draw: Rng, scenario: Scenario) {
   const figure = `0.${draw.int(1, 9)}${draw.int(1, 9)}`;
   const counterparty = "0x" + hex(draw, 40);
   const provider = async ({ system, user }: ModelRequest): Promise<ModelResult> => {
-    const kind = system.startsWith("Classify an unresolved") ? "triage"
+    const kind = system.includes("Revise only from these network facts") ? "network-revision"
+      : system.startsWith("Classify an unresolved") ? "triage"
       : system.startsWith("You independently check") ? "verify"
         : system.includes("using only the supplied FAQs") ? "faq" : "answer";
     calls.push({ kind, system, user });
     if (kind === "triage") return answer(value("other"), model);
     if (kind === "faq") return { kind: "failed", reason: "provider", usage: null };
+    if (kind === "verify" && scenario === "revised" && !calls.some(call => call.kind === "network-revision"))
+      return answer(value("", { action: "handoff", confidence: "low", handoffReason: "unsure", summary: "The transaction's purpose is unknown." }), model);
     if (kind === "verify")
       return answer(value("Supported.", {
         sources: (JSON.parse(user).passages as { sourceId: string }[]).map((passage) => passage.sourceId),
@@ -240,8 +249,8 @@ async function runDesk(draw: Rng, scenario: Scenario) {
       : scenario === "unsupported-figure" ? "The read shows 7.5 ETH moved."
         : `The network read shows ${figure} ${UNIT[chain]} moved. It was read at 12:00 UTC.`;
     return answer(value(text, {
-      action: draw.pick(["reply", "resolve"]),
-      sources: draw.chance(0.5) ? [facts.sourceId] : [facts.sourceId, `kb:${faq.id}-1`],
+      action: kind === "network-revision" ? "reply" : draw.pick(["reply", "resolve"]),
+      sources: kind === "network-revision" || draw.chance(0.5) ? [facts.sourceId] : [facts.sourceId, `kb:${faq.id}-1`],
     }), model);
   };
   const observed = {
@@ -250,6 +259,11 @@ async function runDesk(draw: Rng, scenario: Scenario) {
   const providerCount = draw.int(1, 2);
   const chainRead: CryptoChainReader = async (read, options) => {
     reads.push({ target: read, options: { ...options } });
+    if (scenario === "latest-follow-up") {
+      expect(read.newestTransaction).toBe(true);
+      expect(await options.reserveExtraRead?.()).toBe(true);
+      expect(await options.reserveExtraRead?.()).toBe(false);
+    }
     if (scenario === "revoked") flagOn = false;
     if (scenario === "unlinked") {
       delete record.sharedVerifiedWallet;
@@ -318,7 +332,7 @@ describe("crypto desk network facts", () => {
         for (const [input] of network.mock.calls.slice(requested))
           for (const value of [run.target, ...run.verified.map((wallet) => wallet.address)])
             if (value) expect(String(input).toLowerCase(), label).not.toContain(value.toLowerCase());
-        const answered = ["verified-address", "pasted-address", "pasted-transaction", "follow-up"].includes(scenario);
+        const answered = ["verified-address", "pasted-address", "pasted-transaction", "follow-up", "revised", "latest-follow-up"].includes(scenario);
         const fixed: Partial<Record<Scenario, string>> = {
           "choose-wallet": CRYPTO_LOOKUP_REPLIES["choose-wallet"],
           "need-address": CRYPTO_LOOKUP_REPLIES["need-address"],
@@ -336,9 +350,9 @@ describe("crypto desk network facts", () => {
         for (const { target, options } of run.reads) {
           expect(Object.keys(target).sort(), label).toEqual(
             target.subject === "transaction" && target.chain !== "solana"
-              ? ["chain", "permalink", "subject", "value"] : ["chain", "subject", "value"]);
+              ? ["chain", "permalink", "subject", "value"] : scenario === "latest-follow-up" ? ["chain", "newestTransaction", "subject", "value"] : ["chain", "subject", "value"]);
           expect(target.value, label).toBe(run.target);
-          expect(Object.keys(options).sort(), label).toEqual(["deadlineMs", "signal"]);
+          expect(Object.keys(options).sort(), label).toEqual(["deadlineMs", "reserveExtraRead", "signal"]);
           expect(options.deadlineMs as number, label).toBeLessThanOrEqual(CRYPTO_CHAIN_LIMITS.readMs);
           if (target.permalink) expect(target.permalink.toLowerCase(), label).toContain(target.value.toLowerCase());
         }
@@ -352,6 +366,13 @@ describe("crypto desk network facts", () => {
         const withFacts = run.calls.filter((call) => call.kind === "answer" && call.user.includes("networkFacts"));
         expect(withFacts.length, label).toBe(answered || ["unlinked", "revoked", "repeats-target", "unsupported-figure"].includes(scenario) ? 1 : 0);
 
+        if (scenario === "revised") {
+          const revision = run.calls.filter(call => call.kind === "network-revision");
+          expect(revision, label).toHaveLength(1);
+          expect(JSON.parse(revision[0].user).networkFacts, label).toEqual(JSON.parse(withFacts[0].user).networkFacts);
+          expect(JSON.parse(revision[0].user).verifierNote, label).toBe("The transaction's purpose is unknown.");
+          expect(run.calls.filter(call => call.kind === "verify"), label).toHaveLength(2);
+        }
         if (answered) {
           expect(run.first, label).toEqual(["answered"]);
           // The figure cites its new evidence row; the read time is not a figure.

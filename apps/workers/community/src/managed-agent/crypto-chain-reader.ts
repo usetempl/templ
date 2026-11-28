@@ -2,6 +2,7 @@ import {
   CRYPTO_READ_NOTES,
   readCryptoAddressActivity,
   readCryptoTransaction,
+  readNewestCryptoWalletTransaction,
   type CryptoAddressRead,
   type CryptoChainReadDeps,
   type CryptoTxRead,
@@ -19,14 +20,24 @@ const fact = (label: string, value: unknown): Fact[] =>
   value === null || value === undefined || value === "" ? [] : [{ label, value: String(value) }];
 const token = (amount: string | null, raw: string, label: string | null) =>
   label && amount !== null ? `${amount} ${label}` : `${raw} raw units of an unreviewed token`;
-const shown = (history: { shown: number; complete: boolean }) =>
-  `${history.shown} transactions${history.complete ? "" : ", not complete"}`;
+const reference = (value: string) => value.slice(0, 6) + "…" + value.slice(-4);
+const shown = (history: { shown: number; complete: boolean }, units = "transactions") =>
+  `${history.shown} ${units}${history.complete ? "" : ", not complete"}`;
 function btc(sats: string) {
   if (!/^-?\d{1,20}$/.test(sats)) return null;
   const digits = sats.replace("-", "").padStart(9, "0");
   const fraction = digits.slice(-8).replace(/0+$/, "");
   return `${sats.startsWith("-") ? "-" : ""}${digits.slice(0, -8).replace(/^0+(?=\d)/, "")}${fraction ? "." + fraction : ""} BTC`;
 }
+
+const evmActions = {
+  "token-approval-request": "asked a token contract to give spending permission",
+  "contract-creation": "requested creation of a contract",
+  "token-transfer-log": "contract emitted a token transfer event",
+  "native-value": "requested a direct ETH transfer",
+  "contract-call": "included contract-call data",
+  unknown: "no specific action identified",
+} as const;
 
 function txFacts(tx: TxFacts): Facts {
   if (tx.chain === "bitcoin")
@@ -39,17 +50,22 @@ function txFacts(tx: TxFacts): Facts {
       items: tx.outputs.slice(0, 4).flatMap((output) =>
         fact("Output", `${btc(output.valueSats)} to ${output.address ?? "no address"}`)),
     };
-  if (tx.chain === "ethereum")
+  if (tx.chain !== "solana")
     return {
       core: [
-        ...fact("Status", tx.state), ...fact("Confirmations", tx.confirmations),
-        ...fact("Block", tx.blockNumber), ...fact("Block time", tx.blockTime),
-        ...fact("ETH moved", tx.valueMoved ? `${tx.valueEth} ETH` : "none"),
+        ...fact("Status", tx.state), ...fact("Action", evmActions[tx.action]), ...fact("Confirmations", tx.confirmations),
+        ...fact("Block time", tx.blockTime),
+        ...fact("ETH sent directly", tx.valueMoved ? `${tx.valueEth} ETH` : "none recorded"),
         ...fact("Fee", tx.feeEth === null ? null : `${tx.feeEth} ETH`),
-        ...fact("From", tx.from), ...fact("To", tx.to ?? (tx.contractCreated ? "a new contract" : null)),
+        ...fact("Execution fee", tx.feeEth === null && tx.executionFeeEth != null ? tx.executionFeeEth + " ETH" : null),
+        ...fact("L1 data fee", tx.feeEth === null && tx.l1DataFeeEth != null ? tx.l1DataFeeEth + " ETH" : null),
       ],
-      items: tx.tokenTransfers.slice(0, 4).flatMap((transfer) =>
-        fact("Token transfer", `${token(transfer.amount, transfer.amountRaw, transfer.label)} from ${transfer.from} to ${transfer.to}`)),
+      items: [
+        ...tx.tokenTransfers.slice(0, 4).flatMap((transfer) =>
+          fact("Token transfer", `${token(transfer.amount, transfer.amountRaw, transfer.label)} from ${transfer.from} to ${transfer.to}`)),
+        ...fact("From", tx.from), ...fact("To", tx.to ?? (tx.contractCreated ? "a new contract" : null)),
+        ...fact("Block", tx.blockNumber),
+      ],
     };
   return {
     core: [
@@ -70,35 +86,44 @@ function activityFacts(activity: Activity): Facts {
     return {
       core: fact("History shown", shown(activity.history)),
       items: activity.items.slice(0, 5).flatMap((item) =>
-        fact("Transaction", `${item.state}, ${item.blockTime ?? "no block yet"}, net ${item.netBtc} BTC for this address`)),
+        fact("Transaction", item.agreement === "conflict" ? "providers disagree about this entry" :
+          `${reference(item.txid)}, ${item.state}, ${item.blockTime ?? "no block yet"}, net ${item.netBtc} BTC for this address; whole transaction fee ${btc(item.feeSats)}`)),
     };
-  if (activity.chain === "ethereum")
+  if (activity.chain !== "solana")
     return {
       core: [
+        ...fact("Blocks checked", activity.historyWindow
+          ? `${activity.historyWindow.fromBlock} through ${activity.historyWindow.toBlock}; older activity was not checked` : null),
         ...fact("Transactions shown", shown(activity.history.transactions)),
-        ...fact("Token transfers shown", shown(activity.history.tokenTransfers)),
+        ...fact("Token transfers shown", shown(activity.history.tokenTransfers, "transfer entries")),
       ],
       items: [
-        ...activity.transactions.slice(0, 4).flatMap((tx) =>
-          fact("Transaction", `${tx.direction}, ${tx.state}, ${tx.time ?? "no block yet"}, ${tx.valueMoved ? `${tx.valueEth} ETH` : "no ETH moved"}`)),
+        ...activity.transactions.slice(0, 3).flatMap((tx) =>
+          fact("Transaction", [
+            reference(tx.hash), tx.time ?? "no block yet", tx.direction, tx.state, evmActions[tx.action],
+            tx.valueMoved ? tx.valueEth + " ETH" : "no direct ETH moved",
+            tx.feeEth == null ? null : "fee " + tx.feeEth + " ETH",
+          ].filter(Boolean).join(", "))),
         ...activity.tokenTransfers.slice(0, 3).flatMap((transfer) =>
-          fact("Token transfer", `${transfer.direction}, ${transfer.time ?? "no block yet"}, ${token(transfer.amount, transfer.amountRaw, transfer.label)}`)),
+          fact("Token transfer", `${reference(transfer.hash)}, ${transfer.direction}, ${transfer.time ?? "no block yet"}, ${token(transfer.amount, transfer.amountRaw, transfer.label)}`)),
       ],
     };
   return {
     core: fact("History shown", shown(activity.history)),
     items: activity.items.slice(0, 5).flatMap((item) =>
-      fact("Transaction", `${item.state}, ${item.blockTime ?? "no block time"}, ${item.change
+      fact("Transaction", item.agreement === "conflict" ? "providers disagree about this entry" :
+        `${reference(item.signature)}, ${item.state}, ${item.blockTime ?? "no block time"}, ${item.change
         ? [`${item.change.solChange} SOL`, ...item.change.tokens.map((change) => token(change.change, change.changeRaw, change.label))].join(", ")
         : "change not read"}`)),
   };
 }
 
-function reading(read: Read, { core, items }: Facts): CryptoChainReading {
+function reading(read: Read, { core, items }: Facts): Extract<CryptoChainReading, { ok: true }> {
+  const partialHistory = "activity" in read && !!read.activity && read.agreement === "single" && read.sources.length === 1;
   return {
     ok: true,
     observedAt: Date.parse(read.checkedAt),
-    answeredProviders: read.sources.filter(source => source.outcome === "answered" && source.requests > 0)
+    answeredProviders: read.sources.filter(source => source.requests > 0 && (source.outcome === "answered" || partialHistory))
       .map(source => source.provider),
     facts: [
       ...core,
@@ -113,12 +138,30 @@ function reading(read: Read, { core, items }: Facts): CryptoChainReading {
 /** The desk's reader over the fixed public providers. Bad input and provider
  * trouble come back as a refusal or an unavailable read, never as a guess. */
 export function cryptoChainReader(deps: Omit<CryptoChainReadDeps, "deadlineMs"> = {}): CryptoChainReader {
-  return async (target, { deadlineMs }) => {
+  return async (target, { deadlineMs, signal, reserveExtraRead }) => {
     const options = { ...deps, deadlineMs };
     if (target.subject === "address") {
+      const now = deps.now ?? Date.now;
+      const stopAt = now() + deadlineMs;
       const read = await readCryptoAddressActivity({ chain: target.chain, address: target.value }, options);
       if (read.kind === "refused") return { ok: false, reason: "refused" };
-      return read.activity ? reading(read, activityFacts(read.activity)) : { ok: false, reason: "unavailable" };
+      if (!read.activity) return { ok: false, reason: "unavailable" };
+      const history = reading(read, activityFacts(read.activity));
+      if (!target.newestTransaction || !reserveExtraRead || signal.aborted) return history;
+      const remaining = stopAt - now() - 200;
+      if (remaining <= 0) return history;
+      const tx = await readNewestCryptoWalletTransaction(read, { ...deps, deadlineMs: remaining }, async () =>
+        !signal.aborted && now() < stopAt && await reserveExtraRead());
+      if (tx?.kind !== "read" || !tx.result?.found) return history;
+      const details = reading(tx, txFacts(tx.result.tx));
+      return {
+        ...details,
+        answeredProviders: [...new Set([...(history.answeredProviders ?? []), ...(details.answeredProviders ?? [])])],
+        facts: [
+          ...fact("Wallet activity", "Newest transaction found in the available wallet history. Two sources agreed on its transaction details."),
+          ...details.facts,
+        ],
+      };
     }
     const read = target.chain === "solana"
       ? await readCryptoTransaction({ chain: "solana", signature: target.value }, options)
@@ -126,7 +169,7 @@ export function cryptoChainReader(deps: Omit<CryptoChainReadDeps, "deadlineMs"> 
         ? await readCryptoTransaction(
             target.chain === "bitcoin"
               ? { chain: "bitcoin", txid: target.value, evidence: { kind: "permalink", url: target.permalink } }
-              : { chain: "ethereum", hash: target.value, evidence: { kind: "permalink", url: target.permalink } },
+              : { chain: target.chain, hash: target.value, evidence: { kind: "permalink", url: target.permalink } },
             options,
           )
         : null;

@@ -10,6 +10,7 @@ import {
   isRecord,
   sameFacts,
   sourceReports,
+  recordHistoryPage,
   type CryptoProviderId,
   type EsploraProvider,
   type Observed,
@@ -410,10 +411,12 @@ async function observeAddress(
     });
     if (new Set(items.map((item) => item.txid)).size !== items.length) invalid("duplicate");
     const confirmed = items.length - unconfirmed;
+    const complete = unconfirmed < PAGE_UNCONFIRMED && confirmed < PAGE_CONFIRMED;
+    recordHistoryPage(ctx, items.map((item) => ({ id: item.txid, height: item.blockHeight })), !complete);
     return {
       provider,
       ok: true,
-      value: { items, complete: unconfirmed < PAGE_UNCONFIRMED && confirmed < PAGE_CONFIRMED },
+      value: { items, complete },
     };
   } catch (error) {
     if (error instanceof CryptoEgressRefused) throw error;

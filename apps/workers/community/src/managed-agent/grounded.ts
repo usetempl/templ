@@ -1,3 +1,4 @@
+import { NETWORK_NAMES } from "@templ/chat/crypto-help-links";
 import { DEFAULT_SUPPORT_MODEL, CRYPTO_SUPPORT_MODEL } from "@templ/chat/support-models";
 import { cryptoLanguage, isCryptoLanguage, type CryptoChatLanguage } from "@templ/chat/crypto-languages";
 import { HOSTED_SOCIAL_REPLIES, SUPPORT_SCOPE_RULE } from "@templ/chat/support-ai-interactions";
@@ -137,7 +138,7 @@ function chainBound(chain: GroundedChainReceipt | undefined, at: number) {
     CHAIN_SOURCE.test(chain.sourceId) &&
     SHA.test(chain.targetSha256) &&
     SHA.test(chain.factsSha256) &&
-    ["bitcoin", "ethereum", "solana"].includes(chain.chain) &&
+    Object.hasOwn(NETWORK_NAMES, chain.chain) &&
     ["address", "transaction"].includes(chain.subject) &&
     ["pasted", "verified"].includes(chain.from) &&
     Number.isFinite(observed) &&

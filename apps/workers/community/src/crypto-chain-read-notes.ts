@@ -32,6 +32,8 @@ export const CRYPTO_READ_NOTES = Object.freeze({
     "Not found can mean a wrong ID, another network, a transaction that was never sent, or one that was dropped or replaced.",
   "ordinary-history-unavailable": "The provider could only return token transfers. Regular transaction history was unavailable.",
   "token-history-unavailable": "The provider could only return regular transactions. Token transfer history was unavailable.",
+  "selected-network-only": "This check covers the selected network. The same address may have other activity on a different network.",
+  "l2-fee-unavailable": "The full fee could not be verified because some network charges were unavailable.",
   "ethereum-mainnet-only":
     "This covers Ethereum mainnet only. The same address can hold funds on other networks.",
   "solana-token-accounts":

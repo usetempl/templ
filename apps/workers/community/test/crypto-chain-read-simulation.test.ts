@@ -12,6 +12,7 @@ import {
   parseCryptoTxPermalink,
   readCryptoAddressActivity,
   readCryptoTransaction,
+  readNewestCryptoWalletTransaction,
   type CryptoAddressQuery,
   type CryptoChain,
   type CryptoProviderId,
@@ -165,7 +166,7 @@ function expectEgress(calls: readonly Call[], values: readonly string[]) {
       expect(body.jsonrpc).toBe("2.0");
       expect(ids.has(body.id), "a reused request id").toBe(false);
       ids.add(body.id);
-      expect(METHODS[chain as "ethereum" | "solana"]).toContain(body.method);
+      expect(chain === "solana" ? METHODS.solana : METHODS.ethereum).toContain(body.method);
       for (const text of strings(body.params))
         expect(values.includes(text) || OPTION_STRINGS.has(text), text).toBe(true);
     } else {
@@ -372,11 +373,11 @@ const lowerConfirmations = <T extends { confirmations: number | null }>(a: Found
 const withoutConfirmations = <T>(result: Found<T>) =>
   result.found ? { ...result.tx, confirmations: null } : result;
 
-function ethereumFixture(draw: Rng) {
+function ethereumFixture(draw: Rng, fixedState?: "succeeded" | "failed" | "pending") {
   const hash = "0x" + hex(draw, 32);
   const from = "0x" + hex(draw, 20);
   const to = "0x" + hex(draw, 20);
-  const state = draw.pick(["succeeded", "failed", "pending"] as const);
+  const state = fixedState ?? draw.pick(["succeeded", "failed", "pending"] as const);
   const value = draw.chance(0.4) ? 0n : BigInt(draw.int(1, 2 ** 40)) * 1_000_000n;
   const nonce = draw.int(0, 5_000);
   const gasUsed = BigInt(draw.int(21_000, 400_000));
@@ -452,6 +453,9 @@ function ethereumFacts(fx: EthereumFixture, confirmations: number | null) {
   const fee = fx.block ? fx.gasUsed * fx.price + (fx.blob ? fx.blob.used * fx.blob.price : 0n) : null;
   return {
     chain: "ethereum",
+    action: fx.transfers.length ? "token-transfer-log" : fx.input !== "0x" ? "contract-call" : fx.value > 0n ? "native-value" : "unknown",
+    executionFeeEth: null,
+    l1DataFeeEth: null,
     hash: fx.hash,
     state: fx.state,
     from: fx.from,
@@ -665,6 +669,253 @@ function solanaRoute(
   };
 }
 
+const L2_READ_PATHS = [
+  { chain: "base", id: "0x2105", explorer: "basescan.org", providers: ["drpc-base", "publicnode-base"] },
+  { chain: "op-mainnet", id: "0xa", explorer: "optimistic.etherscan.io", providers: ["op-mainnet-rpc", "drpc-op-mainnet"] },
+  { chain: "arbitrum", id: "0xa4b1", explorer: "arbiscan.io", providers: ["arbitrum-rpc", "drpc-arbitrum"] },
+] as const;
+type L2ReadPath = (typeof L2_READ_PATHS)[number];
+
+function layerTwoNetwork(
+  path: L2ReadPath,
+  fx: EthereumFixture,
+  logs: NonNullable<EthereumFixture["receiptJson"]>["logs"],
+  fault?: "contradiction" | "wrong-network" | "rate-limited",
+) {
+  if (!fx.block || !fx.receiptJson) throw new Error("This scenario needs a mined transaction");
+  const { block, receiptJson } = fx;
+  return network(call => {
+    const disagree = call.provider === path.providers[1];
+    const method = call.rpc?.method;
+    if (disagree && fault === "rate-limited") return new Response(null, { status: 429 });
+    if (method === "eth_chainId") return rpcReply(call, disagree && fault === "wrong-network" ? "0x1" : path.id);
+    if (method === "eth_blockNumber") return rpcReply(call, quantity(block.number + (disagree ? 6 : 8)));
+    if (method === "eth_getBlockByHash") return rpcReply(call, {
+      hash: block.hash, number: quantity(block.number), timestamp: quantity(block.time), transactions: [fx.hash],
+    });
+    if (method === "eth_getTransactionByHash") return rpcReply(call, {
+      ...fx.txJson, chainId: path.id, input: logs.some(log => log.topics[0] === TRANSFER) ? "0x3593564c" : "0x095ea7b3" + topic(fx.to).slice(2) + word(8n).slice(2),
+    });
+    if (method === "eth_getTransactionReceipt") return rpcReply(call, {
+      ...receiptJson, blobGasUsed: undefined, blobGasPrice: undefined,
+      ...(logs.some(log => log.topics[0] === TRANSFER) ? { l1Fee: "0x12345" } : {}),
+      status: disagree && fault === "contradiction" ? "0x0" : receiptJson.status,
+      logs: disagree && fault === "contradiction" ? [] : logs,
+    });
+    throw new Error("Unexpected L2 request: " + method);
+  });
+}
+
+simulate("binds each L2 receipt to its chain and reports only supported movement and fees", async draw => {
+  for (const path of L2_READ_PATHS) {
+    for (const state of ["succeeded", "failed"] as const) {
+      const fx = ethereumFixture(draw, state);
+      const approval = { address: fx.to, topics: [APPROVAL, topic(fx.from), topic(fx.to)], data: word(8n), logIndex: "0x0", removed: false };
+      const net = layerTwoNetwork(path, fx, state === "succeeded" ? [approval] : []);
+      const url = `https://${path.explorer}/tx/${fx.hash}`;
+      const read = await readCryptoTransaction({ chain: path.chain, hash: fx.hash, evidence: { kind: "permalink", url } }, deps(net.fetch));
+      expect(read).toMatchObject({ chain: path.chain, kind: "read", agreement: "agreed", result: { found: true, tx: {
+        chain: path.chain, state, hash: fx.hash, valueMoved: state === "succeeded" && fx.value > 0n, confirmations: 7,
+        action: "token-approval-request", tokenTransfers: [], tokenTransferCount: 0,
+      } } });
+      if (read.kind !== "read" || !read.result?.found || !("feeWei" in read.result.tx)) throw new Error("Missing mined EVM facts");
+      const tx = read.result.tx;
+      if (path.chain === "arbitrum") {
+        expect(tx.feeWei).toBe(String(fx.gasUsed * fx.price));
+      } else {
+        // Neither historical L1 data cost nor operator fee was supplied by these providers.
+        expect(tx.feeWei).toBeNull();
+        expect(tx).toMatchObject({ executionFeeEth: decimal(fx.gasUsed * fx.price, 18), l1DataFeeEth: null });
+        expect(read.notes).toContain("l2-fee-unavailable");
+      }
+      expect(new Set(net.calls.map(c => c.provider))).toEqual(new Set(path.providers));
+      expectEgress(net.calls, [fx.hash, fx.block!.hash]);
+    }
+  }
+});
+
+simulate("keeps a pending or reverted direct ETH request separate from the value actually moved", async draw => {
+  for (const state of ["pending", "failed"] as const) {
+    const fx = ethereumFixture(draw, state);
+    const net = network(call => {
+      switch (call.rpc?.method) {
+        case "eth_chainId": return rpcReply(call, "0x2105");
+        case "eth_getTransactionByHash": return rpcReply(call, { ...fx.txJson, value: "0x1234", input: "0x", chainId: "0x2105" });
+        case "eth_getTransactionReceipt": return rpcReply(call, fx.receiptJson);
+        case "eth_getBlockByHash": return rpcReply(call, { hash: fx.block!.hash, number: quantity(fx.block!.number), timestamp: quantity(fx.block!.time), transactions: [fx.hash] });
+        case "eth_blockNumber": return rpcReply(call, quantity(fx.block!.number + 1));
+        default: throw new Error("Unexpected direct value lookup");
+      }
+    });
+    const reading = await cryptoChainReader(deps(net.fetch))({
+      chain: "base", subject: "transaction", value: fx.hash, permalink: `https://basescan.org/tx/${fx.hash}`,
+    }, { signal: new AbortController().signal, deadlineMs: 1000 });
+    expect(reading.ok).toBe(true);
+    if (!reading.ok) throw new Error("Expected a public receipt observation");
+    const facts = Object.fromEntries(reading.facts.map(fact => [fact.label, fact.value]));
+    expect(facts.Status).toBe(state);
+    expect(facts["ETH sent directly"]).toBe("none recorded");
+    expect(facts.Action).toMatch(/request|attempt/i);
+    expect(facts.Action).not.toMatch(/(?:sent|moved|arrived) a[n ]/i);
+  }
+});
+
+simulate("reports observed L2 token movements without claiming the transfers alone prove a swap", async draw => {
+  const swapTopic = "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67";
+  for (const path of L2_READ_PATHS) {
+    const fx = ethereumFixture(draw, "succeeded");
+    const transfer = { address: USDC_ETH, topics: [TRANSFER, topic(fx.from), topic(fx.to)], data: word(8n), logIndex: "0x0", removed: false };
+    const another = { ...transfer, address: fx.from, topics: [TRANSFER, topic(fx.to), topic(fx.from)], logIndex: "0x1" };
+    const swapLike = { ...transfer, address: fx.to, topics: [swapTopic, topic(fx.to), topic(fx.from)], logIndex: "0x2" };
+    const net = layerTwoNetwork(path, fx, [transfer, another, swapLike]);
+    const read = await readCryptoTransaction({ chain: path.chain, hash: fx.hash, evidence: {
+      kind: "permalink", url: `https://${path.explorer}/tx/${fx.hash}`,
+    } }, deps(net.fetch));
+    expect(read).toMatchObject({ agreement: "agreed", result: { found: true, tx: {
+      action: "token-transfer-log", tokenTransferCount: 2, otherLogCount: 1,
+      ...(path.chain === "arbitrum" ? {} : { feeWei: null, executionFeeEth: decimal(fx.gasUsed * fx.price, 18), l1DataFeeEth: decimal(0x12345n, 18) }),
+      tokenTransfers: [{ label: null, amount: null, amountRaw: "8" }, { label: null, amount: null, amountRaw: "8" }],
+    } } });
+    expectEgress(net.calls, [fx.hash, fx.block!.hash]);
+  }
+});
+
+simulate("only expands one proven latest inbound Base transfer from bounded wallet history", async draw => {
+  const path = L2_READ_PATHS[0];
+  const fx = ethereumFixture(draw, "succeeded");
+  const block = fx.block!;
+  const self = "0x" + hex(draw, 20);
+  const inbound = { address: USDC_ETH, topics: [TRANSFER, topic(fx.from), topic(self)], data: word(8n), logIndex: "0x0", removed: false };
+  const older = { transactionIndex: 0, hash: "0x" + hex(draw, 32), from: self, to: fx.to, status: 1, value: "0x0", input: "0x", gasUsed: "0x5208", effectiveGasPrice: "0x1" };
+  const head = { number: block.number + 1, hash: "0x" + hex(draw, 32), timestamp: block.time + 2 };
+  const finalized = { number: block.number - 32, hash: "0x" + hex(draw, 32) };
+  for (const scenario of ["inbound", "same-height", "wrong-index", "unrelated", "one-peer", "budget"] as const) {
+    const historyNet = network(call => {
+      if (call.provider === "publicnode-base") {
+        if (call.rpc?.method === "eth_chainId") return rpcReply(call, "0x2105");
+        expect(call.rpc?.method).toBe("eth_getBlockByHash");
+        expect(call.rpc?.params).toEqual([finalized.hash, false]);
+        return rpcReply(call, scenario === "wrong-index" ? null : { hash: finalized.hash, number: "0x" + finalized.number.toString(16) });
+      }
+      expect(call.provider).toBe("sqd-base");
+      if (call.url.endsWith("/finalized-head")) return json(finalized);
+      if (call.url.endsWith("/head")) return json(head);
+      const body = call.rpc as unknown as { fromBlock: number; toBlock: number; transactions: unknown[]; logs: unknown[] };
+      expect(body.toBlock - body.fromBlock).toBe(4095);
+      expect(body.transactions).toEqual([{ from: [self] }, { to: [self] }]);
+      expect(body.logs).toEqual([{ topic0: [TRANSFER], topic1: [topic(self)] }, { topic0: [TRANSFER], topic2: [topic(self)] }]);
+      const interest = { address: inbound.address, data: inbound.data, topics: inbound.topics, transactionHash: fx.hash, logIndex: 0 };
+      const header = { number: block.number, hash: block.hash, timestamp: block.time };
+      const previous = { header: { number: header.number - 1, hash: "0x" + "14".repeat(32), timestamp: block.time - 2 }, transactions: [older] };
+      const blocks = [
+        ...(scenario === "same-height" ? [] : [previous]),
+        { header, logs: [interest], ...(scenario === "same-height" ? { transactions: [older] } : {}) },
+        { header: head },
+      ];
+      return new Response(blocks.map(b => JSON.stringify(b)).join("\n"));
+    });
+    const history = await readCryptoAddressActivity({ chain: "base", address: self, limit: 1 }, deps(historyNet.fetch));
+    if (scenario === "wrong-index") {
+      expect(history).toMatchObject({ activity: null, agreement: "unavailable" });
+      expect(history).toMatchObject({ sources: [expect.objectContaining({ outcome: "wrong-network" })] });
+      expect(historyNet.calls).toHaveLength(3);
+      expect(JSON.stringify(historyNet.calls)).not.toContain(self);
+    } else {
+      expect(history).toMatchObject({ activity: { chain: "base", transactions: [{ hash: older.hash }], tokenTransfers: [{ hash: fx.hash, to: self }] } });
+    }
+    const detailLogs = scenario === "unrelated" ? [{ ...inbound, topics: [TRANSFER, topic(fx.from), topic(fx.to)] }] : [inbound];
+    const detailNet = layerTwoNetwork(path, fx, detailLogs, scenario === "one-peer" ? "rate-limited" : undefined);
+    const reserve = vi.fn(async () => scenario !== "budget");
+    expect(await readNewestCryptoWalletTransaction(structuredClone(history), deps(detailNet.fetch), reserve)).toBeNull();
+    expect(reserve).not.toHaveBeenCalled();
+    const detail = await readNewestCryptoWalletTransaction(history, deps(detailNet.fetch), reserve);
+    if (scenario === "inbound") {
+      expect(detail).toMatchObject({ kind: "read", chain: "base", id: fx.hash, agreement: "agreed", result: { tx: {
+        blockNumber: block.number, from: fx.from, to: fx.to, tokenTransferCount: 1, tokenTransfers: [{ to: self }],
+      } } });
+    } else {
+      expect(detail).toBeNull();
+    }
+    expect(reserve).toHaveBeenCalledTimes(scenario === "same-height" || scenario === "wrong-index" ? 0 : 1);
+    if (scenario === "same-height" || scenario === "wrong-index" || scenario === "budget") expect(detailNet.calls).toHaveLength(0);
+    const requests = detailNet.calls.length;
+    expect(await readNewestCryptoWalletTransaction(history, deps(detailNet.fetch), reserve)).toBeNull();
+    expect(detailNet.calls).toHaveLength(requests);
+  }
+});
+
+simulate("requires two ordered Blockscout pages before selecting a wallet transaction", async draw => {
+  const fx = ethereumFixture(draw, "succeeded");
+  const path = L2_READ_PATHS[1];
+  const time = iso(fx.block!.time);
+  const height = fx.block!.number;
+  const tx = (hash: string, n: number) => ({
+    hash, block_number: n, status: "ok", timestamp: time, from: { hash: fx.from }, to: { hash: fx.to }, value: "0",
+  });
+  const transfer = (hash: string, n: number, type = "ERC-20") => ({
+    transaction_hash: hash, block_number: n, timestamp: time, log_index: 0, from: { hash: fx.from }, to: { hash: fx.to },
+    token: { address_hash: USDC_ETH, type }, total: { value: "8" },
+  });
+  const lower = "0x" + hex(draw, 32), other = "0x" + hex(draw, 32);
+  const next = { block_number: height - 2 };
+  for (const scenario of ["ordered", "exhausted", "tx-boundary", "token-boundary", "unordered", "hidden-nft", "pending", "missing"] as const) {
+    const index = network(call => {
+      if (call.url.endsWith("/blocks/0"))
+        return json({ height: 0, hash: "0x7ca38a1916c42007829c55e69d3e9a73265554b586a499015373241b8a3fa48b" });
+      if (call.url.endsWith("/transactions")) {
+        if (scenario === "missing") return new Response(null, { status: 429 });
+        const rows = [tx(fx.hash, height), tx(lower, height - 1)];
+        if (scenario === "unordered") rows.reverse();
+        if (scenario === "tx-boundary") rows.pop();
+        return json({ items: scenario === "pending" ? [{ ...tx(other, height), status: null, timestamp: null, block_number: null }, ...rows] : rows, next_page_params: next });
+      }
+      const items = scenario === "exhausted" ? []
+        : scenario === "hidden-nft" ? [transfer(other, height + 1, "ERC-721"), transfer(lower, height - 1)]
+        : scenario === "token-boundary" ? [transfer(fx.hash, height)] : [transfer(lower, height - 1), transfer(other, height - 2)];
+      return json({ items, next_page_params: scenario === "exhausted" ? null : next });
+    });
+    const history = await readCryptoAddressActivity({ chain: "op-mainnet", address: fx.from, limit: 1 }, deps(index.fetch));
+    expect(history).toMatchObject({ kind: "read", activity: { history: { transactions: { complete: false } } } });
+    const reserve = vi.fn(async () => true);
+    const detail = layerTwoNetwork(path, fx, []);
+    const read = await readNewestCryptoWalletTransaction(history, deps(detail.fetch), reserve);
+    if (scenario === "ordered" || scenario === "exhausted") {
+      expect(read).toMatchObject({ chain: "op-mainnet", id: fx.hash, agreement: "agreed", result: { tx: { blockNumber: height } } });
+      expect(reserve).toHaveBeenCalledOnce();
+    } else {
+      expect(read).toBeNull();
+      expect(reserve).not.toHaveBeenCalled();
+      expect(detail.calls).toHaveLength(0);
+    }
+  }
+});
+
+simulate("reports partial and conflicting L2 sources without substituting Ethereum", async draw => {
+  for (const path of L2_READ_PATHS) {
+    const fx = ethereumFixture(draw, "succeeded");
+    const url = `https://${path.explorer}/tx/${fx.hash}`;
+    const query = { chain: path.chain, hash: fx.hash, evidence: { kind: "permalink", url } } as const;
+    for (const fault of ["contradiction", "wrong-network", "rate-limited"] as const) {
+      const net = layerTwoNetwork(path, fx, [], fault);
+      const read = await readCryptoTransaction(query, deps(net.fetch));
+      expect(read).toMatchObject(fault === "contradiction"
+        ? { agreement: "conflict", result: null, notes: expect.arrayContaining(["providers-conflict"]) }
+        : { agreement: "single", result: { found: true, tx: { chain: path.chain } },
+            sources: expect.arrayContaining([{ provider: path.providers[1], outcome: fault, requests: expect.any(Number), ...(fault === "rate-limited" ? { retryAfterSeconds: expect.any(Number) } : {}) }]) });
+      if (fault === "wrong-network" || fault === "rate-limited") {
+        expect(net.calls.filter(call => call.provider === path.providers[1]).map(call => call.rpc?.method)).toEqual(["eth_chainId"]);
+      }
+      expectEgress(net.calls, [fx.hash, fx.block!.hash]);
+    }
+    const net = layerTwoNetwork(path, fx, []);
+    const another = L2_READ_PATHS.find(entry => entry.chain !== path.chain)!;
+    const mismatch = { ...query, evidence: { kind: "permalink" as const, url: `https://${another.explorer}/tx/${fx.hash}` } };
+    expect(await readCryptoTransaction(mismatch, deps(net.fetch))).toMatchObject({ kind: "refused", reason: "evidence-mismatch" });
+    expect(await readCryptoTransaction({ ...query, evidence: { kind: "key-guard", check: () => Promise.resolve({ outcome: "clear" }) } }, deps(net.fetch))).toMatchObject({ kind: "refused" });
+    expect(net.calls).toHaveLength(0);
+  }
+});
+
 describe("public chain reads", () => {
   simulate("reads a Bitcoin transaction from two Esplora operators and reports each one as it answered", async (draw) => {
     for (let round = 0; round < 10; round++) {
@@ -775,7 +1026,8 @@ describe("public chain reads", () => {
           provider,
           outcome: RPC_OUTCOME[behaviors[provider]],
           ...(behaviors[provider] === "rate-limited" ? { retryAfterSeconds: waits[provider] } : {}),
-          requests: behaviors[provider] === "ok" && fx.block ? 5 : 3,
+          requests: ["wrong-network", "rate-limited", "wrong-id", "rpc-error"].includes(behaviors[provider])
+            ? 1 : behaviors[provider] === "ok" && fx.block ? 5 : 3,
         })),
       );
       const notes = sourceNotes(expected.agreement, behaviors);
@@ -886,6 +1138,11 @@ describe("public chain reads", () => {
       });
       const read = await readCryptoAddressActivity({ chain: "bitcoin", address }, deps(net.fetch));
       expectEgress(net.calls, [address]);
+      if (pending.length) {
+        const reserve = vi.fn(async () => false);
+        expect(await readNewestCryptoWalletTransaction(read, deps(net.fetch), reserve)).toBeNull();
+        expect(reserve).not.toHaveBeenCalled();
+      }
       const answered = ESPLORA.filter((provider) => behaviors[provider] === "ok");
       const seen = new Map<string, CryptoProviderId[]>();
       for (const provider of answered)
@@ -996,9 +1253,9 @@ describe("public chain reads", () => {
       activity: {
         chain: "ethereum",
         transactions: [
-          { hash: "0x" + "a1".repeat(32), state: "succeeded", blockNumber: 21_000_002, time: at, from: other, to: self, direction: "in", valueWei: "1500000000000000000", valueEth: "1.5", valueMoved: true, feeWei: "420000000000000", feeEth: "0.00042" },
-          { hash: "0x" + "a2".repeat(32), state: "failed", blockNumber: 21_000_001, time: at, from: self, to: other, direction: "out", valueWei: "2000000000000000000", valueEth: "2", valueMoved: false, feeWei: "21000000000000", feeEth: "0.000021" },
-          { hash: "0x" + "a3".repeat(32), state: "pending", blockNumber: null, time: null, from: self, to: self, direction: "self", valueWei: "0", valueEth: "0", valueMoved: false, feeWei: null, feeEth: null },
+          { action: "unknown", hash: "0x" + "a1".repeat(32), state: "succeeded", blockNumber: 21_000_002, time: at, from: other, to: self, direction: "in", valueWei: "1500000000000000000", valueEth: "1.5", valueMoved: true, feeWei: "420000000000000", feeEth: "0.00042" },
+          { action: "unknown", hash: "0x" + "a2".repeat(32), state: "failed", blockNumber: 21_000_001, time: at, from: self, to: other, direction: "out", valueWei: "2000000000000000000", valueEth: "2", valueMoved: false, feeWei: "21000000000000", feeEth: "0.000021" },
+          { action: "unknown", hash: "0x" + "a3".repeat(32), state: "pending", blockNumber: null, time: null, from: self, to: self, direction: "self", valueWei: "0", valueEth: "0", valueMoved: false, feeWei: null, feeEth: null },
         ],
         tokenTransfers: [
           { token: USDC_ETH, label: "USDC", from: other, to: self, amountRaw: "2500000", amount: "2.5", hash: "0x" + "b1".repeat(32), logIndex: 7, blockNumber: 21_000_003, time: at, direction: "in" },
@@ -1131,6 +1388,9 @@ describe("public chain reads", () => {
     });
     const read = await readCryptoAddressActivity({ chain: "solana", address: wallet }, deps(net.fetch));
     expectEgress(net.calls, [wallet, usdcAccount, usdtAccount, s1, s2, s3]);
+    const reserve = vi.fn(async () => false);
+    expect(await readNewestCryptoWalletTransaction(read, deps(net.fetch), reserve)).toBeNull();
+    expect(reserve).toHaveBeenCalledOnce();
     const both = ["solana-foundation", "publicnode-solana"];
     const change = (sol: string, lamports: string, feePaid: boolean, tokens: unknown[] = []) => ({
       solChangeLamports: lamports,
@@ -1194,7 +1454,7 @@ describe("public chain reads", () => {
       [{ chain: "bitcoin", txid, evidence: { kind: "key-guard", check: async () => ({ outcome: "clear" }) } }, "evidence-required"],
       [{ chain: "bitcoin", txid: "0x" + txid, evidence: { kind: "permalink", url: `https://mempool.space/tx/${txid}` } }, "invalid-id"],
       [{ chain: "ethereum", hash, evidence: { kind: "permalink", url: `https://etherscan.io/tx/${hash}?a=1` } }, "evidence-required"],
-      [{ chain: "ethereum", hash, evidence: { kind: "permalink", url: `https://basescan.org/tx/${hash}` } }, "evidence-required"],
+      [{ chain: "ethereum", hash, evidence: { kind: "permalink", url: `https://basescan.org/tx/${hash}` } }, "evidence-mismatch"],
       [{ chain: "ethereum", hash, evidence: { kind: "key-guard", check: async () => ({ outcome: "suspected" }) } }, "key-suspected"],
       [{ chain: "ethereum", hash, evidence: { kind: "key-guard", check: async () => ({ outcome: "unavailable", reason: "provider-error" }) } }, "key-guard-unavailable"],
       [{ chain: "ethereum", hash, evidence: { kind: "key-guard", check: async () => { throw new Error("The guard is down."); } } }, "key-guard-unavailable"],
@@ -1357,7 +1617,7 @@ describe("public chain reads", () => {
       deps(net.fetch, state),
     )) as { agreement: string; result: unknown; sources: unknown; notes: string[] };
     expect(read.sources).toEqual([
-      { provider: "publicnode", outcome: "rate-limited", retryAfterSeconds: 60, requests: 3 },
+      { provider: "publicnode", outcome: "rate-limited", retryAfterSeconds: 60, requests: 1 },
       { provider: "drpc", outcome: "not-found", requests: 3 },
     ]);
     expect(read.agreement).toBe("single");

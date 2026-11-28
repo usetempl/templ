@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-28",
+  "sourceFile": "apps/workers/community/src/managed-agent/crypto-service-translations.json",
+  "translatedLocales": 114,
+  "sixNetworkPrompts": {
+    "beforeSha256": "8131f09ce785ad0e1f2b6a03214fba6a9176f02260f771f0bc0b4a1d866c6792",
+    "afterSha256": "1010b9a5cc3dbe0c6cafb94f209c8b51864e7bd7254d4910f895df48887ab05c",
+    "replacedPromptsPerLocale": 2,
+    "prompts": [
+      "Open the transaction in your wallet and paste its block explorer link here.",
+      "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana."
+    ]
+  },
+  "filipinoNetworkQuestion": {
+    "beforeSha256": "1010b9a5cc3dbe0c6cafb94f209c8b51864e7bd7254d4910f895df48887ab05c",
+    "afterSha256": "b3de7a5273a4565e874edd2d6c16df433881db4f82621beee99b4ae99dc2711b",
+    "locale": "fil",
+    "prompt": "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.",
+    "before": "Sa aling network ito naganap? Kaya kong tingnan ang Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet at Solana.",
+    "after": "Saang network nangyari ang transaksyon? Puwede ko itong tingnan sa Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet at Solana."
+  },
+  "interfaceAdditions": {
+    "priorReviewSha256": "d013b15cc5298415e8ba1e312b9d3f904ae9711ec6ff9d0f67129d98f1eb5f14",
+    "addedEnglishStrings": [
+      "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.",
+      "Chat settings",
+      "Email me",
+      "Get emailed when answered",
+      "Need help with a wallet or payment?",
+      "Prove you own a wallet",
+      "Sign a message to share your public address in this chat. This won’t move any money."
+    ],
+    "interfaceStringsPerLocale": 269,
+    "orderedLocaleDigestsSha256": "0adb084fe772fea80c88c5abc0814766d6926b929a49423d2f21c9d8dc74491b"
+  }
+}

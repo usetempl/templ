@@ -7,9 +7,11 @@ import { parseWidgetWallet } from "@templ/chat/widget-wallet";
 import { canonicalBitcoinProofAddress } from "./bitcoin-wallet-proof";
 import type { TeamConversationRecord } from "./team-conversations";
 
-export type CryptoChain = "bitcoin" | "ethereum" | "solana";
+import { cryptoEvmNetworkForId, cryptoExplorerNetwork, isCryptoEvmNetwork } from "@templ/chat/crypto-lookup-networks";
+import { NETWORK_NAMES, type CryptoNetwork as CryptoChain } from "@templ/chat/crypto-help-links";
+export type { CryptoChain };
 export type CryptoWalletRef = { chain: CryptoChain; address: string; chainId?: number };
-type Target = { chain: CryptoChain; subject: "address" | "transaction"; value: string; permalink?: string };
+type Target = { chain: CryptoChain; subject: "address" | "transaction"; value: string; permalink?: string; newestTransaction?: true };
 export type CryptoLookupSelection =
   | { kind: "none" }
   | { kind: "clarify"; reason: "choose-wallet" | "need-address" | "choose-network" | "need-explorer"; chains?: string[] }
@@ -24,7 +26,7 @@ export function cryptoCaseWallets(record: TeamConversationRecord): CryptoWalletR
     const value: CryptoWalletRef = wallet.network === "evm"
       ? { chain: "ethereum", address: wallet.address, chainId: wallet.chainId }
       : { chain: "solana", address: wallet.address };
-    wallets.set(value.chain + "/" + value.address, value);
+    wallets.set([value.chain, value.chainId, value.address].join("/"), value);
   }
   for (const proof of record.sharedVerifiedBitcoinWallets ?? []) {
     const address = canonicalBitcoinProofAddress(proof);
@@ -33,20 +35,20 @@ export function cryptoCaseWallets(record: TeamConversationRecord): CryptoWalletR
   return [...wallets.values()];
 }
 
-const explorers: Record<string, CryptoChain> = {
-  "etherscan.io": "ethereum", "eth.blockscout.com": "ethereum",
-  "mempool.space": "bitcoin", "blockstream.info": "bitcoin",
-  "explorer.solana.com": "solana", "solscan.io": "solana",
-};
 const mentionedChain: Record<CryptoChain, RegExp> = {
   ethereum: /\b(?:ethereum|ether|eth)\b|以太坊/iu,
+  base: /\b(?:basescan|base (?:mainnet|chain|network|l2)|(?:on|onto|via|na|no|en|em|sur|auf) base)\b|^base[.!?]?$/iu,
+  arbitrum: /\b(?:arbitrum(?: one)?|arbiscan)\b/iu,
+  "op-mainnet": /\b(?:optimism|op mainnet)\b/iu,
   bitcoin: /\b(?:bitcoin|btc|satoshis?)\b|比特币|比特幣/iu,
   solana: /\b(?:solana|sol)\b|索拉纳/iu,
 };
-const otherNetwork = /\b(?:arbitrum|optimism|polygon|avalanche|bnb|bsc|zksync|linea|sepolia|hole[šs]ky|devnet|testnet|regtest|signet|base(?:scan| mainnet| network| chain)|(?:on|no|na|en|sur|auf|via) base)\b/i;
-const activity = /\b(?:balance|holdings?|history|activity|transactions?|payments?|transfers?|deposits?|withdrawals?|received|sent|arrived|charged|saldo|extrato|hist[oó]ric[oa]|moviment[oa]s?|transaç[ãõ](?:o|es)|transfer[eê]ncias?|recebi|enviei|pagamentos?|historial|transacciones|actividad|movimientos|movements|historique|solde|virements?|transferts?|guthaben|verlauf|transaktionen)\b|余额|餘額|交易|履歴|残高/iu;
-const specificWallet = /\b(?:(?:my|this|that|the verified|the shared|linked|verified) (?:bitcoin |ethereum |solana |eth |sol |btc )?(?:wallet|address|account|activity|balance|history|transactions?|transfer|payment|deposit|withdrawal)|(?:minha|meu|mi|esta?|essa?|ma|mon|ce|mein(?:e[rm]?)?) (?:carteira|endereço|conta|saldo|extrato|wallet|direcci[oó]n|billetera|cuenta|solde|portefeuille|adresse|konto|guthaben)|(?:inspect|look (?:at|up)|check|show|veja|verifique|consulta|revise|vérifie) (?:my |the |a |o )?(?:wallet|address|carteira|balance|transactions?))\b|我的|私の/iu;
-const directRequest = /\b(?:look (?:at|up)|inspect|check|verifique|consulta|vérifie) (?:my|this|that|a minha|mi|mon|ma) (?:wallet|address|carteira|billetera|adresse|portefeuille)\b/iu;
+const otherNetwork = /\b(?:arbitrum (?:nova|orbit)|op sepolia|polygon|avalanche|bnb|bsc|zksync|linea|sepolia|holesky|holešky|devnet|testnet|regtest|signet)\b/i;
+const activity = /\b(?:balance|holdings?|history|activity|transactions?|swaps?|payments?|transfers?|deposits?|withdrawals?|received|sent|arrived|charged|saldo|extrato|hist[oó]ric[oa]|moviment[oa]s?|transaç[ãõ](?:o|es)|transfer[eê]ncias?|recebi|enviei|pagamentos?|historial|transacciones|actividad|movimientos|movements|historique|solde|virements?|transferts?|guthaben|verlauf|transaktionen)\b|余额|餘額|交易|履歴|残高/iu;
+const specificWallet = /\b(?:(?:my|this|that|the verified|the shared|linked|verified) (?:(?:latest|last|recent|most recent) )?(?:(?:bitcoin|ethereum|solana|arbitrum|optimism|base|eth|sol|btc) )?(?:wallet|address|account|activity|balance|history|transactions?|transfers?|payments?|deposits?|withdrawals?|swaps?)|(?:minha|meu|mi|esta?|essa?|ma|mon|ce|mein(?:e[rm]?)?) (?:carteira|endereço|conta|saldo|extrato|wallet|direcci[oó]n|billetera|cuenta|solde|portefeuille|adresse|konto|guthaben)|(?:inspect|look (?:at|up)|check|show|veja|verifique|consulta|revise|vérifie) (?:my |the |a |o )?(?:wallet|address|carteira|balance|transactions?))\b|我的|私の/iu;
+const newestTransactionRequest = /\b(?:last|latest|newest|most recent)\s+(?:(?:bitcoin|ethereum|solana|base|arbitrum|eth|sol|btc)\s+)?(?:tx|transaction)\b|(?<![\p{L}\p{N}])(?:última|ultima|dernière|letzte[nrsm]?)\s+(?:transaç[ãa]o|transacci[oó]n|transaction|transaktion)\b|(?:最新|最后|最後)(?:の|的|一筆|一笔)?交易/iu;
+const newestFollowup = /^(?:(?:please (?:check|explain)|check|explain|show me) )?(?:the |my )?(?:latest|newest|most recent|last)(?: one| transaction| tx)?[.!? ]*$|^(?:(?:a|la|die) )?(?:última|ultima|dernière|letzte)(?: transação| transacción| transaction| transaktion)?[.!? ]*$/iu;
+const directRequest = /\b(?:look (?:at|up)|inspect|check|verifique|consulta|vérifie) (?:my|this|that|(?:a )?minha|(?:o )?meu|mi|mon|ma) (?:wallet|address|carteira|endereço|billetera|adresse|portefeuille)\b/iu;
 const noLookup = /\b(?:do not|don't|don’t|never|please avoid) (?:check|use|inspect|look|read|query|fetch)|\b(?:não|no) (?:consult[ea]|verifiqu?e|uses|busques)\b/i;
 const opaqueHex = /^(?:0x)?[0-9a-f]{64}$/i;
 const ethereumAddress = /^0x[0-9a-f]{40}$/i;
@@ -69,21 +71,29 @@ function addressTarget(value: string): Target | undefined {
   if (isSolanaAddress(value)) return { chain: "solana", subject: "address", value };
 }
 
+function proofNetwork(wallets: readonly CryptoWalletRef[]): CryptoChain | undefined {
+  const networks = new Set(wallets.map(wallet => isCryptoEvmNetwork(wallet.chain)
+    ? cryptoEvmNetworkForId(wallet.chainId)
+    : wallet.chain));
+  return networks.size === 1 ? networks.values().next().value : undefined;
+}
+
 function explorerTarget(raw: string): Target | undefined {
   if (!/^https:\/\/[a-z0-9.]+\/[a-zA-Z0-9/]+$/.test(raw)) return;
   let url: URL;
   try { url = new URL(raw); } catch { return; }
   if (url.protocol !== "https:" || url.username || url.password || url.port || url.search || url.hash) return;
-  const chain = Object.hasOwn(explorers, url.hostname) ? explorers[url.hostname] : undefined;
+  const chain = cryptoExplorerNetwork(url.hostname);
   const path = /^\/(address|account|tx)\/([a-zA-Z0-9]+)\/?$/.exec(url.pathname);
   if (!chain || !path) return;
   const [, kind, value] = path;
   if (kind !== "tx") {
     const target = addressTarget(value);
+    if (target?.chain === "ethereum" && isCryptoEvmNetwork(chain)) return { ...target, chain };
     return target?.chain === chain ? target : undefined;
   }
   if (chain === "solana" ? !isSolanaSignature(value)
-    : chain === "ethereum" ? !/^0x[0-9a-f]{64}$/i.test(value) : !/^[0-9a-f]{64}$/i.test(value)) return;
+    : isCryptoEvmNetwork(chain) ? !/^0x[0-9a-f]{64}$/i.test(value) : !/^[0-9a-f]{64}$/i.test(value)) return;
   return { chain, subject: "transaction", value: chain === "solana" ? value : value.toLowerCase(), permalink: raw };
 }
 
@@ -104,32 +114,54 @@ export function resolveCryptoLookup(text: string, verified: readonly CryptoWalle
     if (address) add(address);
     else if (/^(?:0x[0-9a-z]{12,}|(?:bc1|tb1|bcrt1)[a-z0-9]{12,})$/i.test(word)) invalidAddress = true;
   }
-  const chains = (Object.keys(mentionedChain) as CryptoChain[]).filter(chain => mentionedChain[chain].test(rest));
+  const namesBase = /\bBase\b(?!\s+(?:fees?|layer|currency|asset)\b)/u.test(rest) ||
+    /\b(?:or|and|ou|o|y|et|oder|und) base\b/i.test(rest);
+  const chains = (Object.keys(mentionedChain) as CryptoChain[]).filter(chain =>
+    mentionedChain[chain].test(rest.trim()) || (chain === "base" && namesBase));
+  const rollups = chains.filter(chain => isCryptoEvmNetwork(chain) && chain !== "ethereum");
+  const hasRollupLink = explorer && [...targets.values()].some(target => isCryptoEvmNetwork(target.chain) && target.chain !== "ethereum");
+  const explicitMainnet = /\bethereum\b|\b(?:on|via|na|no|en|sur|auf) (?:eth(?:ereum)? )?mainnet\b|以太坊/i.test(rest);
+  const networks = (rollups.length || hasRollupLink) && !explicitMainnet ? chains.filter(chain => chain !== "ethereum") : chains;
+  const evmNetwork = networks.length === 1 && isCryptoEvmNetwork(networks[0]!) ? networks[0] : undefined;
   if (ambiguousId) return { kind: "clarify", reason: "need-explorer" };
   if (invalidAddress) return { kind: "clarify", reason: "need-address" };
   if (targets.size > 1) return { kind: "clarify", reason: "choose-wallet" };
+  const latestTransaction = newestTransactionRequest.test(rest);
+  const newest = latestTransaction ? { newestTransaction: true as const } : {};
   const target = targets.values().next().value;
   if (target) {
-    if (otherNetwork.test(rest) || (chains.length && !chains.includes(target.chain))) return { kind: "clarify", reason: "choose-network" };
-    if (!explorer && target.chain === "ethereum" && !chains.includes("ethereum") &&
-        !verified.some(wallet => wallet.address === target.value && wallet.chainId === 1)) return { kind: "clarify", reason: "choose-network" };
-    return { kind: "lookup", from: "pasted", ...target };
+    if (otherNetwork.test(rest) || networks.length > 1) return { kind: "clarify", reason: "choose-network" };
+    if (!explorer && target.chain === "ethereum") {
+      if (evmNetwork) return { kind: "lookup", from: "pasted", ...target, chain: evmNetwork, ...newest };
+      const chain = proofNetwork(verified.filter(wallet => wallet.address === target.value));
+      if (!chain || networks.length) return { kind: "clarify", reason: "choose-network" };
+      return { kind: "lookup", from: "pasted", ...target, chain, ...newest };
+    }
+    if (networks.length && !networks.includes(target.chain)) return { kind: "clarify", reason: "choose-network" };
+    return { kind: "lookup", from: "pasted", ...target, ...(target.subject === "address" ? newest : {}) };
   }
-  if (previousQuestion && chains.length === 1 && rest.trim().length <= 32 &&
-      /^(?:(?:on|it[’']?s|use|na|no|en|em|sur)\s+)?(?:ethereum|ether|eth|solana|sol|bitcoin|btc|以太坊|比特币|比特幣)(?:\s+mainnet)?[\s.!?]*$/iu.test(rest.trim())) {
+  if (previousQuestion && newestFollowup.test(text.trim())) {
+    const earlier = resolveCryptoLookup(previousQuestion, verified);
+    if (earlier.kind === "lookup" && earlier.subject === "address") return { ...earlier, newestTransaction: true };
+  }
+  if (previousQuestion && networks.length === 1 && rest.trim().length <= 32 &&
+      /^(?:(?:on|it[’']?s|use|na|no|en|em|sur)\s+)?(?:ethereum|ether|eth|base|arbitrum(?: one)?|optimism|op mainnet|solana|sol|bitcoin|btc|以太坊|比特币|比特幣)(?:\s+mainnet)?[\s.!?]*$/iu.test(rest.trim())) {
     const earlier = resolveCryptoLookup(previousQuestion, verified);
     if (earlier.kind === "clarify" && (earlier.reason === "choose-network" || earlier.reason === "choose-wallet")) {
-      return resolveCryptoLookup(previousQuestion + "\n" + text, verified);
+      return resolveCryptoLookup(previousQuestion + "\non " + NETWORK_NAMES[networks[0]!], verified);
     }
   }
   if (unsupportedLink) return activity.test(rest) ? { kind: "clarify", reason: "need-explorer" } : { kind: "none" };
-  if (!directRequest.test(rest) && (!specificWallet.test(rest) || !activity.test(rest))) return { kind: "none" };
+  const myLatest = latestTransaction && /\b(?:my|minha|meu|mi|ma|mein(?:e[rm]?)?)\b|我的|私の/iu.test(rest);
+  if (!myLatest && !directRequest.test(rest) && (!specificWallet.test(rest) || !activity.test(rest))) return { kind: "none" };
   if (selfService.test(rest)) return { kind: "none" };
-  if (otherNetwork.test(rest)) return { kind: "clarify", reason: "choose-network" };
-  const matches = verified.filter(wallet => !chains.length || chains.includes(wallet.chain));
+  if (otherNetwork.test(rest) || networks.length > 1) return { kind: "clarify", reason: "choose-network" };
+  const matches = verified.filter(wallet => !networks.length || networks.includes(wallet.chain) || (evmNetwork && isCryptoEvmNetwork(wallet.chain)));
   if (!matches.length) return { kind: "clarify", reason: "need-address" };
-  if (matches.length > 1) return { kind: "clarify", reason: "choose-wallet", chains: [...new Set(matches.map(wallet => wallet.chain))] };
+  const addresses = new Set(matches.map(wallet => wallet.address));
+  if (addresses.size > 1) return { kind: "clarify", reason: "choose-wallet", chains: [...new Set(matches.map(wallet => wallet.chain))] };
   const wallet = matches[0]!;
-  if (wallet.chain === "ethereum" && wallet.chainId !== 1 && !chains.includes("ethereum")) return { kind: "clarify", reason: "choose-network" };
-  return { kind: "lookup", from: "verified", subject: "address", chain: wallet.chain, value: wallet.address };
+  const chain = evmNetwork ?? proofNetwork(matches);
+  if (!chain) return { kind: "clarify", reason: "choose-network" };
+  return { kind: "lookup", from: "verified", subject: "address", chain, value: wallet.address, ...newest };
 }

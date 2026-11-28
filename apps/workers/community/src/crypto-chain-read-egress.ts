@@ -1,3 +1,4 @@
+import { cryptoEvmChainIds, isCryptoEvmNetwork, type CryptoEvmNetwork } from "@templ/chat/crypto-lookup-networks";
 import { isSolanaSignature } from "@templ/chat/diagnosis/subject";
 import { isSolanaAddress } from "@templ/chat/solana";
 import { readCapped } from "./bounded-read";
@@ -8,16 +9,10 @@ import { readCapped } from "./bounded-read";
  * transaction, and nothing from the case, the prompt or the visitor's
  * request (headers, links) is sent. */
 
-export type CryptoChain = "bitcoin" | "ethereum" | "solana";
+export type CryptoChain = "bitcoin" | CryptoEvmNetwork | "solana";
 
-/** Free public services that need no account and no key. Each chain has two
- * independent operators for cross-checks, except address history on
- * Ethereum: JSON-RPC has no history method, so Blockscout is the one source.
- * https://mempool.space/docs/api/rest
- * https://github.com/Blockstream/esplora/blob/master/API.md
- * https://ethereum-rpc.publicnode.com, https://drpc.org/chainlist/ethereum
- * https://eth.blockscout.com/api-docs
- * https://solana.com/docs/references/clusters, https://solana-rpc.publicnode.com */
+/** Fixed public routes. EVM transaction providers are independently operated;
+ * each EVM history index is a single source on its named network. */
 export const CRYPTO_PROVIDERS = Object.freeze({
   "mempool.space": {
     chain: "bitcoin",
@@ -40,6 +35,15 @@ export const CRYPTO_PROVIDERS = Object.freeze({
     api: "blockscout",
     base: "https://eth.blockscout.com/api/v2",
   },
+  "publicnode-base": { chain: "base", api: "rpc", base: "https://base-rpc.publicnode.com" },
+  "drpc-base": { chain: "base", api: "rpc", base: "https://base.drpc.org" },
+  "arbitrum-rpc": { chain: "arbitrum", api: "rpc", base: "https://arb1.arbitrum.io/rpc" },
+  "drpc-arbitrum": { chain: "arbitrum", api: "rpc", base: "https://arbitrum.drpc.org" },
+  "op-mainnet-rpc": { chain: "op-mainnet", api: "rpc", base: "https://mainnet.optimism.io" },
+  "drpc-op-mainnet": { chain: "op-mainnet", api: "rpc", base: "https://optimism.drpc.org" },
+  "blockscout-op-mainnet": { chain: "op-mainnet", api: "blockscout", base: "https://explorer.optimism.io/api/v2" },
+  "sqd-base": { chain: "base", api: "sqd", base: "https://portal.sqd.dev/datasets/base-mainnet" },
+  "sqd-arbitrum": { chain: "arbitrum", api: "sqd", base: "https://portal.sqd.dev/datasets/arbitrum-one" },
   "solana-foundation": {
     chain: "solana",
     api: "rpc",
@@ -53,7 +57,10 @@ export const CRYPTO_PROVIDERS = Object.freeze({
 } as const);
 export type CryptoProviderId = keyof typeof CRYPTO_PROVIDERS;
 export type EsploraProvider = "mempool.space" | "blockstream.info";
-export type EthereumRpcProvider = "publicnode" | "drpc";
+type Registry = typeof CRYPTO_PROVIDERS;
+export type EthereumRpcProvider = { [K in CryptoProviderId]: Registry[K] extends { chain: CryptoEvmNetwork; api: "rpc" } ? K : never }[CryptoProviderId];
+type BlockscoutProvider = "blockscout" | "blockscout-op-mainnet";
+export type SqdProvider = "sqd-base" | "sqd-arbitrum";
 export type SolanaRpcProvider = "solana-foundation" | "publicnode-solana";
 
 export const SOLANA_MAINNET_GENESIS =
@@ -142,6 +149,7 @@ export type ReadContext = {
   readonly deadlineAt: number;
   readonly state: CryptoProviderState;
   readonly tallies: Map<CryptoProviderId, { requests: number; failure: Failure | null }>;
+  historyPages: HistoryPageBoundary[];
   nextId: number;
 };
 
@@ -158,6 +166,7 @@ export function readContext(deps: CryptoChainReadDeps = {}): ReadContext {
     deadlineAt: now() + span,
     state: deps.state ?? isolateState,
     tallies: new Map(),
+    historyPages: [],
     nextId: 1,
   };
 }
@@ -245,11 +254,11 @@ async function send(
         outcome: controller.signal.aborted ? "timeout" : "http-error",
       });
     }
-    if (response.status === 429 || response.status === 503) {
+    if (response.status === 429 || response.status === 503 || (response.status === 529 && CRYPTO_PROVIDERS[provider].api === "sqd")) {
       await response.body?.cancel().catch(() => {});
       const seconds =
         retryAfterSeconds(response.headers.get("retry-after"), ctx.now()) ??
-        (response.status === 429 ? DEFAULT_COOLDOWN_SECONDS : null);
+        (response.status === 503 ? null : DEFAULT_COOLDOWN_SECONDS);
       if (seconds === null) return fail(ctx, provider, { outcome: "http-error" });
       coolDown(ctx, provider, seconds);
       return fail(ctx, provider, {
@@ -343,19 +352,96 @@ export async function esplora(
  * address (404). */
 export async function blockscout(
   ctx: ReadContext,
+  provider: BlockscoutProvider,
   route: "transactions" | "token-transfers",
   address: string,
 ): Promise<{ ok: true; found: boolean; body: unknown } | { ok: false; failure: Failure }> {
   if (!EVM_ADDRESS.test(address) || (route !== "transactions" && route !== "token-transfers"))
     throw new CryptoEgressRefused("blockscout");
-  const url = `${CRYPTO_PROVIDERS.blockscout.base}/addresses/${address}/${route}`;
-  const reply = await send(ctx, "blockscout", url, null, 1_000_000, true);
+  if (CRYPTO_PROVIDERS[provider]?.api !== "blockscout") throw new CryptoEgressRefused("provider");
+  if (provider === "blockscout-op-mainnet") {
+    const failure = await checkIdentity(ctx, provider);
+    if (failure) return { ok: false, failure };
+  }
+  const url = `${CRYPTO_PROVIDERS[provider].base}/addresses/${address}/${route}`;
+  const reply = await send(ctx, provider, url, null, 1_000_000, true);
   if (!reply.ok) return reply;
   if (reply.status === 404) return { ok: true, found: false, body: null };
   const body = parseJson(reply.text);
   return body === undefined
-    ? fail(ctx, "blockscout", { outcome: "invalid-response" })
+    ? fail(ctx, provider, { outcome: "invalid-response" })
     : { ok: true, found: true, body };
+}
+
+const SQD_IDENTITY_RPC = { "sqd-base": "publicnode-base", "sqd-arbitrum": "arbitrum-rpc" } as const;
+
+async function sqdHead(ctx: ReadContext, provider: SqdProvider, route: "/finalized-head" | "/head") {
+  const reply = await send(ctx, provider, CRYPTO_PROVIDERS[provider].base + route, null, 1_000, false);
+  if (!reply.ok) return reply;
+  const head = parseJson(reply.text);
+  if (!isRecord(head) || typeof head.number !== "number" || !Number.isSafeInteger(head.number) ||
+      head.number < 0 || typeof head.hash !== "string" || !HASH.test(head.hash))
+    return fail(ctx, provider, { outcome: "invalid-response" });
+  return { ok: true as const, number: head.number, hash: head.hash };
+}
+
+export async function sqdHistory(ctx: ReadContext, provider: SqdProvider, address: string): Promise<
+  | { ok: true; fromBlock: number; toBlock: number; blocks: Record<string, unknown>[] }
+  | { ok: false; failure: Failure }
+> {
+  if (!Object.hasOwn(SQD_IDENTITY_RPC, provider) || !EVM_ADDRESS.test(address))
+    throw new CryptoEgressRefused("sqd");
+  const base = CRYPTO_PROVIDERS[provider].base;
+  const stream = (query: object, cap: number) =>
+    send(ctx, provider, base + "/stream", JSON.stringify({ type: "evm", ...query }), cap, false);
+  if ((ctx.state.identityUntil.get(provider) ?? 0) <= ctx.now()) {
+    const peer = SQD_IDENTITY_RPC[provider];
+    const [finalized, identity] = await Promise.all([sqdHead(ctx, provider, "/finalized-head"), checkIdentity(ctx, peer)]);
+    if (!finalized.ok) return finalized;
+    if (identity) return fail(ctx, provider, { outcome: identity.outcome === "wrong-network" ? "wrong-network" : "skipped" });
+    const block = await rpc(ctx, peer, { method: "eth_getBlockByHash", hash: finalized.hash });
+    if (!block.ok) return fail(ctx, provider, { outcome: "skipped" });
+    if (!isRecord(block.result) || block.result.hash !== finalized.hash ||
+        block.result.number !== "0x" + finalized.number.toString(16))
+      return fail(ctx, provider, { outcome: "wrong-network" });
+    ctx.state.identityUntil.set(provider, ctx.now() + IDENTITY_TTL_MS);
+  }
+  const tip = await sqdHead(ctx, provider, "/head");
+  if (!tip.ok) return tip;
+  const fromBlock = Math.max(0, tip.number - 4095);
+  const padded = "0x" + address.slice(2).padStart(64, "0");
+  const transfer = ["0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"];
+  const blocks: Record<string, unknown>[] = [];
+  let cursor = fromBlock;
+  for (let page = 0; page < 4; page++) {
+    const reply = await stream({
+      fromBlock: cursor, toBlock: tip.number,
+      fields: {
+        block: { number: true, hash: true, timestamp: true },
+        transaction: { transactionIndex: true, hash: true, from: true, to: true, input: true, value: true, status: true, gasUsed: true, effectiveGasPrice: true },
+        log: { transactionHash: true, logIndex: true, address: true, topics: true, data: true },
+      },
+      transactions: [{ from: [address] }, { to: [address] }],
+      logs: [{ topic0: transfer, topic1: [padded] }, { topic0: transfer, topic2: [padded] }],
+    }, 1_000_000);
+    if (!reply.ok) return reply;
+    // A 200 stream may stop at a shard boundary. Only accept a window that
+    // reaches the exact observed head, including its hash.
+    const lines = reply.text.trim().split("\n");
+    let next = cursor;
+    for (const line of lines) {
+      const block = parseJson(line);
+      if (!isRecord(block) || !isRecord(block.header)) return fail(ctx, provider, { outcome: "invalid-response" });
+      const n = block.header.number;
+      if (typeof n !== "number" || !Number.isSafeInteger(n) || n < next || n > tip.number ||
+          (n === tip.number && block.header.hash !== tip.hash)) return fail(ctx, provider, { outcome: "invalid-response" });
+      blocks.push(block);
+      next = n + 1;
+    }
+    if (next > tip.number) return { ok: true, fromBlock, toBlock: tip.number, blocks };
+    cursor = next;
+  }
+  return fail(ctx, provider, { outcome: "skipped" });
 }
 
 /** The read-only methods a lookup may send, with the only values each may
@@ -403,7 +489,7 @@ const RPC_MAX_BYTES: Record<RpcCall["method"], number> = {
 function rpcParams(chain: CryptoChain, call: RpcCall): unknown[] {
   const ethereum = (ETHEREUM_METHODS as readonly string[]).includes(call.method);
   const solana = (SOLANA_METHODS as readonly string[]).includes(call.method);
-  if ((chain === "ethereum" && !ethereum) || (chain === "solana" && !solana))
+  if ((isCryptoEvmNetwork(chain) && !ethereum) || (chain === "solana" && !solana))
     throw new CryptoEgressRefused(call.method);
   switch (call.method) {
     case "eth_chainId":
@@ -484,22 +570,80 @@ export async function rpc(
   return { ok: true, result: (body as { result: unknown }).result };
 }
 
-/** Checks once per ten minutes that a provider serves mainnet: chain ID 1
- * on Ethereum, the mainnet genesis hash on Solana. */
+/** Pin each EVM endpoint to its expected chain ID and each Solana endpoint to its mainnet genesis. */
 export async function checkIdentity(
   ctx: ReadContext,
-  provider: EthereumRpcProvider | SolanaRpcProvider,
+  provider: EthereumRpcProvider | SolanaRpcProvider | "blockscout-op-mainnet",
 ): Promise<Failure | null> {
   if ((ctx.state.identityUntil.get(provider) ?? 0) > ctx.now()) return null;
-  const ethereum = CRYPTO_PROVIDERS[provider].chain === "ethereum";
+  if (provider === "blockscout-op-mainnet") {
+    const reply = await send(ctx, provider, CRYPTO_PROVIDERS[provider].base + "/blocks/0", null, 16_384, false);
+    if (!reply.ok) return reply.failure;
+    const block = parseJson(reply.text);
+    if (!isRecord(block) || block.height !== 0 ||
+        block.hash !== "0x7ca38a1916c42007829c55e69d3e9a73265554b586a499015373241b8a3fa48b")
+      return fail(ctx, provider, { outcome: "wrong-network" }).failure;
+    ctx.state.identityUntil.set(provider, ctx.now() + IDENTITY_TTL_MS);
+    return null;
+  }
+  const chain = CRYPTO_PROVIDERS[provider].chain;
+  const ethereum = isCryptoEvmNetwork(chain);
   const reply = await rpc(ctx, provider, {
     method: ethereum ? "eth_chainId" : "getGenesisHash",
   });
   if (!reply.ok) return reply.failure;
-  if (reply.result !== (ethereum ? "0x1" : SOLANA_MAINNET_GENESIS))
+  if (reply.result !== (ethereum ? "0x" + cryptoEvmChainIds[chain].toString(16) : SOLANA_MAINNET_GENESIS))
     return fail(ctx, provider, { outcome: "wrong-network" }).failure;
   ctx.state.identityUntil.set(provider, ctx.now() + IDENTITY_TTL_MS);
   return null;
+}
+
+export type RankedCryptoTransaction = { id: string; height: number; state?: "succeeded" | "failed" };
+
+type HistoryPageBoundary = {
+  ordered: boolean;
+  highest: number | null;
+  highestId: string | null;
+  last: number | null;
+  more: boolean;
+};
+
+export function recordHistoryPage(ctx: ReadContext, rows: readonly { id: string; height: number | null }[], more: boolean) {
+  const highest = rows[0]?.height ?? null;
+  let highestId: string | null = rows[0]?.id ?? null;
+  let previous = Infinity;
+  let ordered = true;
+  for (const { id, height } of rows) {
+    if (!id || height === null || !Number.isSafeInteger(height) || height < 0 || height > previous) {
+      ordered = false;
+      break;
+    }
+    if (height === highest && id !== highestId) highestId = null;
+    previous = height;
+  }
+  ctx.historyPages.push({ ordered, highest, highestId, last: rows.at(-1)?.height ?? null, more });
+}
+
+export function pagesConfirmNewest(ctx: ReadContext, newest: RankedCryptoTransaction): boolean {
+  return ctx.historyPages.length > 0 && ctx.historyPages.every(({ ordered, highest, highestId, last, more }) =>
+    ordered && (!more || (last !== null && last < newest.height)) &&
+    (highest === null || highest < newest.height || (highest === newest.height && highestId === newest.id)));
+}
+
+export function uniqueNewest(rows: { id: string; height: number | null }[]): RankedCryptoTransaction | null {
+  let newest: RankedCryptoTransaction | null = null;
+  let tied = false;
+  const heights = new Map<string, number>();
+  for (const { id, height } of rows) {
+    if (height === null || !Number.isSafeInteger(height) || height < 0 ||
+        (heights.has(id) && heights.get(id) !== height)) return null;
+    heights.set(id, height);
+    if (!newest || height > newest.height) {
+      newest = { id, height };
+      tied = false;
+    } else if (height === newest.height && id !== newest.id) tied = true;
+  }
+  return tied ? null : newest;
 }
 
 /** What one provider reported, or why it reported nothing. */

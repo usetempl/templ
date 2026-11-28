@@ -12,21 +12,43 @@ const directory = fileURLToPath(new URL("../../public/chat-languages/", import.m
 const sourceHeadings = JSON.parse(readFileSync(resolve(directory, "../../../workers/community/src/crypto-source-headings.json"), "utf8"));
 const serviceReplies: Record<string, Record<string, string>> = JSON.parse(readFileSync(resolve(directory, "../../../workers/community/src/managed-agent/crypto-service-translations.json"), "utf8"));
 const sourceReview = JSON.parse(readFileSync(new URL("../../test/fixtures/crypto-chat-language-review.json", import.meta.url), "utf8"));
+const novemberUpdate = JSON.parse(readFileSync(new URL("../../test/fixtures/crypto-language-updates-2026-11-28.json", import.meta.url), "utf8"));
 const voiceReview = JSON.parse(readFileSync(new URL("../../test/fixtures/crypto-voice-language-review.json", import.meta.url), "utf8"));
 const digest = (file: string) => createHash("sha256").update(readFileSync(file)).digest("hex");
 const emergency = "Emergency help for a scam or hack";
 const fields = (text: string) => (text.match(/\{[a-zA-Z][\w]*\}/g) ?? []).sort();
 
 simulate("every language offered by the crypto desk can render its full interface offline", draw => {
-  expect(sourceReview.fixedRepliesSha256).toBe(digest(resolve(directory, "../../../workers/community/src/managed-agent/crypto-service-translations.json")));
+  const { sixNetworkPrompts, filipinoNetworkQuestion } = novemberUpdate;
+  expect(sixNetworkPrompts.beforeSha256).toBe(sourceReview.fixedRepliesSha256);
+  expect(filipinoNetworkQuestion.beforeSha256).toBe(sixNetworkPrompts.afterSha256);
+  expect(digest(resolve(directory, "../../../workers/community/src/managed-agent/crypto-service-translations.json"))).toBe(filipinoNetworkQuestion.afterSha256);
+  expect(serviceReplies[filipinoNetworkQuestion.locale][filipinoNetworkQuestion.prompt]).toBe(filipinoNetworkQuestion.after);
+  expect(Object.keys(serviceReplies)).toHaveLength(novemberUpdate.translatedLocales);
+  for (const replies of Object.values(serviceReplies)) {
+    for (const prompt of sixNetworkPrompts.prompts) expect(replies[prompt]?.trim()).toBeTruthy();
+  }
   expect(sourceReview.locales).toHaveLength(sourceReview.translatedLocales);
   expect(voiceReview.translatedLocales).toBe(sourceReview.translatedLocales);
   const priorVoice = readFileSync(new URL("../../test/fixtures/crypto-voice-language-review-2026-11-27.json", import.meta.url));
   expect(createHash("sha256").update(priorVoice).digest("hex")).toBe(voiceReview.previousReview.sha256);
   expect(voiceReview.interfaceStringsPerLocale).toBe(sourceReview.interfaceStringsPerLocale + voiceReview.voiceStringsPerLocale);
+  const additions = novemberUpdate.interfaceAdditions;
+  expect(digest(resolve(directory, "../../test/fixtures/crypto-voice-language-review.json"))).toBe(additions.priorReviewSha256);
+  expect(voiceReview.interfaceStringsPerLocale + additions.addedEnglishStrings.length).toBe(additions.interfaceStringsPerLocale);
+  const currentHashes: string[][] = [];
   for (const { code, sha256 } of voiceReview.locales) {
-    expect(digest(resolve(directory, code + ".json")), code).toBe(sha256);
+    const path = resolve(directory, code + ".json");
+    const pack = JSON.parse(readFileSync(path, "utf8")) as Record<string, string>;
+    for (const key of additions.addedEnglishStrings) {
+      expect(pack[key]?.trim(), code + ": " + key).toBeTruthy();
+      delete pack[key];
+    }
+    const previous = JSON.stringify(pack, null, 2) + "\n";
+    expect(createHash("sha256").update(previous).digest("hex"), code).toBe(sha256);
+    currentHashes.push([code, digest(path)]);
   }
+  expect(createHash("sha256").update(JSON.stringify(currentHashes)).digest("hex")).toBe(additions.orderedLocaleDigestsSha256);
   const codes = CRYPTO_LANGUAGES.map(language => language.code);
   expect(new Set(codes).size).toBe(codes.length);
   expect(readdirSync(directory).sort()).toEqual(codes.filter(code => code !== "en").map(code => code + ".json").sort());

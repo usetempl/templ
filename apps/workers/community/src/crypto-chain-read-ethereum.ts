@@ -1,3 +1,4 @@
+import { cryptoEvmChainIds, type CryptoEvmNetwork } from "@templ/chat/crypto-lookup-networks";
 import { EVENT_TOPICS } from "@templ/chat/diagnosis/evm-abi";
 import { knownEvmToken } from "@templ/chat/diagnosis/known-addresses";
 import { formatUnits, isAddress } from "viem";
@@ -13,6 +14,11 @@ import {
   rpc,
   sameFacts,
   sourceReports,
+  sqdHistory,
+  recordHistoryPage,
+  pagesConfirmNewest,
+  uniqueNewest,
+  type RankedCryptoTransaction,
   type EthereumRpcProvider,
   type Observed,
   type ReadContext,
@@ -26,12 +32,12 @@ import {
   type TxResult,
 } from "./crypto-chain-read-notes";
 
-/** Ethereum mainnet. A transaction is read from two public JSON-RPC
- * operators and must agree; address history comes from Blockscout alone,
- * because JSON-RPC has no history method. Amounts are wei or a token's raw
- * units. */
-
-const PROVIDERS: readonly EthereumRpcProvider[] = ["publicnode", "drpc"];
+const PROVIDERS = {
+  ethereum: ["publicnode", "drpc"],
+  base: ["publicnode-base", "drpc-base"],
+  arbitrum: ["arbitrum-rpc", "drpc-arbitrum"],
+  "op-mainnet": ["op-mainnet-rpc", "drpc-op-mainnet"],
+} as const satisfies Record<CryptoEvmNetwork, readonly EthereumRpcProvider[]>;
 /** Token transfers listed per transaction; the count is always given. */
 const LISTED = 20;
 /** Blockscout's first page holds up to 50 items. */
@@ -50,8 +56,18 @@ export type EthereumTokenTransfer = {
   amount: string | null;
 };
 
+type EvmAction =
+  | "token-approval-request"
+  | "contract-creation"
+  | "token-transfer-log"
+  | "native-value"
+  | "contract-call"
+  | "unknown";
 export type EthereumTxFacts = {
-  chain: "ethereum";
+  action: EvmAction;
+  executionFeeEth: string | null;
+  l1DataFeeEth: string | null;
+  chain: CryptoEvmNetwork;
   hash: Hex;
   state: "succeeded" | "failed" | "pending";
   from: Hex;
@@ -62,8 +78,7 @@ export type EthereumTxFacts = {
   valueEth: string;
   /** False when the transaction failed, is pending, or sends no ETH. */
   valueMoved: boolean;
-  /** gasUsed × effective gas price, plus blob gas. Paid even on failure;
-   * null while pending. */
+  /** Total fee only when all applicable charges can be verified. */
   feeWei: string | null;
   feeEth: string | null;
   gasUsed: string | null;
@@ -81,6 +96,7 @@ export type EthereumTxFacts = {
 };
 
 export type EthereumActivityTx = {
+  action: EvmAction;
   hash: Hex;
   state: "succeeded" | "failed" | "pending";
   blockNumber: number | null;
@@ -91,7 +107,7 @@ export type EthereumActivityTx = {
   valueWei: string;
   valueEth: string;
   valueMoved: boolean;
-  /** Paid by `from`, also when the transaction failed; null while pending. */
+  /** Total fee reported for this transaction, if known. */
   feeWei: string | null;
   feeEth: string | null;
 };
@@ -103,7 +119,8 @@ export type EthereumActivityTransfer = EthereumTokenTransfer & {
   direction: "in" | "out" | "self";
 };
 export type EthereumActivity = {
-  chain: "ethereum";
+  chain: CryptoEvmNetwork;
+  historyWindow?: { fromBlock: number; toBlock: number };
   transactions: EthereumActivityTx[];
   /** ERC-20 transfers only; NFT transfers are left out. */
   tokenTransfers: EthereumActivityTransfer[];
@@ -155,16 +172,16 @@ type RpcTx = {
   blockHash: Hex | null;
   gasPrice: bigint | null;
 };
-function rpcTx(raw: unknown): RpcTx {
+function rpcTx(raw: unknown, chain: CryptoEvmNetwork): RpcTx {
   if (!isRecord(raw)) return invalid("tx");
   const blockNumber = absent(raw.blockNumber) ? null : quantity(raw.blockNumber);
   const blockHash = absent(raw.blockHash) ? null : hash32(raw.blockHash);
   if ((blockNumber === null) !== (blockHash === null)) invalid("tx block");
-  if (!absent(raw.chainId) && quantity(raw.chainId) !== 1n) invalid("chain id");
+  if (!absent(raw.chainId) && quantity(raw.chainId) !== BigInt(cryptoEvmChainIds[chain])) invalid("chain id");
   return {
     hash: hash32(raw.hash),
     from: address(raw.from),
-    to: absent(raw.to) ? null : address(raw.to),
+    to: raw.to === null ? null : address(raw.to),
     value: quantity(raw.value),
     nonce: quantity(raw.nonce),
     input: bytes(raw.input),
@@ -184,6 +201,7 @@ type RpcReceipt = {
   gasUsed: bigint;
   effectiveGasPrice: bigint | null;
   blobFee: bigint;
+  l1DataFee: bigint | null;
   blockNumber: bigint;
   blockHash: Hex;
   logs: RpcLog[];
@@ -208,6 +226,7 @@ function rpcReceipt(raw: unknown): RpcReceipt {
     contractAddress: absent(raw.contractAddress) ? null : address(raw.contractAddress),
     gasUsed: quantity(raw.gasUsed),
     effectiveGasPrice: absent(raw.effectiveGasPrice) ? null : quantity(raw.effectiveGasPrice),
+    l1DataFee: absent(raw.l1Fee) ? null : quantity(raw.l1Fee),
     blobFee:
       absent(raw.blobGasUsed) || absent(raw.blobGasPrice)
         ? 0n
@@ -221,8 +240,8 @@ function rpcReceipt(raw: unknown): RpcReceipt {
 const ADDRESS_TOPIC = /^0x0{24}[0-9a-f]{40}$/;
 const topicAddress = (topic: Hex) => `0x${topic.slice(26)}` as Hex;
 
-function token(tokenAddress: Hex, raw: bigint, from: Hex, to: Hex): EthereumTokenTransfer {
-  const known = knownEvmToken("eip155:1", tokenAddress);
+function token(chain: CryptoEvmNetwork, tokenAddress: Hex, raw: bigint, from: Hex, to: Hex): EthereumTokenTransfer {
+  const known = knownEvmToken(`eip155:${cryptoEvmChainIds[chain]}`, tokenAddress);
   return {
     token: tokenAddress,
     label: known?.label ?? null,
@@ -233,7 +252,16 @@ function token(tokenAddress: Hex, raw: bigint, from: Hex, to: Hex): EthereumToke
   };
 }
 
+function action(to: Hex | null, input: Hex | null, value: bigint, transfers = 0): EvmAction {
+  if (to === null) return "contract-creation";
+  if (input && /^0x095ea7b30{24}[0-9a-f]{104}$/.test(input)) return "token-approval-request";
+  if (transfers > 0) return "token-transfer-log";
+  if (input === "0x" && value > 0n) return "native-value";
+  return input && input.length >= 10 ? "contract-call" : "unknown";
+}
+
 function txFacts(
+  chain: CryptoEvmNetwork,
   tx: RpcTx,
   receipt: RpcReceipt | null,
   blockTime: bigint | null,
@@ -253,14 +281,22 @@ function txFacts(
     ) {
       tokenTransferCount++;
       if (transfers.length < LISTED)
-        transfers.push(token(log.address, BigInt(log.data), topicAddress(from), topicAddress(to)));
+        transfers.push(token(chain, log.address, BigInt(log.data), topicAddress(from), topicAddress(to)));
     } else otherLogCount++;
   }
-  const price = receipt ? (receipt.effectiveGasPrice ?? tx.gasPrice ?? invalid("gas price")) : null;
-  const fee = receipt && price !== null ? receipt.gasUsed * price + receipt.blobFee : null;
+  const price = receipt?.effectiveGasPrice ?? (chain === "ethereum" ? tx.gasPrice : null);
+  if (chain === "ethereum" && receipt && price === null) invalid("gas price");
+  const gasFee = receipt && price !== null ? receipt.gasUsed * price : null;
+  const opFees = chain === "op-mainnet" || chain === "base";
+  // Nitro includes its parent-chain charge in gasUsed. OP-family receipts
+  // expose the L1 fee but do not consistently include every operator charge.
+  const fee = gasFee !== null && receipt && !opFees ? gasFee + (chain === "ethereum" ? receipt.blobFee : 0n) : null;
   const state = receipt ? (receipt.succeeded ? "succeeded" : "failed") : "pending";
   return {
-    chain: "ethereum",
+    chain,
+    action: action(tx.to, tx.input, tx.value, tokenTransferCount),
+    executionFeeEth: opFees && gasFee !== null ? eth(gasFee) : null,
+    l1DataFeeEth: opFees && receipt?.l1DataFee != null ? eth(receipt.l1DataFee) : null,
     hash: tx.hash,
     state,
     from: tx.from,
@@ -293,16 +329,17 @@ const voided = <T>(ctx: ReadContext, provider: EthereumRpcProvider): Observed<T>
 async function observeTx(
   ctx: ReadContext,
   provider: EthereumRpcProvider,
+  chain: CryptoEvmNetwork,
   hash: Hex,
 ): Promise<Observed<TxResult<EthereumTxFacts>>> {
-  const [identity, txReply, receiptReply] = await Promise.all([
-    checkIdentity(ctx, provider),
+  if (await checkIdentity(ctx, provider)) return voided(ctx, provider);
+  const [txReply, receiptReply] = await Promise.all([
     rpc(ctx, provider, { method: "eth_getTransactionByHash", hash }),
     rpc(ctx, provider, { method: "eth_getTransactionReceipt", hash }),
   ]);
-  if (identity || !txReply.ok || !receiptReply.ok) return voided(ctx, provider);
+  if (!txReply.ok || !receiptReply.ok) return voided(ctx, provider);
   try {
-    const tx = txReply.result === null ? null : rpcTx(txReply.result);
+    const tx = txReply.result === null ? null : rpcTx(txReply.result, chain);
     const receipt = receiptReply.result === null ? null : rpcReceipt(receiptReply.result);
     if (!tx) {
       if (receipt) invalid("receipt without transaction");
@@ -311,7 +348,7 @@ async function observeTx(
     if (tx.hash !== hash) invalid("hash");
     if (!receipt) {
       if (tx.blockNumber !== null) invalid("mined without receipt");
-      return { provider, ok: true, value: { found: true, tx: txFacts(tx, null, null, null) } };
+      return { provider, ok: true, value: { found: true, tx: txFacts(chain, tx, null, null, null) } };
     }
     if (
       receipt.hash !== hash ||
@@ -337,7 +374,7 @@ async function observeTx(
     return {
       provider,
       ok: true,
-      value: { found: true, tx: txFacts(tx, receipt, quantity(block.timestamp), tip) },
+      value: { found: true, tx: txFacts(chain, tx, receipt, quantity(block.timestamp), tip) },
     };
   } catch (error) {
     if (error instanceof CryptoEgressRefused) throw error;
@@ -350,9 +387,10 @@ const withoutTip = (result: TxResult<EthereumTxFacts>) =>
 
 export async function readEthereumTransaction(
   ctx: ReadContext,
+  chain: CryptoEvmNetwork,
   hash: Hex,
 ): Promise<TxReadBody<EthereumTxFacts>> {
-  const observed = await Promise.all(PROVIDERS.map((provider) => observeTx(ctx, provider, hash)));
+  const observed = await Promise.all(PROVIDERS[chain].map((provider) => observeTx(ctx, provider, chain, hash)));
   const { agreement, value, observations } = agree(
     observed,
     (a, b) => sameFacts(withoutTip(a), withoutTip(b)),
@@ -366,10 +404,12 @@ export async function readEthereumTransaction(
   );
   const sources = sourceReports(ctx, observed, (result) => result.found);
   const notes = txReadNotes(agreement, sources, value);
-  if (value && !value.found) notes.add("ethereum-mainnet-only");
+  if (value && !value.found) notes.add(chain === "ethereum" ? "ethereum-mainnet-only" : "selected-network-only");
   if (value?.found) {
     const tx = value.tx;
-    if (tx.state === "failed") notes.add("failed-fee-charged");
+    const paid = [tx.feeWei, tx.executionFeeEth, tx.l1DataFeeEth].some((fee) => fee !== null && fee !== "0");
+    if (tx.state === "failed" && (chain === "ethereum" || paid)) notes.add("failed-fee-charged");
+    if (tx.state !== "pending" && tx.feeEth === null) notes.add("l2-fee-unavailable");
     if (tx.state === "pending") notes.add("pending-no-fee-yet");
     if (tx.selector !== null) notes.add("internal-transfers-not-shown");
     transferNotes(tx.tokenTransfers, notes);
@@ -419,7 +459,7 @@ function page(body: unknown) {
   return { items: body.items as unknown[], more: isRecord(next) };
 }
 
-function activityTx(raw: unknown, self: Hex): EthereumActivityTx | null {
+function activityTx(raw: unknown, self: Hex, chain: CryptoEvmNetwork): EthereumActivityTx | null {
   if (!isRecord(raw)) return invalid("transaction");
   const from = party(raw.from);
   const to = absent(raw.to) ? null : party(raw.to);
@@ -437,10 +477,11 @@ function activityTx(raw: unknown, self: Hex): EthereumActivityTx | null {
   if (state !== "pending" && blockNumber === null) invalid("mined without block");
   const value = digits(raw.value);
   const fee =
-    state !== "pending" && isRecord(raw.fee) && raw.fee.type === "actual" ? digits(raw.fee.value) : null;
-  if (state !== "pending" && fee === null) invalid("fee");
+    chain === "ethereum" && state !== "pending" && isRecord(raw.fee) && raw.fee.type === "actual" ? digits(raw.fee.value) : null;
+  if (chain === "ethereum" && state !== "pending" && fee === null) invalid("fee");
   return {
     hash: hash32(raw.hash),
+    action: action(to, absent(raw.raw_input) ? null : bytes(raw.raw_input), value),
     state,
     blockNumber,
     time: timeOf(raw.timestamp),
@@ -457,7 +498,7 @@ function activityTx(raw: unknown, self: Hex): EthereumActivityTx | null {
 
 /** An ERC-20 transfer involving the address, "nft" for other token
  * standards, or null when the item does not involve the address. */
-function activityTransfer(raw: unknown, self: Hex): EthereumActivityTransfer | "nft" | null {
+function activityTransfer(raw: unknown, self: Hex, chain: CryptoEvmNetwork): EthereumActivityTransfer | "nft" | null {
   if (!isRecord(raw) || !isRecord(raw.token)) return invalid("transfer");
   const from = party(raw.from);
   const to = party(raw.to);
@@ -473,7 +514,7 @@ function activityTransfer(raw: unknown, self: Hex): EthereumActivityTransfer | "
         ? Number(logIndex)
         : invalid("log index");
   return {
-    ...token(tokenAddress, total, from, to),
+    ...token(chain, tokenAddress, total, from, to),
     hash: hash32(field(raw, "transaction_hash", "tx_hash")),
     logIndex: index,
     blockNumber: blockOf(field(raw, "block_number", "block")),
@@ -482,40 +523,164 @@ function activityTransfer(raw: unknown, self: Hex): EthereumActivityTransfer | "
   };
 }
 
+function markLoggedTransfers(transactions: EthereumActivityTx[], transfers: EthereumActivityTransfer[]) {
+  const hashes = new Set(transfers.map((transfer) => transfer.hash));
+  for (const tx of transactions) {
+    if (tx.state === "succeeded" && tx.action !== "token-approval-request" && tx.action !== "contract-creation" && hashes.has(tx.hash))
+      tx.action = "token-transfer-log";
+  }
+}
+
+const newestEvmActivities = new WeakMap<EthereumActivity, RankedCryptoTransaction>();
+
+export function newestEvmActivity(activity: EthereumActivity) {
+  return newestEvmActivities.get(activity);
+}
+
+function rememberEvmNewest(
+  activity: EthereumActivity,
+  transactions: EthereumActivityTx[],
+  transfers: EthereumActivityTransfer[],
+  pages?: ReadContext,
+  omittedHeight = -1,
+) {
+  const newest = uniqueNewest([...transactions, ...transfers].map((item) => ({ id: item.hash, height: item.blockNumber })));
+  if (!newest || newest.height <= omittedHeight || (pages && !pagesConfirmNewest(pages, newest))) return activity;
+  if (transactions.some((tx) => tx.state === "pending")) return activity;
+  const state = transactions.find((tx) => tx.hash === newest.id)?.state ?? "succeeded";
+  if (state !== "pending" && !(state === "failed" && transfers.some((transfer) => transfer.hash === newest.id)))
+    newestEvmActivities.set(activity, { ...newest, state });
+  return activity;
+}
+
+function indexedActivity(
+  blocks: Record<string, unknown>[], chain: "base" | "arbitrum", self: Hex,
+  limit: number, historyWindow: { fromBlock: number; toBlock: number },
+): EthereumActivity {
+  const transactions: EthereumActivityTx[] = [];
+  const tokenTransfers: EthereumActivityTransfer[] = [];
+  const txIndexes = new Map<Hex, number>();
+  const logIds = new Set<string>();
+  let omittedHeight = -1;
+  for (const block of blocks) {
+    const header = isRecord(block.header) ? block.header : invalid("header");
+    const height = blockOf(header.number) ?? invalid("height");
+    const time = typeof header.timestamp === "number" ? isoSeconds(header.timestamp) : invalid("timestamp");
+    if (!Array.isArray(block.transactions ?? []) || !Array.isArray(block.logs ?? [])) invalid("activity");
+    for (const raw of (block.transactions ?? []) as unknown[]) {
+      const row = isRecord(raw) ? raw : invalid("transaction");
+      const hash = hash32(row.hash);
+      const from = address(row.from);
+      const to = row.to === null ? null : address(row.to);
+      if (from !== self && to !== self) invalid("unrelated transaction");
+      if (txIndexes.has(hash)) invalid("duplicate transaction");
+      txIndexes.set(hash, blockOf(row.transactionIndex) ?? invalid("index"));
+      const state = row.status === 1 ? "succeeded" : row.status === 0 ? "failed" : invalid("status");
+      const value = quantity(row.value);
+      const fee = chain === "arbitrum" && !absent(row.effectiveGasPrice) && !absent(row.gasUsed)
+        ? quantity(row.gasUsed) * quantity(row.effectiveGasPrice) : null;
+      transactions.push({
+        hash, from, to, action: action(to, bytes(row.input), value), state, time,
+        blockNumber: height,
+        direction: directionOf(from, to, self), valueWei: value.toString(), valueEth: eth(value),
+        valueMoved: state === "succeeded" && value > 0n, feeWei: fee?.toString() ?? null, feeEth: fee === null ? null : eth(fee),
+      });
+    }
+    for (const raw of (block.logs ?? []) as unknown[]) {
+      if (!isRecord(raw) || !Array.isArray(raw.topics)) return invalid("log");
+      const topics = raw.topics.map(hash32);
+      if (topics[0] !== EVENT_TOPICS.transfer) invalid("event");
+      const data = bytes(raw.data);
+      if (topics.length !== 3 || !ADDRESS_TOPIC.test(topics[1]) || !ADDRESS_TOPIC.test(topics[2]) || data.length !== 66) {
+        omittedHeight = Math.max(omittedHeight, height);
+        continue;
+      }
+      const from = topicAddress(topics[1]), to = topicAddress(topics[2]);
+      if (from !== self && to !== self) invalid("unrelated transfer");
+      const hash = hash32(raw.transactionHash);
+      const logIndex = blockOf(raw.logIndex) ?? invalid("log index");
+      const key = hash + "/" + logIndex;
+      if (logIds.has(key)) invalid("duplicate transfer");
+      logIds.add(key);
+      tokenTransfers.push({ ...token(chain, address(raw.address), BigInt(data), from, to), hash,
+        blockNumber: height, time, logIndex, direction: directionOf(from, to, self) });
+    }
+  }
+  transactions.sort((a, b) => b.blockNumber! - a.blockNumber! || txIndexes.get(b.hash)! - txIndexes.get(a.hash)!);
+  tokenTransfers.sort((a, b) => b.blockNumber! - a.blockNumber! || b.logIndex - a.logIndex);
+  markLoggedTransfers(transactions, tokenTransfers);
+  const recent = transactions.slice(0, limit);
+  const logs = tokenTransfers.slice(0, limit);
+  return rememberEvmNewest({ chain, historyWindow, transactions: recent, tokenTransfers: logs,
+    history: { transactions: { shown: recent.length, complete: false }, tokenTransfers: { shown: logs.length, complete: false } } }, transactions, tokenTransfers, undefined, omittedHeight);
+}
+
+async function readIndexedActivity(ctx: ReadContext, chain: "base" | "arbitrum", self: Hex, limit: number): Promise<AddressReadBody<EthereumActivity>> {
+  const provider = chain === "base" ? "sqd-base" : "sqd-arbitrum";
+  const reply = await sqdHistory(ctx, provider, self);
+  let observed: Observed<EthereumActivity>;
+  if (!reply.ok) observed = { provider, ok: false, failure: reply.failure };
+  else {
+    try {
+      const { fromBlock, toBlock } = reply;
+      observed = { provider, ok: true, value: indexedActivity(reply.blocks, chain, self, limit, { fromBlock, toBlock }) };
+    } catch (error) {
+      if (error instanceof CryptoEgressRefused) throw error;
+      observed = { provider, ok: false, failure: fail(ctx, provider, { outcome: "invalid-response" }).failure };
+    }
+  }
+  const { agreement, value } = agree([observed], sameFacts);
+  const sources = sourceReports(ctx, [observed], () => true);
+  const notes = addressReadNotes(agreement, sources);
+  notes.add("selected-network-only");
+  if (value) {
+    notes.add("history-partial");
+    notes.add("internal-transfers-not-shown");
+    transferNotes(value.tokenTransfers, notes);
+    if (value.transactions.some((tx) => tx.feeWei === null)) notes.add("l2-fee-unavailable");
+  }
+  return { agreement, activity: value, sources, notes: [...notes] };
+}
+
 export async function readEthereumAddress(
   ctx: ReadContext,
+  chain: CryptoEvmNetwork,
   self: Hex,
   limit: number,
 ): Promise<AddressReadBody<EthereumActivity>> {
+  if (chain === "base" || chain === "arbitrum") return readIndexedActivity(ctx, chain, self, limit);
+  const provider = chain === "ethereum" ? "blockscout" : "blockscout-op-mainnet";
+  if (provider === "blockscout-op-mainnet") await checkIdentity(ctx, provider);
   const [txReply, transferReply] = await Promise.all([
-    blockscout(ctx, "transactions", self),
-    blockscout(ctx, "token-transfers", self),
+    blockscout(ctx, provider, "transactions", self),
+    blockscout(ctx, provider, "token-transfers", self),
   ]);
   let observed: Observed<EthereumActivity>;
   let unrelated = false;
   if (!txReply.ok && !transferReply.ok) {
-    observed = { provider: "blockscout", ok: false, failure: txReply.failure };
+    observed = { provider, ok: false, failure: txReply.failure };
   } else
     try {
       const txPage = txReply.ok && txReply.found ? page(txReply.body) : { items: [], more: !txReply.ok };
       const transferPage = transferReply.ok && transferReply.found ? page(transferReply.body) : { items: [], more: !transferReply.ok };
       const transactions: EthereumActivityTx[] = [];
       for (const raw of txPage.items) {
-        const item = activityTx(raw, self);
+        const item = activityTx(raw, self, chain);
         if (item) transactions.push(item);
         else unrelated = true;
       }
       const tokenTransfers: EthereumActivityTransfer[] = [];
       for (const raw of transferPage.items) {
-        const item = activityTransfer(raw, self);
+        const item = activityTransfer(raw, self, chain);
         if (item === null) unrelated = true;
         else if (item !== "nft") tokenTransfers.push(item);
       }
+      markLoggedTransfers(transactions, tokenTransfers);
       observed = {
-        provider: "blockscout",
+        provider,
         ok: true,
         value: {
-          chain: "ethereum",
+          chain,
           transactions: transactions.slice(0, limit),
           tokenTransfers: tokenTransfers.slice(0, limit),
           history: {
@@ -530,12 +695,24 @@ export async function readEthereumAddress(
           },
         },
       };
+      if (txReply.ok && txReply.found && transferReply.ok && transferReply.found && !unrelated) {
+        recordHistoryPage(ctx, transactions.map((tx) => ({ id: tx.hash, height: tx.blockNumber })), txPage.more);
+        // Include NFT entries when checking the front of the page. Their
+        // contents are omitted, but they can still make "newest" ambiguous.
+        recordHistoryPage(ctx, transferPage.items.map((raw) => {
+          if (!isRecord(raw)) return { id: "", height: null };
+          const id = field(raw, "transaction_hash", "tx_hash");
+          const height = field(raw, "block_number", "block");
+          return { id: typeof id === "string" ? id.toLowerCase() : "", height: typeof height === "number" ? height : null };
+        }), transferPage.more);
+        rememberEvmNewest(observed.value, transactions, tokenTransfers, ctx);
+      }
     } catch (error) {
       if (error instanceof CryptoEgressRefused) throw error;
       observed = {
-        provider: "blockscout",
+        provider,
         ok: false,
-        failure: fail(ctx, "blockscout", { outcome: "invalid-response" }).failure,
+        failure: fail(ctx, provider, { outcome: "invalid-response" }).failure,
       };
     }
   const { agreement, value } = agree([observed], sameFacts);
@@ -545,13 +722,15 @@ export async function readEthereumAddress(
     (activity) => activity.transactions.length + activity.tokenTransfers.length > 0,
   );
   const notes = addressReadNotes(agreement, sources);
-  notes.add("ethereum-mainnet-only");
+  notes.add(chain === "ethereum" ? "ethereum-mainnet-only" : "selected-network-only");
   if (value) {
     const { history } = value;
     if (!txReply.ok) notes.add("ordinary-history-unavailable");
     if (!transferReply.ok) notes.add("token-history-unavailable");
     if (!history.transactions.complete || !history.tokenTransfers.complete) notes.add("history-partial");
-    if (value.transactions.some((item) => item.state === "failed")) notes.add("failed-fee-charged");
+    if (value.transactions.some((item) => item.state === "failed" && item.feeWei !== null)) notes.add("failed-fee-charged");
+    if (chain !== "ethereum" && value.transactions.some((item) => item.state !== "pending" && item.feeWei === null))
+      notes.add("l2-fee-unavailable");
     if (value.transactions.some((item) => item.state === "pending")) notes.add("pending-no-fee-yet");
     transferNotes(value.tokenTransfers, notes);
     notes.add("internal-transfers-not-shown");

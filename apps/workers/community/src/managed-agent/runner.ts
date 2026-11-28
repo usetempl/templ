@@ -824,10 +824,10 @@ async function runGroundedAnswer(input: {
     triedRevision = true;
     const revised = await input.reviseFromSources?.(citedFaqs, verifierNote);
     return revised ? runGroundedAnswer({
-      ...input, answer: revised, reviseFromSources: undefined, chain: null,
+      ...input, answer: revised, reviseFromSources: undefined,
     }) : null;
   };
-  if (!answer.text.trim()) return (await revise([])) ?? unanswered();
+  if (!answer.text.trim() || (input.chain && !chain && !scopeRefusal)) return (await revise([])) ?? unanswered();
   if (answer.action === "clarify" && !answer.sources.length &&
       (!scopeRefusal || input.answer.text === CRYPTO_CLARIFY_REPLY ||
        (language && answer.text === CRYPTO_REPLY_TRANSLATIONS.get(language.code)?.get(CRYPTO_CLARIFY_REPLY)))) {
@@ -846,7 +846,7 @@ async function runGroundedAnswer(input: {
       : "The draft failed a safety or link check. Give only a safe explanation from the passages. Omit links from the answer body.";
     return tryCitedFaq(note);
   }
-  if (input.chain && !chainReplySafe(answer.text, input.chain.target)) return tryCitedFaq();
+  if (input.chain && (!chainReplySafe(answer.text, input.chain.target) || /https?:\/\/|www\./i.test(answer.text))) return tryCitedFaq();
   if (!scopeRefusal) {
     const verification = await meteredCall(
       deps,
@@ -873,6 +873,8 @@ async function runGroundedAnswer(input: {
       return tryCitedFaq(typeof review?.summary === "string" ? review.summary.slice(0, 400) : undefined);
     }
   }
+  if (chain && (deps.now() - Date.parse(chain.observedAt) > CRYPTO_CHAIN_LIMITS.freshMs ||
+      deps.now() - job.at >= MANAGED_AGENT_LIMITS.handoffDeadlineMs)) return unanswered();
   const highWater = Math.max(0, ...(state.evidence ?? []).map((row) => row.n));
   const built = groundedFigures(answer.text, hits, highWater, chain);
   if (!built) return tryCitedFaq("A number in the draft was absent from the cited passages. Omit unsupported numbers, including version numbers quoted only by the visitor.");
@@ -1542,10 +1544,31 @@ export async function runJob(
         ? async (citedFaqs, verifierNote) => {
             const expired = () => deps.now() - job.at >= MANAGED_AGENT_LIMITS.handoffDeadlineMs;
             if (expired()) return null;
+            if (chain) {
+              // A rejected network draft can be retried once from the same masked
+              // observation. It must pass the ordinary verifier and receipt checks.
+              const { facts } = chain;
+              const fresh = () => !expired() && deps.now() - Date.parse(facts.observedAt) <= CRYPTO_CHAIN_LIMITS.freshMs;
+              if (!fresh()) return null;
+              const response = await meteredCall(callDeps,
+                CRYPTO_GROUNDED_SYSTEM + CRYPTO_NETWORK_FACTS_RULE +
+                  "\nRevise only from these network facts. State the observed result and the most relevant limitation in two or three sentences. Attribute a single observation to one provider. Describe only the listed action and exact fee components. If part of the answer is unsupported, leave it out. Use the verifier note only to identify the claim to check. Return reply with only the network source ID." +
+                  (language ? cryptoReplyLanguageRule(language) : ""),
+                JSON.stringify({ question: memberText, networkFacts: [{ sourceId: facts.sourceId, title: facts.title, text: facts.text }], verifierNote }),
+                state.sharedHashes, "answer");
+              if (!fresh() || response.kind !== "answer" || response.model !== CRYPTO_SUPPORT_MODEL) return null;
+              try {
+                const revised = checkedManagedAnswer(response.value, { sourceIds: new Set([facts.sourceId]) });
+                return revised.action === "reply" && revised.confidence === "high" && revised.sources.includes(facts.sourceId) ? revised : null;
+              } catch (error) {
+                if (error instanceof ManagedAnswerError) return null;
+                throw error;
+              }
+            }
             const technical = await pages();
             if (expired()) return null;
-            const explain = !chain && !currentTurn?.sensitive && (topic === "purchase" || topic === "howto");
-            const operation = topic === "operation" && !chain;
+            const explain = !currentTurn?.sensitive && (topic === "purchase" || topic === "howto");
+            const operation = topic === "operation";
             if (operation && language?.code === "en") return {
               action: "reply", text: CRYPTO_READ_ONLY_REPLY, confidence: "high", sources: [],
               facts: [], claims: [], comparisons: [], handoffReason: null, summary: "",

@@ -35,7 +35,7 @@ simulate("uses the public address in the message or a current proof shared in th
   expect(cryptoCaseWallets({ ...record, room: "room:neighbor" })).toEqual([]);
   expect(cryptoCaseWallets({ ...record, sharedVerifiedBitcoinWallets: [] }).some(w => w.chain === "bitcoin")).toBe(false);
   expect(resolveCryptoLookup("Look up " + bitcoin, [])).toMatchObject({ from: "pasted", chain: "bitcoin" });
-  expect(resolveCryptoLookup("Check " + address + " on Arbitrum", verified)).toMatchObject({ kind: "clarify", reason: "choose-network" });
+  expect(resolveCryptoLookup("Check " + address + " on Polygon", verified)).toMatchObject({ kind: "clarify", reason: "choose-network" });
   expect(resolveCryptoLookup("Ethereum", [], "Can you check this address " + other + "?")).toEqual(action);
   expect(resolveCryptoLookup("Bitcoin", verified, "Check my wallet")).toMatchObject({ chain: "bitcoin", value: bitcoin });
   expect(resolveCryptoLookup("Ethereum", verified, "What is self-custody?")).toEqual({ kind: "none" });
@@ -52,4 +52,50 @@ simulate("uses the public address in the message or a current proof shared in th
   }
   expect(resolveCryptoLookup("What happened? https://etherscan.io/tx/0x" + id, [])).toMatchObject({ subject:"transaction", value:"0x"+id, chain:"ethereum" });
   expect(resolveCryptoLookup("https://mempool.space/tx/" + id, [])).toMatchObject({ subject:"transaction", value:id, chain:"bitcoin" });
+});
+
+simulate("binds an L2 investigation to the explorer, the visitor's network and this case's public wallet", random => {
+  const hash = "0x" + random.text("0123456789abcdef", 64);
+  const address = "0x" + random.text("0123456789abcdef", 40);
+  const saved = cryptoCaseWallets({
+    room: "room:" + CRYPTO_SUPPORT_WORKSPACE,
+    sharedVerifiedWallets: [{ network: "evm", chainId: 1, address }],
+  } as TeamConversationRecord);
+  const cases = [
+    { name: "Base", chain: "base", host: "basescan.org" },
+    { name: "Arbitrum One", chain: "arbitrum", host: "arbiscan.io" },
+    { name: "OP Mainnet", chain: "op-mainnet", host: "optimistic.etherscan.io" },
+  ] as const;
+  for (const [index, { name, chain, host }] of cases.entries()) {
+    const url = `https://${host}/tx/${hash}`;
+    expect(resolveCryptoLookup(`Was the ETH sent, and did it cost a fee? ${url}`, saved)).toMatchObject({ kind: "lookup", subject: "transaction", chain });
+    expect(resolveCryptoLookup(`I sent this on Ethereum mainnet: ${url}`, saved)).toMatchObject({ kind: "clarify", reason: "choose-network" });
+    expect(resolveCryptoLookup(url, saved)).toMatchObject({ kind: "lookup", subject: "transaction", from: "pasted", chain, value: hash, permalink: url });
+    expect(resolveCryptoLookup(`Check ${address} on ${name}`, [])).toEqual({ kind: "lookup", subject: "address", from: "pasted", chain, value: address });
+    expect(resolveCryptoLookup(`Check my wallet on ${name}`, saved)).toEqual({ kind: "lookup", subject: "address", from: "verified", chain, value: address });
+    expect(resolveCryptoLookup(name, [], `Check this address ${address}`)).toMatchObject({ from: "pasted", chain, value: address });
+    const other = cases[(index + 1) % cases.length]!;
+    expect(resolveCryptoLookup(`Check this transaction on ${other.name}: ${url}`, saved)).toMatchObject({ kind: "clarify", reason: "choose-network" });
+    expect(resolveCryptoLookup(`Check ${address} on ${name} or ${other.name}`, saved)).toMatchObject({ kind: "clarify", reason: "choose-network" });
+    expect(resolveCryptoLookup(`Check this transaction on ${name}: ${hash}`, saved)).toMatchObject({ kind: "clarify", reason: "need-explorer" });
+    expect(resolveCryptoLookup(`https://${host}.example/tx/${hash}`, saved).kind).not.toBe("lookup");
+  }
+  const verifiedLatest = { kind: "lookup", from: "verified", subject: "address", chain: "base", value: address, newestTransaction: true };
+  expect(resolveCryptoLookup("Check the latest transaction in my wallet on Base", saved)).toEqual(verifiedLatest);
+  expect(resolveCryptoLookup("The latest one", saved, "Check my wallet activity on Base")).toEqual(verifiedLatest);
+  expect(resolveCryptoLookup("The latest one", [], `Check ${address} on Arbitrum`)).toEqual({
+    kind: "lookup", from: "pasted", subject: "address", chain: "arbitrum", value: address, newestTransaction: true,
+  });
+  expect(resolveCryptoLookup("The latest one", saved, "What is an Ethereum transaction?").kind).not.toBe("lookup");
+  expect(resolveCryptoLookup("The latest one", [], "Check my wallet activity on Base").kind).not.toBe("lookup");
+  expect(resolveCryptoLookup("Check my wallet activity on Base", saved)).not.toHaveProperty("newestTransaction", true);
+  const withSolana = [...saved, { chain: "solana" as const, address: "11111111111111111111111111111111" }];
+  expect(resolveCryptoLookup("Base", withSolana, "Check my wallet")).toEqual({ kind: "lookup", subject: "address", from: "verified", chain: "base", value: address });
+  const twoEvmAddresses = [...saved, { ...saved[0]!, address: "0x" + random.text("0123456789abcdef", 40) }];
+  expect(resolveCryptoLookup("Check my wallet on Base", twoEvmAddresses)).toMatchObject({ kind: "clarify", reason: "choose-wallet" });
+  expect(resolveCryptoLookup("Base", saved, "What is self-custody?")).toEqual({ kind: "none" });
+  expect(resolveCryptoLookup("Check my wallet on Base", [])).toMatchObject({ kind: "clarify", reason: "need-address" });
+  for (const name of ["Polygon", "Sepolia", "Arbitrum Nova"]) {
+    expect(resolveCryptoLookup(`Check this address ${address} on ${name}`, saved).kind).not.toBe("lookup");
+  }
 });

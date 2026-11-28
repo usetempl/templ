@@ -1,3 +1,4 @@
+import { cryptoExplorerNetwork, isCryptoEvmNetwork, type CryptoEvmNetwork } from "@templ/chat/crypto-lookup-networks";
 import {
   parseBitcoinAddress,
   readBitcoinAddress,
@@ -9,10 +10,15 @@ import {
   checkedAt,
   MAX_ITEMS,
   readContext,
+  uniqueNewest,
+  pagesConfirmNewest,
+  type ReadContext,
+  type RankedCryptoTransaction,
   type CryptoChain,
   type CryptoChainReadDeps,
 } from "./crypto-chain-read-egress";
 import {
+  newestEvmActivity,
   parseEthereumAddress,
   readEthereumAddress,
   readEthereumTransaction,
@@ -29,12 +35,6 @@ import {
   type SolanaTxFacts,
 } from "./crypto-chain-read-solana";
 import type { GuardResult } from "./tx-diagnosis/key-guard";
-
-/** Read-only public lookups for the crypto desk: one Bitcoin, Ethereum or
- * Solana mainnet transaction, or an address's recent activity. Bad input is
- * refused before anything leaves Templ. Provider trouble is reported, never
- * thrown. The caller decides when a lookup runs and for which accepted
- * value. */
 
 export {
   CRYPTO_PROVIDERS,
@@ -79,7 +79,7 @@ export type CryptoTxEvidence =
 
 export type CryptoTxQuery =
   | { chain: "bitcoin"; txid: string; evidence: CryptoTxEvidence }
-  | { chain: "ethereum"; hash: string; evidence: CryptoTxEvidence }
+  | { chain: CryptoEvmNetwork; hash: string; evidence: CryptoTxEvidence }
   /** A 64-byte keypair is found locally and refused. */
   | { chain: "solana"; signature: string };
 
@@ -112,33 +112,24 @@ type Read<Chain extends CryptoChain, Body> = { kind: "read"; chain: Chain; check
 export type CryptoTxRead =
   | Refused
   | (Read<"bitcoin", TxReadBody<BitcoinTxFacts>> & { id: string })
-  | (Read<"ethereum", TxReadBody<EthereumTxFacts>> & { id: Hex })
+  | (Read<CryptoEvmNetwork, TxReadBody<EthereumTxFacts>> & { id: Hex })
   | (Read<"solana", TxReadBody<SolanaTxFacts>> & { id: string });
 
 export type CryptoAddressRead =
   | Refused
   | (Read<"bitcoin", AddressReadBody<BitcoinActivity>> & { address: string })
-  | (Read<"ethereum", AddressReadBody<EthereumActivity>> & { address: Hex })
+  | (Read<CryptoEvmNetwork, AddressReadBody<EthereumActivity>> & { address: Hex })
   | (Read<"solana", AddressReadBody<SolanaActivity>> & { address: string });
-
-/** Explorer hosts whose /tx/ links are accepted as evidence. */
-const PERMALINK_HOSTS: Readonly<Record<string, "bitcoin" | "ethereum">> = {
-  "mempool.space": "bitcoin",
-  "blockstream.info": "bitcoin",
-  "etherscan.io": "ethereum",
-  "www.etherscan.io": "ethereum",
-  "eth.blockscout.com": "ethereum",
-};
 
 /** The transaction a vetted mainnet explorer link names: https, an exact
  * host, the path /tx/<id> with an optional trailing slash, no query. A
  * fragment is ignored. Testnet paths and other hosts give null. */
 export function parseCryptoTxPermalink(
   input: string,
-): { chain: "bitcoin"; txid: string } | { chain: "ethereum"; hash: Hex } | null {
+): { chain: "bitcoin"; txid: string } | { chain: CryptoEvmNetwork; hash: Hex } | null {
   if (typeof input !== "string" || input.length > 300) return null;
   const text = input.trim();
-  if (!/^\S+$/.test(text)) return null;
+  if (!/^https:\/\/[a-z0-9.-]+\/tx\/(?:0x)?[a-f0-9]{64}\/?(?:#[^\s]*)?$/i.test(text)) return null;
   let url: URL;
   try {
     url = new URL(text);
@@ -147,9 +138,9 @@ export function parseCryptoTxPermalink(
   }
   if (url.protocol !== "https:" || url.username || url.password || url.port || url.search)
     return null;
-  const chain = Object.hasOwn(PERMALINK_HOSTS, url.hostname) ? PERMALINK_HOSTS[url.hostname] : null;
+  const chain = cryptoExplorerNetwork(url.hostname);
   const id = /^\/tx\/((?:0x)?[0-9a-fA-F]{64})\/?$/.exec(url.pathname)?.[1];
-  if (!chain || !id) return null;
+  if (!chain || chain === "solana" || !id) return null;
   if (chain === "bitcoin")
     return id.startsWith("0x") ? null : { chain, txid: id.toLowerCase() };
   return id.startsWith("0x") ? { chain, hash: id.toLowerCase() as Hex } : null;
@@ -165,7 +156,7 @@ export async function parseCryptoAddress(
   | { ok: false; reason: "invalid-address" | "private-key" | "keypair" }
 > {
   if (chain === "bitcoin") return parseBitcoinAddress(value);
-  if (chain === "ethereum") return parseEthereumAddress(value);
+  if (isCryptoEvmNetwork(chain)) return parseEthereumAddress(value);
   if (chain === "solana") return parseSolanaAddress(value);
   return { ok: false, reason: "invalid-address" };
 }
@@ -178,7 +169,7 @@ const refused = (chain: CryptoChain, reason: CryptoReadRefusal): Refused => ({
 
 /** The evidence check for a bare 32-byte ID. Runs before any request. */
 async function evidenceRefusal(
-  chain: "bitcoin" | "ethereum",
+  chain: "bitcoin" | CryptoEvmNetwork,
   id: string,
   evidence: CryptoTxEvidence | undefined,
 ): Promise<CryptoReadRefusal | null> {
@@ -220,19 +211,20 @@ export async function readCryptoTransaction(
       ...(await readBitcoinTransaction(ctx, txid)),
     };
   }
-  if (query?.chain === "ethereum") {
+  if (query && "hash" in query && isCryptoEvmNetwork(query.chain)) {
+    const chain = query.chain;
     const hash = typeof query.hash === "string" ? query.hash.trim().toLowerCase() : "";
-    if (!/^0x[0-9a-f]{64}$/.test(hash)) return refused("ethereum", "invalid-id");
-    const refusal = await evidenceRefusal("ethereum", hash, query.evidence);
-    if (refusal) return refused("ethereum", refusal);
+    if (!/^0x[0-9a-f]{64}$/.test(hash)) return refused(chain, "invalid-id");
+    const refusal = await evidenceRefusal(chain, hash, query.evidence);
+    if (refusal) return refused(chain, refusal);
     const ctx = readContext(deps);
     const at = checkedAt(ctx);
     return {
       kind: "read",
-      chain: "ethereum",
+      chain,
       id: hash as Hex,
       checkedAt: at,
-      ...(await readEthereumTransaction(ctx, hash as Hex)),
+      ...(await readEthereumTransaction(ctx, chain, hash as Hex)),
     };
   }
   if (query?.chain === "solana") {
@@ -253,12 +245,12 @@ export async function readCryptoTransaction(
   return refused(chain, "unsupported-chain");
 }
 
-export async function readCryptoAddressActivity(
+async function readAddress(
   query: CryptoAddressQuery,
-  deps: CryptoChainReadDeps = {},
+  ctx: ReadContext,
 ): Promise<CryptoAddressRead> {
   const chain = query?.chain;
-  if (chain !== "bitcoin" && chain !== "ethereum" && chain !== "solana")
+  if (chain !== "bitcoin" && !isCryptoEvmNetwork(chain) && chain !== "solana")
     return refused(chain, "unsupported-chain");
   const limit =
     typeof query.limit === "number" && Number.isFinite(query.limit)
@@ -266,7 +258,6 @@ export async function readCryptoAddressActivity(
       : MAX_ITEMS;
   const parsed = await parseCryptoAddress(chain, query.address);
   if (!parsed.ok) return refused(chain, parsed.reason);
-  const ctx = readContext(deps);
   const at = checkedAt(ctx);
   if (chain === "bitcoin")
     return {
@@ -276,13 +267,13 @@ export async function readCryptoAddressActivity(
       checkedAt: at,
       ...(await readBitcoinAddress(ctx, parsed.address, limit)),
     };
-  if (chain === "ethereum")
+  if (isCryptoEvmNetwork(chain))
     return {
       kind: "read",
       chain,
       address: parsed.address as Hex,
       checkedAt: at,
-      ...(await readEthereumAddress(ctx, parsed.address as Hex, limit)),
+      ...(await readEthereumAddress(ctx, chain, parsed.address as Hex, limit)),
     };
   return {
     kind: "read",
@@ -291,4 +282,73 @@ export async function readCryptoAddressActivity(
     checkedAt: at,
     ...(await readSolanaAddress(ctx, parsed.address, limit)),
   };
+}
+
+const newestByRead = new WeakMap<CryptoAddressRead, RankedCryptoTransaction & { chain: CryptoChain; address: string }>();
+
+export async function readCryptoAddressActivity(query: CryptoAddressQuery, deps: CryptoChainReadDeps = {}): Promise<CryptoAddressRead> {
+  const ctx = readContext(deps);
+  const read = await readAddress(query, ctx);
+  if (read.kind !== "read" || !read.activity || read.sources.some((source) => source.outcome !== "answered")) return read;
+  const activity = read.activity;
+  let newest: RankedCryptoTransaction | null | undefined;
+  if (activity.chain === "bitcoin") {
+    if (read.agreement === "agreed")
+      newest = uniqueNewest(activity.items.map((item) => ({ id: item.txid, height: item.blockHeight })));
+  } else if (activity.chain === "solana") {
+    if (read.agreement === "agreed") {
+      newest = uniqueNewest(activity.items.map((item) => ({ id: item.signature, height: item.slot })));
+      const found = activity.items.find((item) => item.signature === newest?.id);
+      if (!found || found.commitment === "processed") newest = null;
+      else if (newest) newest.state = found.state;
+    }
+  } else if (read.agreement === "single") {
+    newest = newestEvmActivity(activity);
+  }
+  if (newest && (isCryptoEvmNetwork(activity.chain) || pagesConfirmNewest(ctx, newest))) newestByRead.set(read, { ...newest, chain: activity.chain, address: read.address });
+  return read;
+}
+
+/** Only in-process history observations can authorize the second read. A
+ * copied DTO, visitor-provided ID, or tied ordering has no such provenance. */
+export async function readNewestCryptoWalletTransaction(
+  history: CryptoAddressRead, deps: CryptoChainReadDeps, reserveRead: () => Promise<boolean>,
+): Promise<CryptoTxRead | null> {
+  const newest = newestByRead.get(history);
+  if (!newest || history.kind !== "read" || history.chain !== newest.chain || history.address !== newest.address) return null;
+  newestByRead.delete(history);
+  const { id, chain, height, address } = newest;
+  if (chain === "bitcoin" && !/^[0-9a-f]{64}$/.test(id)) return null;
+  if (isCryptoEvmNetwork(chain) && !/^0x[0-9a-f]{64}$/.test(id)) return null;
+  if (chain === "solana" && !(await parseSolanaSignature(id)).ok) return null;
+  try {
+    if (!await reserveRead()) return null;
+  } catch {
+    return null;
+  }
+  const ctx = readContext(deps);
+  const at = checkedAt(ctx);
+  if (chain === "bitcoin") {
+    const read = await readBitcoinTransaction(ctx, id);
+    if (read.agreement !== "agreed" || !read.result?.found) return null;
+    const tx = read.result.tx;
+    if (tx.blockHeight !== height || ![...tx.inputs, ...tx.outputs].some((item) => item.address === address)) return null;
+    return { kind: "read", chain, id, checkedAt: at, ...read };
+  }
+  if (chain === "solana") {
+    const read = await readSolanaTransaction(ctx, id);
+    if (read.agreement !== "agreed" || !read.result?.found) return null;
+    const tx = read.result.tx;
+    if (tx.slot !== height || tx.state !== newest.state || !(tx.feePayer === address ||
+        tx.solChanges.some((change) => change.account === address) ||
+        tx.tokenChanges.some((change) => change.owner === address || change.account === address))) return null;
+    return { kind: "read", chain, id, checkedAt: at, ...read };
+  }
+  const hash = id as Hex;
+  const read = await readEthereumTransaction(ctx, chain, hash);
+  if (read.agreement !== "agreed" || !read.result?.found) return null;
+  const tx = read.result.tx;
+  if (tx.blockNumber !== height || tx.state !== newest.state || !(tx.from === address || tx.to === address || tx.contractCreated === address ||
+      tx.tokenTransfers.some((transfer) => transfer.from === address || transfer.to === address))) return null;
+  return { kind: "read", chain, id: hash, checkedAt: at, ...read };
 }

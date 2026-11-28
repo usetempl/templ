@@ -131,7 +131,7 @@ export default async function TrustPage() {
           <Link href="/availability">Feature availability</Link> lists every
           feature and whether it&apos;s on.
         </p>
-        <p>When you ask the Crypto Help Desk to check a wallet or transaction, Templ sends the public address or transaction ID to the services it uses for that network. These include mempool.space, Blockstream, Blockscout, dRPC, PublicNode and Solana’s public RPC. They do not receive your chat messages.</p>
+        <p>When you ask the Crypto Help Desk to check a wallet or transaction, Templ sends the public address or transaction ID to the services it uses for that network. These include mempool.space, Blockstream, Blockscout, dRPC, PublicNode, SQD, and the public RPC services for Arbitrum, OP Mainnet and Solana. They do not receive your chat messages.</p>
         <ul className={styles.providers}>
           <li className={styles.provider}>
             <div className={styles.providerHead}><strong>Plausible</strong></div>

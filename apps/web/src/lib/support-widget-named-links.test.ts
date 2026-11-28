@@ -94,9 +94,9 @@ simulate("sim:unit the crypto desk names its reviewed links and keeps every othe
 
 simulate("sim:crypto explorer consent shares only the unchanged question and transaction", async (draw) => {
   const hash = draw.text("0123456789abcdef", 64);
-  const host = draw.pick(["mempool.space", "blockstream.info", "etherscan.io", "eth.blockscout.com", "solscan.io", "explorer.solana.com"]);
-  const id = host === "etherscan.io" || host === "eth.blockscout.com" ? "0x" + hash :
-    host.includes("sol") ? "1".repeat(64) : hash;
+  const host = draw.pick(["mempool.space", "blockstream.info", "etherscan.io", "eth.blockscout.com", "basescan.org", "arbiscan.io", "optimistic.etherscan.io", "explorer.optimism.io", "solscan.io", "explorer.solana.com"]);
+  const id = host.includes("sol") ? "1".repeat(64) :
+    host === "mempool.space" || host === "blockstream.info" ? hash : "0x" + hash;
   const url = `https://${host}/tx/${id}`;
   const question = `O que aconteceu nesta transação? ${url}`;
   const form = document.createElement("form");

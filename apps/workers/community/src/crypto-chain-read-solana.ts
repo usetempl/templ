@@ -19,6 +19,7 @@ import {
   rpc,
   sameFacts,
   sourceReports,
+  recordHistoryPage,
   type CryptoProviderId,
   type Observed,
   type ReadContext,
@@ -484,8 +485,9 @@ async function observeHistory(
       const result = reply.ok ? reply.result : null;
       if (!Array.isArray(result) || result.length > limit) return invalid("history");
       if (result.length === limit) complete = false;
-      for (const raw of result) {
-        const entry = historyEntry(raw);
+      const entries = result.map(historyEntry);
+      recordHistoryPage(ctx, entries.map((entry) => ({ id: entry.signature, height: entry.slot })), result.length === limit);
+      for (const entry of entries) {
         const seen = bySignature.get(entry.signature);
         // The same transaction can touch the wallet and its token accounts.
         if (seen && !sameFacts({ ...seen, commitment: null }, { ...entry, commitment: null }))
