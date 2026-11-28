@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Prieiga prie mikrofono užblokuota. Naršyklės nustatymuose leiskite naudoti mikrofoną arba parašykite žinutę.",
   "No microphone was found. Type your message instead.": "Mikrofonas nerastas. Vietoj to parašykite žinutę.",
   "Couldn’t start the microphone. Try again or type your message.": "Nepavyko įjungti mikrofono. Bandykite dar kartą arba parašykite žinutę.",
-  "Record a shorter voice note.": "Įrašykite trumpesnę balso žinutę."
+  "Record a shorter voice note.": "Įrašykite trumpesnę balso žinutę.",
+  "Get emailed when answered": "Gauti el. laišką, kai bus atsakyta",
+  "Email me": "Pranešti man el. paštu",
+  "Prove you own a wallet": "Įrodykite, kad piniginė priklauso jums",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Pasirašykite žinutę, kad šiame pokalbyje pasidalytumėte savo viešuoju adresu. Jokie pinigai nebus pervedami.",
+  "Chat settings": "Pokalbio nustatymai",
+  "Need help with a wallet or payment?": "Reikia pagalbos dėl piniginės ar mokėjimo?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Klauskite apie „Bitcoin“, „Solana“, „Ethereum“, antrojo sluoksnio tinklus ar decentralizuotų finansų (DeFi) programėles."
 }

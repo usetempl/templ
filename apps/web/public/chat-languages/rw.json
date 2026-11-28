@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Mushakisha yabujije gukoresha mikoro. Tanga uruhushya mu igenamiterere rya mushakisha yawe cyangwa wandike ubutumwa bwawe.",
   "No microphone was found. Type your message instead.": "Nta mikoro yabonetse. Ahubwo andika ubutumwa bwawe.",
   "Couldn’t start the microphone. Try again or type your message.": "Mikoro ntiyashoboye gutangira gukora. Ongera ugerageze cyangwa wandike ubutumwa bwawe.",
-  "Record a shorter voice note.": "Fata ubutumwa bw’ijwi bugufi kurushaho."
+  "Record a shorter voice note.": "Fata ubutumwa bw’ijwi bugufi kurushaho.",
+  "Get emailed when answered": "Ohererezwa imeri igihe usubijwe",
+  "Email me": "Nyoherereza imeri",
+  "Prove you own a wallet": "Garagaza ko ikofi ari iyawe",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Sinya ubutumwa kugira ngo usangize aderesi yawe rusange muri iki kiganiro. Ibi ntibizimura amafaranga na make.",
+  "Chat settings": "Igenamiterere ry’ikiganiro",
+  "Need help with a wallet or payment?": "Ukeneye ubufasha ku bijyanye n’ikofi cyangwa kwishyura?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Baza ibijyanye na Bitcoin, Solana, Ethereum, imiyoboro ya Layer 2 cyangwa porogaramu za DeFi."
 }

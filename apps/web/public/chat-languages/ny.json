@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Msakatuli wanu waletsa kugwiritsa ntchito maikolofoni. Lolani kugwiritsa ntchito maikolofoni m’zoikamo za msakatuli, kapena lembani uthenga wanu.",
   "No microphone was found. Type your message instead.": "Sit tapeze maikolofoni iliyonse. Lembani uthenga wanu m’malo mwake.",
   "Couldn’t start the microphone. Try again or type your message.": "Sitinathe kuyatsa maikolofoni. Yesaninso kapena lembani uthenga wanu.",
-  "Record a shorter voice note.": "Jambulani uthenga wa mawu waufupiko."
+  "Record a shorter voice note.": "Jambulani uthenga wa mawu waufupiko.",
+  "Get emailed when answered": "Landirani imelo mukayankhidwa",
+  "Email me": "Nditumizireni imelo",
+  "Prove you own a wallet": "Tsimikizirani kuti chikwama ndi chanu",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Sainani uthenga kuti mugawane adiresi yanu yapagulu m'macheza awa. Izi sizisuntha ndalama zilizonse.",
+  "Chat settings": "Zokonda za macheza",
+  "Need help with a wallet or payment?": "Mukufuna thandizo pa chikwama cha crypto kapena malipiro?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Funsani za Bitcoin, Solana, Ethereum, ma netiweki a layer 2 kapena mapulogalamu a DeFi."
 }

@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "O acceso ao micrófono está bloqueado. Permite o acceso na configuración do navegador ou escribe a túa mensaxe.",
   "No microphone was found. Type your message instead.": "Non se atopou ningún micrófono. Escribe a túa mensaxe.",
   "Couldn’t start the microphone. Try again or type your message.": "Non se puido activar o micrófono. Téntao de novo ou escribe a túa mensaxe.",
-  "Record a shorter voice note.": "Grava unha nota de voz máis curta."
+  "Record a shorter voice note.": "Grava unha nota de voz máis curta.",
+  "Get emailed when answered": "Recibir un correo cando haxa resposta",
+  "Email me": "Avísame por correo",
+  "Prove you own a wallet": "Demostra que unha carteira é túa",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Asina unha mensaxe para compartir o teu enderezo público nesta conversa. Con isto non se move ningún diñeiro.",
+  "Chat settings": "Configuración da conversa",
+  "Need help with a wallet or payment?": "Precisas axuda cunha carteira ou cun pagamento?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Pregunta sobre Bitcoin, Solana, Ethereum, redes de capa 2 ou aplicacións DeFi."
 }

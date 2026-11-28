@@ -8,6 +8,8 @@ export const CRYPTO_CHAT_STRINGS = [
   ...CRYPTO_VOICE_STRINGS,
   // Desk and page
   "Crypto Help Desk",
+  "Need help with a wallet or payment?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.",
   "Ask about Bitcoin, Solana, Ethereum, layer 2s, DeFi or wallets.",
   "Support conversation",
   "Connecting to {name}…",
@@ -114,6 +116,7 @@ export const CRYPTO_CHAT_STRINGS = [
   "People and conversation settings",
   "Conversation options",
   "Chat options",
+  "Chat settings",
   "Conversation participants",
   "Participants",
   "Back to chat",
@@ -131,6 +134,8 @@ export const CRYPTO_CHAT_STRINGS = [
 
   // Wallet
   "Wallet verification",
+  "Prove you own a wallet",
+  "Sign a message to share your public address in this chat. This won’t move any money.",
   "Share a wallet to ask about its activity in this chat. You can also paste any public address.",
   "Sign a message to share your verified address with the support team in this chat.",
   "Your first message will share these addresses with this team.",
@@ -170,6 +175,8 @@ export const CRYPTO_CHAT_STRINGS = [
 
   // Reply notifications
   "Reply notifications",
+  "Get emailed when answered",
+  "Email me",
   "Tell me by email",
   "Send confirmation link",
   "Turn off email notices",

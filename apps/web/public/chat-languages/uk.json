@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Доступ до мікрофона заблоковано. Надайте доступ у налаштуваннях браузера або напишіть повідомлення.",
   "No microphone was found. Type your message instead.": "Мікрофон не знайдено. Натомість напишіть повідомлення.",
   "Couldn’t start the microphone. Try again or type your message.": "Не вдалося ввімкнути мікрофон. Спробуйте ще раз або напишіть повідомлення.",
-  "Record a shorter voice note.": "Запишіть коротше голосове повідомлення."
+  "Record a shorter voice note.": "Запишіть коротше голосове повідомлення.",
+  "Get emailed when answered": "Отримати електронний лист, коли вам відповідять",
+  "Email me": "Надіслати мені лист",
+  "Prove you own a wallet": "Підтвердьте, що гаманець належить вам",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Підпишіть повідомлення, щоб показати в цьому чаті свою публічну адресу. Жодні гроші при цьому не переказуються.",
+  "Chat settings": "Налаштування чату",
+  "Need help with a wallet or payment?": "Потрібна допомога з гаманцем чи платежем?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Запитуйте про Bitcoin, Solana, Ethereum, мережі другого рівня чи DeFi-застосунки."
 }

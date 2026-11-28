@@ -81,6 +81,35 @@
 .lines { display: grid; justify-items: center; gap: 5px; }
 .lines i { width: 68px; height: 3px; border-radius: 2px; background: var(--placeholder); }
 .lines i:last-child { width: 42px; }
+.bubble {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 56px;
+  height: 38px;
+  margin-bottom: 3px;
+  border-radius: 16px 16px 16px 4px;
+  background: light-dark(#e0f9bb, #36472a);
+  color: light-dark(#37492a, #d3e9bc);
+}
+.bubble i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.spinner {
+  width: 17px;
+  height: 17px;
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bubble i { animation: chat-pulse 1.45s ease-in-out infinite; }
+  .bubble i:nth-child(2) { animation-delay: .13s; }
+  .bubble i:nth-child(3) { animation-delay: .26s; }
+  .spinner { animation: chat-spin .9s linear infinite; }
+}
+@keyframes chat-pulse { 0%, 55%, 100% { transform: translateY(0); } 28% { transform: translateY(-4px); } }
+@keyframes chat-spin { to { transform: rotate(1turn); } }
 .composer {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 44px;
@@ -88,7 +117,7 @@
   gap: 8px;
   padding: var(--flex-composer-padding, 8px 12px max(8px, env(safe-area-inset-bottom)));
 }
-.composer textarea, .composer button { box-sizing: border-box; height: 44px; border: 0; font: inherit; opacity: 1; }
+.composer textarea, .composer button, .waitControl { box-sizing: border-box; height: 44px; border: 0; font: inherit; opacity: 1; }
 .composer textarea {
   width: 100%;
   padding: 11px 16px;
@@ -100,5 +129,4 @@
   line-height: 22px;
 }
 .composer textarea::placeholder { color: var(--chat-muted); opacity: 1; }
-.composer button { display: grid; place-items: center; padding: 0; border-radius: 50%; background: light-dark(#dadada, #424242); }
-.composer button { color: var(--chat-muted); }
+.composer button, .waitControl { display: grid; place-items: center; padding: 0; border-radius: 50%; background: light-dark(#dadada, #424242); color: var(--chat-muted); }

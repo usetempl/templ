@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "මයික්‍රෆෝනය භාවිත කිරීම අවහිර කරලා තියෙනවා. බ්‍රව්සරයේ සැකසුම්වලින් අවසර දෙන්න හෝ ඔබේ පණිවිඩය ටයිප් කරන්න.",
   "No microphone was found. Type your message instead.": "මයික්‍රෆෝනයක් හමු වුණේ නැහැ. ඒ වෙනුවට ඔබේ පණිවිඩය ටයිප් කරන්න.",
   "Couldn’t start the microphone. Try again or type your message.": "මයික්‍රෆෝනය ක්‍රියාත්මක කරන්න බැරි වුණා. නැවත උත්සාහ කරන්න හෝ ඔබේ පණිවිඩය ටයිප් කරන්න.",
-  "Record a shorter voice note.": "වඩා කෙටි හඬ පණිවිඩයක් පටිගත කරන්න."
+  "Record a shorter voice note.": "වඩා කෙටි හඬ පණිවිඩයක් පටිගත කරන්න.",
+  "Get emailed when answered": "පිළිතුරක් ලැබුණු විට ඊමේල් එකක් ලබා ගන්න",
+  "Email me": "මට ඊමේල් කරන්න",
+  "Prove you own a wallet": "පසුම්බිය ඔබගේ බව ඔප්පු කරන්න",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "මෙම චැට් එකේ ඔබගේ පොදු ලිපිනය බෙදා ගැනීමට පණිවිඩයකට අත්සන් කරන්න. මෙයින් කිසිදු මුදලක් මාරු වන්නේ නැත.",
+  "Chat settings": "චැට් සැකසුම්",
+  "Need help with a wallet or payment?": "පසුම්බියක් හෝ ගෙවීමක් ගැන උදව් අවශ්‍යද?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, දෙවැනි ස්ථර ජාල (Layer 2) හෝ DeFi යෙදුම් ගැන අහන්න."
 }

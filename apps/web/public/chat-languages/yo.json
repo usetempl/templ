@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "A ti dí lílo gbohùngbohùn. Fàyè gba lílo rẹ̀ nínú ètò aṣàwákiri rẹ, tàbí kọ ìfiránṣẹ́ rẹ.",
   "No microphone was found. Type your message instead.": "A kò rí gbohùngbohùn kankan. Kọ ìfiránṣẹ́ rẹ dípò rẹ̀.",
   "Couldn’t start the microphone. Try again or type your message.": "A kò lè mú gbohùngbohùn ṣiṣẹ́. Tún gbìyànjú tàbí kọ ìfiránṣẹ́ rẹ.",
-  "Record a shorter voice note.": "Gba ìfiránṣẹ́ ohùn sílẹ̀ fún àkókò tó kúrú sí i."
+  "Record a shorter voice note.": "Gba ìfiránṣẹ́ ohùn sílẹ̀ fún àkókò tó kúrú sí i.",
+  "Get emailed when answered": "Gba ímeèlì nígbà tí wọ́n bá dá ọ lóhùn",
+  "Email me": "Fi ímeèlì ránṣẹ́ sí mi",
+  "Prove you own a wallet": "Fi hàn pé ìwọ lo ni àpò owó kan",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Buwọ́ lu ìfiránṣẹ́ kan láti pín àdírẹ́sì gbangba rẹ nínú ìtàkùrọ̀sọ yìí. Èyí kò ní gbé owó kankan lọ síbikíbi.",
+  "Chat settings": "Àwọn ètò ìtàkùrọ̀sọ",
+  "Need help with a wallet or payment?": "Ṣé o nílò ìrànlọ́wọ́ nípa àpò owó tàbí ìsanwó?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Béèrè nípa Bitcoin, Solana, Ethereum, àwọn nẹ́tíwọ́ọ̀kì layer 2 tàbí àwọn áàpù DeFi."
 }

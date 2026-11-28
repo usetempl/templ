@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "မိုက်ခရိုဖုန်း သုံးခွင့်ကို ပိတ်ထားပါတယ်။ ဘရောက်ဇာ ဆက်တင်မှာ သုံးခွင့်ပြုပါ၊ ဒါမှမဟုတ် မက်ဆေ့ချ်ကို စာရိုက်ပါ။",
   "No microphone was found. Type your message instead.": "မိုက်ခရိုဖုန်း ရှာမတွေ့ပါ။ မက်ဆေ့ချ်ကို စာရိုက်ပါ။",
   "Couldn’t start the microphone. Try again or type your message.": "မိုက်ခရိုဖုန်းကို ဖွင့်လို့မရပါ။ ထပ်စမ်းကြည့်ပါ၊ ဒါမှမဟုတ် မက်ဆေ့ချ်ကို စာရိုက်ပါ။",
-  "Record a shorter voice note.": "ပိုတိုတဲ့ အသံမက်ဆေ့ချ် သွင်းပါ။"
+  "Record a shorter voice note.": "ပိုတိုတဲ့ အသံမက်ဆေ့ချ် သွင်းပါ။",
+  "Get emailed when answered": "ပြန်စာရောက်ရင် အီးမေးလ်နဲ့ အသိပေးပါ",
+  "Email me": "အီးမေးလ်ပို့ပေးပါ",
+  "Prove you own a wallet": "ဝေါလက်ကို သင်ပိုင်ကြောင်း သက်သေပြပါ",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "ဒီချတ်ထဲမှာ သင့်ရဲ့ အများသုံးလိပ်စာ (public address) ကို မျှဝေဖို့ မက်ဆေ့ချ်တစ်စောင်မှာ လက်မှတ်ထိုးပါ။ ဒီလိုလုပ်လို့ ငွေ လုံးဝ ရွှေ့ပြောင်းမှာ မဟုတ်ပါဘူး။",
+  "Chat settings": "ချတ် ဆက်တင်များ",
+  "Need help with a wallet or payment?": "ဝေါလက် ဒါမှမဟုတ် ငွေပေးချေမှုအတွက် အကူအညီ လိုပါသလား။",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin၊ Solana၊ Ethereum၊ Layer 2 ကွန်ရက်တွေ ဒါမှမဟုတ် DeFi အက်ပ်တွေအကြောင်း မေးနိုင်ပါတယ်။"
 }

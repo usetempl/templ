@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "دسترسی به میکروفون مسدود است. در تنظیمات مرورگر، اجازهٔ دسترسی به میکروفون را بدهید یا پیامتان را تایپ کنید.",
   "No microphone was found. Type your message instead.": "میکروفونی پیدا نشد. به‌جای آن، پیامتان را تایپ کنید.",
   "Couldn’t start the microphone. Try again or type your message.": "میکروفون راه‌اندازی نشد. دوباره امتحان کنید یا پیامتان را تایپ کنید.",
-  "Record a shorter voice note.": "پیام صوتی کوتاه‌تری ضبط کنید."
+  "Record a shorter voice note.": "پیام صوتی کوتاه‌تری ضبط کنید.",
+  "Get emailed when answered": "وقتی پاسخی داده شد، با ایمیل باخبر شوید",
+  "Email me": "برایم ایمیل بفرستید",
+  "Prove you own a wallet": "ثابت کنید مالک کیف پول هستید",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "برای به اشتراک گذاشتن نشانی عمومی خود در این گفت‌وگو، یک پیام را امضا کنید. با این کار هیچ پولی جابه‌جا نمی‌شود.",
+  "Chat settings": "تنظیمات گفت‌وگو",
+  "Need help with a wallet or payment?": "برای کیف پول یا پرداخت به کمک نیاز دارید؟",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "دربارهٔ Bitcoin، Solana، Ethereum، شبکه‌های لایهٔ دوم یا برنامه‌های دیفای بپرسید."
 }

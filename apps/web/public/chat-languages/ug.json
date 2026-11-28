@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "مىكروفوننى ئىشلىتىش چەكلەنگەن. توركۆرگۈڭىزنىڭ تەڭشىكىدە رۇخسەت بېرىڭ ياكى ئۇچۇرىڭىزنى يېزىڭ.",
   "No microphone was found. Type your message instead.": "مىكروفون تېپىلمىدى. ئۇچۇرىڭىزنى يېزىڭ.",
   "Couldn’t start the microphone. Try again or type your message.": "مىكروفوننى قوزغاتقىلى بولمىدى. قايتا سىناڭ ياكى ئۇچۇرىڭىزنى يېزىڭ.",
-  "Record a shorter voice note.": "قىسقىراق ئاۋازلىق ئۇچۇر خاتىرىلەڭ."
+  "Record a shorter voice note.": "قىسقىراق ئاۋازلىق ئۇچۇر خاتىرىلەڭ.",
+  "Get emailed when answered": "جاۋاب كەلگەندە ئېلخەت ئارقىلىق ئۇقتۇرۇش تاپشۇرۇۋېلىڭ",
+  "Email me": "ماڭا ئېلخەت ئەۋەتىڭ",
+  "Prove you own a wallet": "ھەمياننىڭ ئۆزىڭىزنىڭ ئىكەنلىكىنى ئىسپاتلاڭ",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "بۇ پاراڭدا ئاممىۋى ئادرېسىڭىزنى ھەمبەھىرلەش ئۈچۈن ئۇچۇرغا ئىمزا قويۇڭ. بۇ ئارقىلىق ھېچقانداق پۇل يۆتكەلمەيدۇ.",
+  "Chat settings": "پاراڭ تەڭشەكلىرى",
+  "Need help with a wallet or payment?": "ھەميان ياكى پۇل تۆلەش توغرىسىدا ياردەم كېرەكمۇ؟",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin، Solana، Ethereum، 2-قەۋەت تورلىرى ياكى DeFi ئەپلىرى ھەققىدە سوئال سوراڭ."
 }

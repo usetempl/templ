@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Pristup mikrofonu je blokiran. Dozvolite pristup u podešavanjima pregledača ili otkucajte poruku.",
   "No microphone was found. Type your message instead.": "Mikrofon nije pronađen. Otkucajte poruku.",
   "Couldn’t start the microphone. Try again or type your message.": "Pokretanje mikrofona nije uspelo. Pokušajte ponovo ili otkucajte poruku.",
-  "Record a shorter voice note.": "Snimite kraću glasovnu poruku."
+  "Record a shorter voice note.": "Snimite kraću glasovnu poruku.",
+  "Get emailed when answered": "Dobijte imejl kada stigne odgovor",
+  "Email me": "Pošaljite mi imejl",
+  "Prove you own a wallet": "Dokažite da ste vlasnik novčanika",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Potpišite poruku da biste u ovom razgovoru podelili svoju javnu adresu. Time se ne prenosi nikakav novac.",
+  "Chat settings": "Podešavanja razgovora",
+  "Need help with a wallet or payment?": "Treba vam pomoć oko novčanika ili plaćanja?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Pitajte o Bitcoinu, Solani, Ethereumu, mrežama drugog sloja ili DeFi aplikacijama."
 }

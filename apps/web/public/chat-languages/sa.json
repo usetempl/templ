@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "ध्वनिग्राहकस्य उपयोगो निरुद्धः। जालविचरकस्य विन्यासेषु तस्य उपयोगम् अनुमन्यताम् अथवा सन्देशं टङ्कयतु।",
   "No microphone was found. Type your message instead.": "ध्वनिग्राहको न लब्धः। तत्स्थाने सन्देशं टङ्कयतु।",
   "Couldn’t start the microphone. Try again or type your message.": "ध्वनिग्राहकं चालयितुं न शक्यते। पुनः प्रयतताम् अथवा सन्देशं टङ्कयतु।",
-  "Record a shorter voice note.": "ह्रस्वतरं ध्वनिसन्देशम् अभिलिखतु।"
+  "Record a shorter voice note.": "ह्रस्वतरं ध्वनिसन्देशम् अभिलिखतु।",
+  "Get emailed when answered": "उत्तरे प्राप्ते ईमेल्-सूचनां प्राप्नोतु",
+  "Email me": "मह्यम् ईमेल् प्रेषयतु",
+  "Prove you own a wallet": "वॉलेट् स्वकीयम् इति प्रमाणयतु",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "अस्मिन् सम्भाषणे स्वकीयं सार्वजनिक-सङ्केतं दर्शयितुं सन्देशे हस्ताक्षरं करोतु। अनेन किमपि धनं न स्थानान्तरितं भविष्यति।",
+  "Chat settings": "सम्भाषण-विन्यासाः",
+  "Need help with a wallet or payment?": "वॉलेट्-विषये धनप्रदानविषये वा साहाय्यम् आवश्यकं किम्?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, द्वितीयस्तरजालानि, DeFi-अनुप्रयोगान् वा अधिकृत्य पृच्छतु।"
 }

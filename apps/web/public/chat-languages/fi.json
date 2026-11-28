@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Mikrofonin käyttö on estetty. Salli mikrofonin käyttö selaimen asetuksissa tai kirjoita viestisi.",
   "No microphone was found. Type your message instead.": "Mikrofonia ei löytynyt. Kirjoita viestisi.",
   "Couldn’t start the microphone. Try again or type your message.": "Mikrofonia ei saatu käyttöön. Yritä uudelleen tai kirjoita viestisi.",
-  "Record a shorter voice note.": "Äänitä lyhyempi ääniviesti."
+  "Record a shorter voice note.": "Äänitä lyhyempi ääniviesti.",
+  "Get emailed when answered": "Pyydä ilmoitus sähköpostiin, kun joku vastaa",
+  "Email me": "Lähetä minulle sähköposti",
+  "Prove you own a wallet": "Todista, että omistat lompakon",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Allekirjoita viesti, jotta voit jakaa julkisen osoitteesi tässä keskustelussa. Rahaa ei siirry lainkaan.",
+  "Chat settings": "Keskustelun asetukset",
+  "Need help with a wallet or payment?": "Tarvitsetko apua lompakon tai maksun kanssa?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Kysy Bitcoinista, Solanasta, Ethereumista, toisen kerroksen verkoista tai DeFi-sovelluksista."
 }

@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Η πρόσβαση στο μικρόφωνο είναι αποκλεισμένη. Επιτρέψτε την πρόσβαση από τις ρυθμίσεις του προγράμματος περιήγησης ή πληκτρολογήστε το μήνυμά σας.",
   "No microphone was found. Type your message instead.": "Δεν βρέθηκε μικρόφωνο. Πληκτρολογήστε το μήνυμά σας.",
   "Couldn’t start the microphone. Try again or type your message.": "Δεν ήταν δυνατή η ενεργοποίηση του μικροφώνου. Δοκιμάστε ξανά ή πληκτρολογήστε το μήνυμά σας.",
-  "Record a shorter voice note.": "Ηχογραφήστε ένα πιο σύντομο φωνητικό μήνυμα."
+  "Record a shorter voice note.": "Ηχογραφήστε ένα πιο σύντομο φωνητικό μήνυμα.",
+  "Get emailed when answered": "Ενημερωθείτε με email όταν σας απαντήσουν",
+  "Email me": "Στείλτε μου email",
+  "Prove you own a wallet": "Αποδείξτε ότι σας ανήκει ένα πορτοφόλι",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Υπογράψτε ένα μήνυμα για να μοιραστείτε τη δημόσια διεύθυνσή σας σε αυτήν τη συνομιλία. Η ενέργεια αυτή δεν μετακινεί καθόλου χρήματα.",
+  "Chat settings": "Ρυθμίσεις συνομιλίας",
+  "Need help with a wallet or payment?": "Χρειάζεστε βοήθεια με ένα πορτοφόλι ή μια πληρωμή;",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Ρωτήστε για Bitcoin, Solana, Ethereum, δίκτυα Layer 2 ή εφαρμογές DeFi."
 }

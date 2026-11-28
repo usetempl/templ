@@ -413,6 +413,34 @@ simulate("the language picker searches, pages and chooses by keyboard without le
   expect([section.hidden, ...pickers.map(picker => picker.hidden)]).toEqual([false, false, false]);
   const escapes: string[] = [];
   panel.addEventListener("keydown", event => escapes.push(event.key));
+  for (const picker of pickers) {
+    const trigger = picker.querySelector("button")!;
+    const search = picker.querySelector("input")!;
+    const tap = () => {
+      trigger.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" }));
+      trigger.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
+    };
+    draft.focus();
+    tap();
+    expect(root.activeElement).toBe(trigger);
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    key(trigger, "Escape");
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    tap();
+    const transferring = vi.spyOn(root, "activeElement", "get").mockReturnValue(null);
+    trigger.dispatchEvent(new FocusEvent("focusout", { bubbles: true, relatedTarget: search }));
+    await Promise.resolve();
+    transferring.mockRestore();
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    search.focus();
+    expect(root.activeElement).toBe(search);
+    search.value = "français";
+    search.dispatchEvent(new Event("input", { bubbles: true }));
+    picker.querySelector<HTMLElement>('[role="option"][data-code="fr"]')!.click();
+    await vi.waitFor(() => expect(store.state.shown.code).toBe("fr"));
+    expect(root.activeElement).toBe(trigger);
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+  }
   for (let round = 0; round < 4; round++) {
     const picker = draw.pick(pickers);
     const trigger = picker.querySelector("button")!;

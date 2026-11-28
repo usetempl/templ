@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "მიკროფონზე წვდომა დაბლოკილია. ბრაუზერის პარამეტრებში დაუშვით მიკროფონზე წვდომა ან აკრიფეთ შეტყობინება.",
   "No microphone was found. Type your message instead.": "მიკროფონი ვერ მოიძებნა. ამის ნაცვლად აკრიფეთ შეტყობინება.",
   "Couldn’t start the microphone. Try again or type your message.": "მიკროფონის ჩართვა ვერ მოხერხდა. სცადეთ ხელახლა ან აკრიფეთ შეტყობინება.",
-  "Record a shorter voice note.": "ჩაწერეთ უფრო მოკლე ხმოვანი შეტყობინება."
+  "Record a shorter voice note.": "ჩაწერეთ უფრო მოკლე ხმოვანი შეტყობინება.",
+  "Get emailed when answered": "მიიღეთ შეტყობინება ელფოსტით, როცა გიპასუხებენ",
+  "Email me": "შემატყობინეთ ელფოსტით",
+  "Prove you own a wallet": "დაადასტურეთ, რომ საფულე თქვენია",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "მოაწერეთ ხელი შეტყობინებას, რათა ამ ჩატში თქვენი საჯარო მისამართი გააზიაროთ. ამით ფული არსად გადაირიცხება.",
+  "Chat settings": "ჩატის პარამეტრები",
+  "Need help with a wallet or payment?": "გჭირდებათ დახმარება საფულესთან ან გადახდასთან დაკავშირებით?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "დაგვისვით შეკითხვა Bitcoin-ზე, Solana-ზე, Ethereum-ზე, მეორე დონის (L2) ქსელებზე ან DeFi აპლიკაციებზე."
 }

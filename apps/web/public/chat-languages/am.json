@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "ማይክሮፎኑን መጠቀም ተከልክሏል። በአሳሽዎ ቅንብሮች ውስጥ የማይክሮፎን ፈቃድ ይስጡ ወይም መልዕክትዎን ይጻፉ።",
   "No microphone was found. Type your message instead.": "ምንም ማይክሮፎን አልተገኘም። በምትኩ መልዕክትዎን ይጻፉ።",
   "Couldn’t start the microphone. Try again or type your message.": "ማይክሮፎኑን ማስነሳት አልተቻለም። እንደገና ይሞክሩ ወይም መልዕክትዎን ይጻፉ።",
-  "Record a shorter voice note.": "አጠር ያለ የድምፅ መልዕክት ይቅረጹ።"
+  "Record a shorter voice note.": "አጠር ያለ የድምፅ መልዕክት ይቅረጹ።",
+  "Get emailed when answered": "ምላሽ ሲሰጥ በኢሜይል ማሳወቂያ ያግኙ",
+  "Email me": "ኢሜይል ላኩልኝ",
+  "Prove you own a wallet": "የዋሌት ባለቤት መሆንዎን ያረጋግጡ",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "ይፋዊ አድራሻዎን በዚህ ቻት ውስጥ ለማጋራት መልእክት ይፈርሙ። ይህ ምንም ገንዘብ አያንቀሳቅስም።",
+  "Chat settings": "የቻት ቅንብሮች",
+  "Need help with a wallet or payment?": "በዋሌት ወይም በክፍያ ጉዳይ እገዛ ይፈልጋሉ?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "ስለ Bitcoin፣ Solana፣ Ethereum፣ Layer 2 ኔትወርኮች ወይም DeFi መተግበሪያዎች ይጠይቁ።"
 }

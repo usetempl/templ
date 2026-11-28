@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Дастрасӣ ба микрофон баста шудааст. Дар танзимоти браузер ба истифодаи микрофон иҷозат диҳед ё паёматонро нависед.",
   "No microphone was found. Type your message instead.": "Микрофон ёфт нашуд. Паёматонро нависед.",
   "Couldn’t start the microphone. Try again or type your message.": "Микрофонро ба кор андохта натавонистем. Дубора кӯшиш кунед ё паёматонро нависед.",
-  "Record a shorter voice note.": "Паёми овозии кӯтоҳтар сабт кунед."
+  "Record a shorter voice note.": "Паёми овозии кӯтоҳтар сабт кунед.",
+  "Get emailed when answered": "Ҳангоми омадани ҷавоб тавассути почтаи электронӣ огоҳ шавед",
+  "Email me": "Ба почтаи электрониам хабар диҳед",
+  "Prove you own a wallet": "Исбот кунед, ки ҳамён аз они шумост",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Барои нишон додани суроғаи оммавии худ дар ин чат паёмеро имзо кунед. Бо ин амал ягон пул интиқол намеёбад.",
+  "Chat settings": "Танзимоти чат",
+  "Need help with a wallet or payment?": "Оид ба ҳамён ё пардохт кумак лозим аст?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Дар бораи Bitcoin, Solana, Ethereum, шабакаҳои Layer 2 ё барномаҳои DeFi пурсед."
 }

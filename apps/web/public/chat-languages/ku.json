@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Destûra bikaranîna mîkrofonê hatiye astengkirin. Di mîhengên geroka xwe de destûr bide ku mîkrofon bê bikaranîn, an jî peyama xwe binivîse.",
   "No microphone was found. Type your message instead.": "Tu mîkrofon nehat dîtin. Li şûna wê peyama xwe binivîse.",
   "Couldn’t start the microphone. Try again or type your message.": "Mîkrofon nehat xebitandin. Dîsa biceribîne an jî peyama xwe binivîse.",
-  "Record a shorter voice note.": "Peyameke dengî ya kurttir tomar bike."
+  "Record a shorter voice note.": "Peyameke dengî ya kurttir tomar bike.",
+  "Get emailed when answered": "Gava bersiv hat, bi e-nameyê agahdar bibe",
+  "Email me": "E-nameyê ji min re bişîne",
+  "Prove you own a wallet": "Îspat bike ku berîk ya te ye",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Peyamekê îmze bike da ku navnîşana xwe ya giştî di vê sohbetê de parve bikî. Bi vê yekê tu pere nayê şandin.",
+  "Chat settings": "Mîhengên sohbetê",
+  "Need help with a wallet or payment?": "Ji bo berîk an peredanê alîkarî pêwîst e?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Li ser Bitcoin, Solana, Ethereum, torên Layer 2 an sepanên DeFi bipirse."
 }

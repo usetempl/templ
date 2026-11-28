@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Mikrofondan foydalanish bloklangan. Brauzer sozlamalarida ruxsat bering yoki xabaringizni yozing.",
   "No microphone was found. Type your message instead.": "Mikrofon topilmadi. Xabaringizni yozing.",
   "Couldn’t start the microphone. Try again or type your message.": "Mikrofonni ishga tushirib bo‘lmadi. Qayta urinib ko‘ring yoki xabaringizni yozing.",
-  "Record a shorter voice note.": "Qisqaroq ovozli xabar yozib oling."
+  "Record a shorter voice note.": "Qisqaroq ovozli xabar yozib oling.",
+  "Get emailed when answered": "Javob kelganda elektron pochta orqali xabar olish",
+  "Email me": "Pochtamga xabar yuboring",
+  "Prove you own a wallet": "Hamyon egasi ekaningizni tasdiqlang",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Ushbu chatda ochiq manzilingizni ulashish uchun xabarni imzolang. Bunda hech qanday pul o‘tkazilmaydi.",
+  "Chat settings": "Chat sozlamalari",
+  "Need help with a wallet or payment?": "Hamyon yoki to‘lov bo‘yicha yordam kerakmi?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, 2-qatlam tarmoqlari yoki DeFi ilovalari haqida so‘rang."
 }

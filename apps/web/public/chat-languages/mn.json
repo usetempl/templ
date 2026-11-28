@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Микрофон ашиглах эрхийг хаасан байна. Хөтчийнхөө тохиргооноос микрофон ашиглахыг зөвшөөрөөрэй эсвэл зурвасаа шивээрэй.",
   "No microphone was found. Type your message instead.": "Микрофон олдсонгүй. Зурвасаа шивээрэй.",
   "Couldn’t start the microphone. Try again or type your message.": "Микрофоныг асааж чадсангүй. Дахин оролдоорой эсвэл зурвасаа шивээрэй.",
-  "Record a shorter voice note.": "Арай богино дуут зурвас бичээрэй."
+  "Record a shorter voice note.": "Арай богино дуут зурвас бичээрэй.",
+  "Get emailed when answered": "Хариу ирэхэд имэйлээр мэдэгдэл авах",
+  "Email me": "Надад имэйл илгээх",
+  "Prove you own a wallet": "Хэтэвч эзэмшдэгээ батлах",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Энэ чатад нийтийн хаягаа хуваалцахын тулд мессежид гарын үсэг зурна уу. Ингэснээр ямар ч мөнгө шилжихгүй.",
+  "Chat settings": "Чатын тохиргоо",
+  "Need help with a wallet or payment?": "Хэтэвч эсвэл төлбөрийн талаар тусламж хэрэгтэй юу?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, 2-р давхаргын сүлжээ эсвэл DeFi аппуудын талаар асуугаарай."
 }

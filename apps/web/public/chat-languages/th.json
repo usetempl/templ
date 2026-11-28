@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "การเข้าถึงไมโครโฟนถูกบล็อก โปรดอนุญาตให้ใช้ไมโครโฟนในการตั้งค่าเบราว์เซอร์ หรือพิมพ์ข้อความแทน",
   "No microphone was found. Type your message instead.": "ไม่พบไมโครโฟน โปรดพิมพ์ข้อความแทน",
   "Couldn’t start the microphone. Try again or type your message.": "เปิดไมโครโฟนไม่ได้ ลองอีกครั้งหรือพิมพ์ข้อความแทน",
-  "Record a shorter voice note.": "บันทึกข้อความเสียงที่สั้นกว่าเดิม"
+  "Record a shorter voice note.": "บันทึกข้อความเสียงที่สั้นกว่าเดิม",
+  "Get emailed when answered": "รับอีเมลแจ้งเตือนเมื่อมีคนตอบกลับ",
+  "Email me": "แจ้งฉันทางอีเมล",
+  "Prove you own a wallet": "พิสูจน์ว่าคุณเป็นเจ้าของกระเป๋าเงิน",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "ลงนามในข้อความเพื่อแชร์ที่อยู่สาธารณะของคุณในแชทนี้ ขั้นตอนนี้จะไม่มีการโอนเงินใด ๆ ทั้งสิ้น",
+  "Chat settings": "การตั้งค่าแชท",
+  "Need help with a wallet or payment?": "ต้องการความช่วยเหลือเรื่องกระเป๋าเงินหรือการชำระเงินไหม",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "ถามเรื่อง Bitcoin, Solana, Ethereum, เครือข่ายเลเยอร์ 2 หรือแอป DeFi ได้"
 }

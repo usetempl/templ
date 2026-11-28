@@ -106,9 +106,9 @@ export function HostedSupportChat({
         appearanceChanged: (saved) => setAccent(saved.accent),
         label: cryptoDesk ? CRYPTO_DESK.name : name,
         ...(cryptoDesk ? {
-          intro: { title: "Ask about Bitcoin, Solana, Ethereum, layer 2s, DeFi or wallets." },
+          intro: { title: "Need help with a wallet or payment?", text: "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps." },
           appearance: { logo: deskLogo() },
-          walletShareHint: "Share a wallet to ask about its activity in this chat. You can also paste any public address.",
+          walletShareHint: "Sign a message to share your public address in this chat. This won’t move any money.",
         } : {}),
         ...(cryptoDesk && !frameRequired ? { namedLinks: cryptoDeskLink, reviewSources: cryptoDeskSources, confirmCryptoTransactionLinks: true } : {}),
         chatFirst: true,
@@ -117,7 +117,7 @@ export function HostedSupportChat({
         conversationDrawers: true,
         ...(!frameRequired && (ownSupport || cryptoDesk) ? {
           decorateOwnMenu: cryptoDesk ? (host, actions) => {
-            const refresh = addCryptoChatMenu(host, actions);
+            const refresh = addCryptoChatMenu(host, actions, language?.t);
             const pickers = languageControls?.pickers(host, actions, languageControls.store);
             // Requests carry the same build id as this page's other widget requests.
             const voiceNotes = languageControls?.voiceNotes(
@@ -202,6 +202,7 @@ export function HostedSupportChat({
         </div>
       )}
       {state !== "ready" && <SupportChatLoading name={cryptoDesk ? t(CRYPTO_DESK.name) : name}
+        cryptoDesk={cryptoDesk}
         logo={cryptoDesk ? CRYPTO_DESK.logo : undefined}
         reducedMotionLogo={cryptoDesk ? CRYPTO_DESK.stillLogo : undefined}
         translate={foreign && (text => languageState?.strings.get(text) ?? text)}

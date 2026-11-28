@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "ការប្រើមីក្រូហ្វូនត្រូវបានរារាំង។ សូមអនុញ្ញាតឱ្យប្រើមីក្រូហ្វូនក្នុងការកំណត់កម្មវិធីរុករក ឬវាយសាររបស់អ្នក។",
   "No microphone was found. Type your message instead.": "រកមិនឃើញមីក្រូហ្វូនទេ។ សូមវាយសាររបស់អ្នកជំនួសវិញ។",
   "Couldn’t start the microphone. Try again or type your message.": "មិនអាចបើកមីក្រូហ្វូនបានទេ។ សូមព្យាយាមម្ដងទៀត ឬវាយសាររបស់អ្នក។",
-  "Record a shorter voice note.": "សូមថតសារជាសំឡេងឱ្យខ្លីជាងមុន។"
+  "Record a shorter voice note.": "សូមថតសារជាសំឡេងឱ្យខ្លីជាងមុន។",
+  "Get emailed when answered": "ទទួលអ៊ីមែលពេលមានចម្លើយ",
+  "Email me": "ផ្ញើអ៊ីមែលមកខ្ញុំ",
+  "Prove you own a wallet": "បញ្ជាក់ថាអ្នកជាម្ចាស់កាបូប",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "ចុះហត្ថលេខាលើសារមួយ ដើម្បីចែករំលែកអាសយដ្ឋានសាធារណៈរបស់អ្នកក្នុងការជជែកនេះ។ ការធ្វើបែបនេះមិនផ្ទេរប្រាក់ណាមួយឡើយ។",
+  "Chat settings": "ការកំណត់ការជជែក",
+  "Need help with a wallet or payment?": "តើអ្នកត្រូវការជំនួយអំពីកាបូបគ្រីបតូ ឬការទូទាត់ប្រាក់ដែរឬទេ?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "សួរអំពី Bitcoin, Solana, Ethereum, បណ្តាញ Layer 2 ឬកម្មវិធី DeFi។"
 }

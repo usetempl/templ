@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Tá rochtain ar an micreafón bactha. Ceadaigh rochtain i socruithe do bhrabhsálaí nó clóscríobh do theachtaireacht.",
   "No microphone was found. Type your message instead.": "Níor aimsíodh aon mhicreafón. Clóscríobh do theachtaireacht ina ionad sin.",
   "Couldn’t start the microphone. Try again or type your message.": "Níorbh fhéidir an micreafón a chur ar siúl. Bain triail eile as nó clóscríobh do theachtaireacht.",
-  "Record a shorter voice note.": "Taifead glórtheachtaireacht níos giorra."
+  "Record a shorter voice note.": "Taifead glórtheachtaireacht níos giorra.",
+  "Get emailed when answered": "Faigh ríomhphost nuair a thagann freagra",
+  "Email me": "Seol ríomhphost chugam",
+  "Prove you own a wallet": "Cruthaigh gur leatsa an sparán",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Sínigh teachtaireacht chun do sheoladh poiblí a roinnt sa chomhrá seo. Ní bhogfaidh sé seo aon airgead.",
+  "Chat settings": "Socruithe comhrá",
+  "Need help with a wallet or payment?": "An bhfuil cabhair uait le sparán nó le híocaíocht?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Cuir ceist faoi Bitcoin, Solana, Ethereum, líonraí ciseal 2 nó aipeanna DeFi."
 }

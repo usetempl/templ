@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Quyền truy cập micrô đã bị chặn. Hãy cho phép truy cập trong phần cài đặt trình duyệt hoặc nhập tin nhắn của bạn.",
   "No microphone was found. Type your message instead.": "Không tìm thấy micrô. Thay vào đó, hãy nhập tin nhắn của bạn.",
   "Couldn’t start the microphone. Try again or type your message.": "Không thể bật micrô. Hãy thử lại hoặc nhập tin nhắn của bạn.",
-  "Record a shorter voice note.": "Hãy ghi âm tin nhắn thoại ngắn hơn."
+  "Record a shorter voice note.": "Hãy ghi âm tin nhắn thoại ngắn hơn.",
+  "Get emailed when answered": "Nhận email khi có câu trả lời",
+  "Email me": "Gửi email cho tôi",
+  "Prove you own a wallet": "Chứng minh ví là của bạn",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Ký một tin nhắn để chia sẻ địa chỉ công khai của bạn trong cuộc trò chuyện này. Thao tác này không chuyển bất kỳ khoản tiền nào.",
+  "Chat settings": "Cài đặt trò chuyện",
+  "Need help with a wallet or payment?": "Bạn cần trợ giúp về ví hoặc thanh toán?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Hỏi về Bitcoin, Solana, Ethereum, các mạng Layer 2 hoặc ứng dụng DeFi."
 }

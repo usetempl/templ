@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Mae mynediad at y meicroffon wedi’i rwystro. Rhowch ganiatâd i ddefnyddio’r meicroffon yng ngosodiadau eich porwr neu teipiwch eich neges.",
   "No microphone was found. Type your message instead.": "Ni ddaethpwyd o hyd i feicroffon. Teipiwch eich neges yn lle hynny.",
   "Couldn’t start the microphone. Try again or type your message.": "Doedd dim modd cychwyn y meicroffon. Ceisiwch eto neu teipiwch eich neges.",
-  "Record a shorter voice note.": "Recordiwch nodyn llais byrrach."
+  "Record a shorter voice note.": "Recordiwch nodyn llais byrrach.",
+  "Get emailed when answered": "Cael e-bost pan ddaw ateb",
+  "Email me": "E-bostiwch fi",
+  "Prove you own a wallet": "Profwch mai chi sy'n berchen ar waled",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Llofnodwch neges i rannu eich cyfeiriad cyhoeddus yn y sgwrs hon. Ni fydd hyn yn symud unrhyw arian.",
+  "Chat settings": "Gosodiadau'r sgwrs",
+  "Need help with a wallet or payment?": "Angen help gyda waled neu daliad?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Gofynnwch am Bitcoin, Solana, Ethereum, rhwydweithiau haen 2 neu apiau DeFi."
 }

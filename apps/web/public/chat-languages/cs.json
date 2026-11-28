@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Přístup k mikrofonu je zablokovaný. Povolte přístup v nastavení prohlížeče nebo zprávu napište.",
   "No microphone was found. Type your message instead.": "Nenašel se žádný mikrofon. Místo toho zprávu napište.",
   "Couldn’t start the microphone. Try again or type your message.": "Mikrofon se nepodařilo spustit. Zkuste to znovu nebo zprávu napište.",
-  "Record a shorter voice note.": "Nahrajte kratší hlasovou zprávu."
+  "Record a shorter voice note.": "Nahrajte kratší hlasovou zprávu.",
+  "Get emailed when answered": "Dostat e-mail, až někdo odpoví",
+  "Email me": "Poslat mi e-mail",
+  "Prove you own a wallet": "Prokažte, že peněženka patří vám",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Podepište zprávu a sdílejte tak v tomto chatu svou veřejnou adresu. Žádné peníze se tím nepřevedou.",
+  "Chat settings": "Nastavení chatu",
+  "Need help with a wallet or payment?": "Potřebujete poradit s peněženkou nebo platbou?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Zeptejte se na Bitcoin, Solanu, Ethereum, sítě druhé vrstvy nebo DeFi aplikace."
 }

@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "மைக்ரோஃபோனைப் பயன்படுத்தத் தடை உள்ளது. உலாவியின் அமைப்புகளில் அனுமதி அளிக்கவும் அல்லது உங்கள் செய்தியைத் தட்டச்சு செய்யவும்.",
   "No microphone was found. Type your message instead.": "மைக்ரோஃபோன் எதுவும் கண்டறியப்படவில்லை. அதற்குப் பதிலாக உங்கள் செய்தியைத் தட்டச்சு செய்யவும்.",
   "Couldn’t start the microphone. Try again or type your message.": "மைக்ரோஃபோனை இயக்க முடியவில்லை. மீண்டும் முயலவும் அல்லது உங்கள் செய்தியைத் தட்டச்சு செய்யவும்.",
-  "Record a shorter voice note.": "இன்னும் குறுகிய குரல் செய்தியைப் பதிவுசெய்யவும்."
+  "Record a shorter voice note.": "இன்னும் குறுகிய குரல் செய்தியைப் பதிவுசெய்யவும்.",
+  "Get emailed when answered": "பதில் வந்ததும் மின்னஞ்சல் பெறுங்கள்",
+  "Email me": "எனக்கு மின்னஞ்சல் அனுப்பவும்",
+  "Prove you own a wallet": "வாலட் உங்களுடையது என்பதை நிரூபியுங்கள்",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "இந்த உரையாடலில் உங்கள் பொது முகவரியைப் பகிர, ஒரு செய்தியில் கையொப்பமிடுங்கள். இதனால் பணம் எதுவும் எங்கும் அனுப்பப்படாது.",
+  "Chat settings": "உரையாடல் அமைப்புகள்",
+  "Need help with a wallet or payment?": "வாலட் அல்லது பணம் செலுத்துதல் தொடர்பாக உதவி தேவையா?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, லேயர் 2 நெட்வொர்க்குகள் அல்லது DeFi செயலிகள் பற்றிக் கேளுங்கள்."
 }

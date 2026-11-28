@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Brawsa no mma kwan sɛ wode maekrofon no bedi dwuma. Ma ho kwan wɔ wo brawsa nhyehyɛe mu, anaa kyerɛw wo nkra no.",
   "No microphone was found. Type your message instead.": "Yɛanhu maekrofon biara. Kyerɛw wo nkra no mmom.",
   "Couldn’t start the microphone. Try again or type your message.": "Yɛantumi ansɔ maekrofon no. San sɔ hwɛ anaa kyerɛw wo nkra no.",
-  "Record a shorter voice note.": "Kyere nne nkra a ɛyɛ tiaa sen saa."
+  "Record a shorter voice note.": "Kyere nne nkra a ɛyɛ tiaa sen saa.",
+  "Get emailed when answered": "Nya email bere a obi abua wo",
+  "Email me": "Mena me email",
+  "Prove you own a wallet": "Kyerɛ sɛ wallet bi yɛ wo de",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Fa wo wallet hyɛ nkrasɛm bi ase (sign) na fa wo public address kyerɛ wɔ nkɔmmɔbɔ yi mu. Eyi remfa sika biara nkɔ baabiara.",
+  "Chat settings": "Nkɔmmɔbɔ ho nhyehyɛe",
+  "Need help with a wallet or payment?": "Wohia mmoa wɔ wallet anaa sikatua ho?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bisa Bitcoin, Solana, Ethereum, layer 2 network ahorow anaa DeFi app ahorow ho asɛm."
 }

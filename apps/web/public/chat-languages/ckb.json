@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "ڕێگە بە بەکارهێنانی مایکرۆفۆن نادرێت. لە ڕێکخستنەکانی وێبگەڕەکەتدا ڕێگە بە مایکرۆفۆن بدە یان پەیامەکەت بنووسە.",
   "No microphone was found. Type your message instead.": "هیچ مایکرۆفۆنێک نەدۆزرایەوە. لەبری ئەوە پەیامەکەت بنووسە.",
   "Couldn’t start the microphone. Try again or type your message.": "نەتوانرا مایکرۆفۆنەکە بخرێتە کار. دووبارە هەوڵ بدەرەوە یان پەیامەکەت بنووسە.",
-  "Record a shorter voice note.": "پەیامێکی دەنگیی کورتتر تۆمار بکە."
+  "Record a shorter voice note.": "پەیامێکی دەنگیی کورتتر تۆمار بکە.",
+  "Get emailed when answered": "کاتێک وەڵام درایەوە ئیمەیڵ وەربگرە",
+  "Email me": "ئیمەیڵم بۆ بنێرە",
+  "Prove you own a wallet": "بیسەلمێنە کە جزدانەکە هی خۆتە",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "پەیامێک واژۆ بکە بۆ ئەوەی ناونیشانی گشتیی خۆت لەم چاتەدا هاوبەش بکەیت. ئەمە هیچ پارەیەک ناگوازێتەوە.",
+  "Chat settings": "ڕێکخستنەکانی چات",
+  "Need help with a wallet or payment?": "پێویستت بە یارمەتییە بۆ جزدان یان پارەدان؟",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "دەربارەی Bitcoin، Solana، Ethereum، تۆڕەکانی Layer 2 یان ئەپەکانی DeFi بپرسە."
 }

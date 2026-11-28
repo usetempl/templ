@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "ମାଇକ୍ ବ୍ୟବହାର କରିବାକୁ ଅନୁମତି ନାହିଁ। ବ୍ରାଉଜର୍ ସେଟିଂସ୍‌ରେ ମାଇକ୍ ପାଇଁ ଅନୁମତି ଦିଅନ୍ତୁ କିମ୍ବା ମେସେଜ୍ ଟାଇପ୍ କରନ୍ତୁ।",
   "No microphone was found. Type your message instead.": "କୌଣସି ମାଇକ୍ ମିଳିଲା ନାହିଁ। ତା’ ବଦଳରେ ମେସେଜ୍ ଟାଇପ୍ କରନ୍ତୁ।",
   "Couldn’t start the microphone. Try again or type your message.": "ମାଇକ୍ ଚାଲୁ କରିହେଲା ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ କିମ୍ବା ମେସେଜ୍ ଟାଇପ୍ କରନ୍ତୁ।",
-  "Record a shorter voice note.": "କମ୍ ସମୟର ଭଏସ୍ ନୋଟ୍ ରେକର୍ଡ କରନ୍ତୁ।"
+  "Record a shorter voice note.": "କମ୍ ସମୟର ଭଏସ୍ ନୋଟ୍ ରେକର୍ଡ କରନ୍ତୁ।",
+  "Get emailed when answered": "ଉତ୍ତର ଆସିଲେ ଇମେଲ୍ ପାଆନ୍ତୁ",
+  "Email me": "ମୋତେ ଇମେଲ୍ କରନ୍ତୁ",
+  "Prove you own a wallet": "ୱାଲେଟ୍ ଆପଣଙ୍କର ବୋଲି ପ୍ରମାଣ କରନ୍ତୁ",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "ଏହି ଚାଟ୍ ମଧ୍ୟରେ ଆପଣଙ୍କ ସାର୍ବଜନୀନ ଠିକଣା ସେୟାର୍ କରିବାକୁ ଏକ ମେସେଜ୍ ସାଇନ୍ କରନ୍ତୁ। ଏଥିରେ କୌଣସି ଟଙ୍କା ସ୍ଥାନାନ୍ତର ହେବ ନାହିଁ।",
+  "Chat settings": "ଚାଟ୍ ସେଟିଂସ୍",
+  "Need help with a wallet or payment?": "ୱାଲେଟ୍ କିମ୍ବା ପେମେଣ୍ଟ ନେଇ ସାହାଯ୍ୟ ଦରକାର କି?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, ଲେୟର୍ 2 ନେଟୱର୍କ କିମ୍ବା DeFi ଆପ୍ ବିଷୟରେ ପଚାରନ୍ତୁ।"
 }

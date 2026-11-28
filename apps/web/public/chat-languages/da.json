@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Adgangen til mikrofonen er blokeret. Giv adgang i browserens indstillinger, eller skriv din besked.",
   "No microphone was found. Type your message instead.": "Der blev ikke fundet en mikrofon. Skriv din besked i stedet.",
   "Couldn’t start the microphone. Try again or type your message.": "Kunne ikke starte mikrofonen. Prøv igen, eller skriv din besked.",
-  "Record a shorter voice note.": "Optag en kortere talebesked."
+  "Record a shorter voice note.": "Optag en kortere talebesked.",
+  "Get emailed when answered": "Få en mail, når nogen svarer",
+  "Email me": "Send mig en mail",
+  "Prove you own a wallet": "Bevis, at du ejer en wallet",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Signér en besked for at dele din offentlige adresse i denne chat. Der bliver ikke flyttet nogen penge.",
+  "Chat settings": "Chatindstillinger",
+  "Need help with a wallet or payment?": "Har du brug for hjælp til en wallet eller en betaling?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Spørg om Bitcoin, Solana, Ethereum, layer 2-netværk eller DeFi-apps."
 }

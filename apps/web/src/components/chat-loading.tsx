@@ -5,7 +5,7 @@ import styles from "./chat-loading.module.css";
 
 export function ChatLoading({
   name, logo, reducedMotionLogo, href, loadingHistory = false, unavailable = false, retryLink = false,
-  retry, status, closeControl, themeControl = true, translate,
+  retry, status, closeControl, themeControl = true, translate, cryptoDesk = false,
 }: {
   name: string;
   logo?: string;
@@ -18,6 +18,7 @@ export function ChatLoading({
   status?: string;
   closeControl?: ReactNode;
   themeControl?: boolean;
+  cryptoDesk?: boolean;
   /** Shows each fixed English string in the chat's chosen language. */
   translate?: (text: string) => string;
 }) {
@@ -46,7 +47,8 @@ export function ChatLoading({
       <div className={styles.body}>
         {connecting ? (
           <>
-            <div className={styles.lines} aria-hidden="true"><i /><i /></div>
+            {cryptoDesk ? <span className={styles.bubble} aria-hidden="true"><i /><i /><i /></span>
+              : <div className={styles.lines} aria-hidden="true"><i /><i /></div>}
             <p role="status">{status ?? (loadingHistory ? t("Loading your conversation…") : t("Connecting to {name}…").replace("{name}", () => name))}</p>
           </>
         ) : (
@@ -59,9 +61,10 @@ export function ChatLoading({
       </div>
       <div className={styles.composer}>
         <textarea aria-label={t("Message to the support team")} disabled rows={1} placeholder={connecting ? t("Loading...") : t("Chat unavailable")} />
-        <button type="button" aria-label={t("Send")} aria-busy={connecting} disabled>
-          <IconSend size={18} aria-hidden="true" />
-        </button>
+        {cryptoDesk && connecting ? <span className={styles.waitControl} aria-hidden="true"><i className={styles.spinner} /></span>
+          : <button type="button" aria-label={t("Send")} aria-busy={connecting} disabled>
+              <IconSend size={18} aria-hidden="true" />
+            </button>}
       </div>
     </div>
   );

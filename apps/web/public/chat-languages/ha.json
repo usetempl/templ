@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "An hana amfani da makirufo. Ku ba da izini a saitunan burauzarku, ko ku rubuta saƙonku.",
   "No microphone was found. Type your message instead.": "Ba a sami makirufo ba. Ku rubuta saƙonku a maimako.",
   "Couldn’t start the microphone. Try again or type your message.": "Ba a iya kunna makirufo ba. Ku sake gwadawa ko ku rubuta saƙonku.",
-  "Record a shorter voice note.": "Ku yi rikodin saƙon murya da ya fi na baya gajarta."
+  "Record a shorter voice note.": "Ku yi rikodin saƙon murya da ya fi na baya gajarta.",
+  "Get emailed when answered": "Karɓi imel idan an ba da amsa",
+  "Email me": "Aiko min da imel",
+  "Prove you own a wallet": "Tabbatar da mallakar walat",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Sa hannu a kan saƙo don raba adireshinku na jama'a a cikin wannan hirar. Hakan ba zai motsa kuɗi ko kaɗan ba.",
+  "Chat settings": "Saitunan hira",
+  "Need help with a wallet or payment?": "Kuna buƙatar taimako game da walat ko biyan kuɗi?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Yi tambaya game da Bitcoin, Solana, Ethereum, tsarukan Layer 2 ko manhajojin DeFi."
 }

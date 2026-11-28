@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Lokað er fyrir aðgang að hljóðnemanum. Veittu aðgang í stillingum vafrans eða skrifaðu skilaboðin.",
   "No microphone was found. Type your message instead.": "Enginn hljóðnemi fannst. Skrifaðu skilaboðin í staðinn.",
   "Couldn’t start the microphone. Try again or type your message.": "Ekki tókst að virkja hljóðnemann. Reyndu aftur eða skrifaðu skilaboðin.",
-  "Record a shorter voice note.": "Taktu upp styttri raddskilaboð."
+  "Record a shorter voice note.": "Taktu upp styttri raddskilaboð.",
+  "Get emailed when answered": "Fá tölvupóst þegar svar berst",
+  "Email me": "Senda mér tölvupóst",
+  "Prove you own a wallet": "Sannaðu að þú eigir veski",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Undirritaðu skilaboð til að deila opinbera vistfanginu þínu í þessu spjalli. Við þetta færast engir peningar.",
+  "Chat settings": "Stillingar spjalls",
+  "Need help with a wallet or payment?": "Vantar þig aðstoð með veski eða greiðslu?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Spurðu um Bitcoin, Solana, Ethereum, net á öðru lagi (L2) eða DeFi-forrit."
 }

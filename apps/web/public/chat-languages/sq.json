@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Qasja te mikrofoni është bllokuar. Lejoje te cilësimet e shfletuesit ose shkruaje mesazhin.",
   "No microphone was found. Type your message instead.": "Nuk u gjet asnjë mikrofon. Shkruaje mesazhin.",
   "Couldn’t start the microphone. Try again or type your message.": "Mikrofoni nuk u aktivizua dot. Provo përsëri ose shkruaje mesazhin.",
-  "Record a shorter voice note.": "Regjistro një mesazh zanor më të shkurtër."
+  "Record a shorter voice note.": "Regjistro një mesazh zanor më të shkurtër.",
+  "Get emailed when answered": "Merr email kur të ketë përgjigje",
+  "Email me": "Më dërgo email",
+  "Prove you own a wallet": "Vërteto se zotëron një portofol",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Nënshkruaj një mesazh për të ndarë adresën tënde publike në këtë bisedë. Kjo nuk i lëviz paratë e tua.",
+  "Chat settings": "Cilësimet e bisedës",
+  "Need help with a wallet or payment?": "Të duhet ndihmë për një portofol ose pagesë?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Pyet për Bitcoin, Solana, Ethereum, rrjetet Layer 2 ose aplikacionet DeFi."
 }

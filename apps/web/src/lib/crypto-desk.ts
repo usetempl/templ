@@ -2,8 +2,8 @@ import { CRYPTO_LINKS, CRYPTO_PROVIDER_PAGES, cryptoSourceLink } from "@templ/ch
 
 export const CRYPTO_DESK = {
   name: "Crypto Help Desk",
-  logo: "/art/workspaces/crypto-networks.svg",
-  stillLogo: "/art/workspaces/crypto-networks-still.svg",
+  logo: "/art/workspaces/crypto-network-morph.svg",
+  stillLogo: "/art/workspaces/crypto-network-morph-still.svg",
 } as const;
 
 const reviewed = new Map([...CRYPTO_LINKS, ...Object.values(CRYPTO_PROVIDER_PAGES)].map(link => [link.url, link.label]));

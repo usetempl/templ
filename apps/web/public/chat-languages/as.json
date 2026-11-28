@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "মাইক্ৰ’ফোন ব্যৱহাৰ কৰাত বাধা দিয়া হৈছে। ব্ৰাউজাৰৰ ছেটিঙত মাইক্ৰ’ফোন ব্যৱহাৰৰ অনুমতি দিয়ক বা আপোনাৰ বাৰ্তাটো টাইপ কৰক।",
   "No microphone was found. Type your message instead.": "কোনো মাইক্ৰ’ফোন পোৱা নগ’ল। তাৰ সলনি আপোনাৰ বাৰ্তাটো টাইপ কৰক।",
   "Couldn’t start the microphone. Try again or type your message.": "মাইক্ৰ’ফোনটো চালু কৰিব পৰা নগ’ল। আকৌ চেষ্টা কৰক বা আপোনাৰ বাৰ্তাটো টাইপ কৰক।",
-  "Record a shorter voice note.": "ইয়াতকৈ চুটি ভইচ ন’ট ৰেকৰ্ড কৰক।"
+  "Record a shorter voice note.": "ইয়াতকৈ চুটি ভইচ ন’ট ৰেকৰ্ড কৰক।",
+  "Get emailed when answered": "উত্তৰ আহিলে ইমেইলত জাননী পাওক",
+  "Email me": "মোক ইমেইল কৰক",
+  "Prove you own a wallet": "আপুনি ৱালেটৰ গৰাকী বুলি প্ৰমাণ কৰক",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "এই চেটত আপোনাৰ ৰাজহুৱা ঠিকনা শ্বেয়াৰ কৰিবলৈ এটা বাৰ্তাত স্বাক্ষৰ কৰক। ইয়াৰ ফলত কোনো টকা-পইচা স্থানান্তৰ নহয়।",
+  "Chat settings": "চেটৰ ছেটিং",
+  "Need help with a wallet or payment?": "ৱালেট বা পৰিশোধৰ ক্ষেত্ৰত সহায় লাগে নেকি?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, লেয়াৰ ২ নেটৱৰ্ক বা DeFi এপৰ বিষয়ে সোধক।"
 }

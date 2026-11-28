@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Egbochiela iji igwe okwu. Nye ikike iji ya na ntọala ihe nchọgharị gị, ma ọ bụ pịnye ozi gị.",
   "No microphone was found. Type your message instead.": "Ahụghị igwe okwu ọ bụla. Pịnye ozi gị kama.",
   "Couldn’t start the microphone. Try again or type your message.": "Enweghị ike ime ka igwe okwu malite ịrụ ọrụ. Nwaa ọzọ ma ọ bụ pịnye ozi gị.",
-  "Record a shorter voice note.": "Dekọọ ozi olu dị mkpụmkpụ karịa."
+  "Record a shorter voice note.": "Dekọọ ozi olu dị mkpụmkpụ karịa.",
+  "Get emailed when answered": "Nata ozi-e mgbe a zara gị",
+  "Email me": "Zitere m ozi-e",
+  "Prove you own a wallet": "Gosi na ọ bụ gị nwe akpa ego",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Bịanye aka n'ozi iji kesaa adreesị ọha gị (public address) na mkparịta ụka a. Nke a agaghị ebufe ego ọ bụla.",
+  "Chat settings": "Ntọala mkparịta ụka",
+  "Need help with a wallet or payment?": "Ị chọrọ enyemaka gbasara akpa ego ma ọ bụ ịkwụ ụgwọ?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Jụọ maka Bitcoin, Solana, Ethereum, netwọkụ Layer 2 ma ọ bụ ngwa DeFi."
 }

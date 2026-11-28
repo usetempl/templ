@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Voasakana ny fidirana amin’ny mikrô. Omeo alalana hampiasa ny mikrô ao amin’ny fikirana amin’ny mpitety tranonkalanao, na soraty ny hafatrao.",
   "No microphone was found. Type your message instead.": "Tsy nahitana mikrô. Soraty kosa ny hafatrao.",
   "Couldn’t start the microphone. Try again or type your message.": "Tsy afaka nampandeha ny mikrô. Andramo indray na soraty ny hafatrao.",
-  "Record a shorter voice note.": "Raketo fohy kokoa ny hafatra am-peo."
+  "Record a shorter voice note.": "Raketo fohy kokoa ny hafatra am-peo.",
+  "Get emailed when answered": "Handray mailaka rehefa misy valiny",
+  "Email me": "Andefaso mailaka aho",
+  "Prove you own a wallet": "Porofoy fa anao ny poketra",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Soniavo ny hafatra iray mba hizarana ny adiresy ampahibemason’ny poketranao ato amin’ity resaka ity. Tsy hamindra vola mihitsy izany.",
+  "Chat settings": "Fikiran’ny resaka",
+  "Need help with a wallet or payment?": "Mila fanampiana momba ny poketra na fandoavam-bola ve ianao?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Mametraha fanontaniana momba ny Bitcoin, Solana, Ethereum, Layer 2 na ireo fampiharana DeFi."
 }

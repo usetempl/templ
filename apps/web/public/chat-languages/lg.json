@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Bulawuza eziyiza okukozesa akazindaalo. Kkiriza okukakozesa mu nteekateeka za bulawuza yo, oba wandiika obubaka bwo.",
   "No microphone was found. Type your message instead.": "Tewali kazindaalo kazuuliddwa. Wandiika obubaka bwo.",
   "Couldn’t start the microphone. Try again or type your message.": "Tetusobodde kutandika kukozesa kazindaalo. Ddamu ogezeeko oba wandiika obubaka bwo.",
-  "Record a shorter voice note.": "Kwata obubaka bw’eddoboozi obumpi okusinga obwasooka."
+  "Record a shorter voice note.": "Kwata obubaka bw’eddoboozi obumpi okusinga obwasooka.",
+  "Get emailed when answered": "Funa imeyiro ng’ofunye eky’okuddamu",
+  "Email me": "Mpeereza imeyiro",
+  "Prove you own a wallet": "Kakasa nti waleti yiyo",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Teeka omukono ku bubaka okusobola okugabana endagiriro yo ey’olukale mu mboozi eno. Kino tekitambuza ssente zonna.",
+  "Chat settings": "Entegeka z’emboozi",
+  "Need help with a wallet or payment?": "Weetaaga obuyambi ku waleti oba okusasula?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Buuza ku Bitcoin, Solana, Ethereum, emikutu gya layer 2 oba app za DeFi."
 }

@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Ufikiaji wa maikrofoni umezuiwa. Ruhusu matumizi ya maikrofoni katika mipangilio ya kivinjari chako au andika ujumbe wako.",
   "No microphone was found. Type your message instead.": "Hakuna maikrofoni iliyopatikana. Andika ujumbe wako badala yake.",
   "Couldn’t start the microphone. Try again or type your message.": "Maikrofoni haikuweza kuwashwa. Jaribu tena au andika ujumbe wako.",
-  "Record a shorter voice note.": "Rekodi ujumbe wa sauti ulio mfupi zaidi."
+  "Record a shorter voice note.": "Rekodi ujumbe wa sauti ulio mfupi zaidi.",
+  "Get emailed when answered": "Pata barua pepe ukijibiwa",
+  "Email me": "Nitumie barua pepe",
+  "Prove you own a wallet": "Thibitisha kuwa unamiliki pochi ya kripto",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Tia sahihi kwenye ujumbe ili kushiriki anwani yako ya umma katika gumzo hili. Hatua hii haitahamisha pesa zozote.",
+  "Chat settings": "Mipangilio ya gumzo",
+  "Need help with a wallet or payment?": "Unahitaji msaada kuhusu pochi ya kripto au malipo?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Uliza kuhusu Bitcoin, Solana, Ethereum, mitandao ya Layer 2 au programu za DeFi."
 }

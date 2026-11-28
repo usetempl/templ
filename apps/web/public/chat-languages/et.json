@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Juurdepääs mikrofonile on blokeeritud. Luba brauseri seadetes juurdepääs mikrofonile või kirjuta sõnum.",
   "No microphone was found. Type your message instead.": "Mikrofoni ei leitud. Kirjuta selle asemel sõnum.",
   "Couldn’t start the microphone. Try again or type your message.": "Mikrofoni ei õnnestunud käivitada. Proovi uuesti või kirjuta sõnum.",
-  "Record a shorter voice note.": "Salvesta lühem häälsõnum."
+  "Record a shorter voice note.": "Salvesta lühem häälsõnum.",
+  "Get emailed when answered": "Saa e-kiri, kui keegi vastab",
+  "Email me": "Saada mulle e-kiri",
+  "Prove you own a wallet": "Tõesta, et rahakott kuulub sulle",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Allkirjasta sõnum, et jagada selles vestluses oma avalikku aadressi. Raha sellega ei liigu.",
+  "Chat settings": "Vestluse seaded",
+  "Need help with a wallet or payment?": "Kas vajad abi rahakoti või maksega?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Küsi Bitcoini, Solana, Ethereumi, 2. kihi võrkude või DeFi-rakenduste kohta."
 }

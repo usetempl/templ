@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Accesul la microfon este blocat. Permite accesul din setările browserului sau scrie mesajul.",
   "No microphone was found. Type your message instead.": "Nu s-a găsit niciun microfon. Scrie mesajul.",
   "Couldn’t start the microphone. Try again or type your message.": "Microfonul nu a putut fi pornit. Încearcă din nou sau scrie mesajul.",
-  "Record a shorter voice note.": "Înregistrează un mesaj vocal mai scurt."
+  "Record a shorter voice note.": "Înregistrează un mesaj vocal mai scurt.",
+  "Get emailed when answered": "Primește un e-mail când ți se răspunde",
+  "Email me": "Anunță-mă prin e-mail",
+  "Prove you own a wallet": "Dovedește că portofelul este al tău",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Semnează un mesaj pentru a-ți partaja adresa publică în acest chat. Semnarea mesajului nu mută niciun ban.",
+  "Chat settings": "Setări chat",
+  "Need help with a wallet or payment?": "Ai nevoie de ajutor cu un portofel sau cu o plată?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Întreabă despre Bitcoin, Solana, Ethereum, rețele de nivel 2 (L2) sau aplicații DeFi."
 }

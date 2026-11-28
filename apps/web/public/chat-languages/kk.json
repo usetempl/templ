@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Микрофонды пайдалануға тыйым салынған. Браузер баптауларында рұқсат беріңіз немесе хабарламаңызды теріңіз.",
   "No microphone was found. Type your message instead.": "Микрофон табылмады. Оның орнына хабарламаңызды теріңіз.",
   "Couldn’t start the microphone. Try again or type your message.": "Микрофонды іске қосу мүмкін болмады. Қайталап көріңіз немесе хабарламаңызды теріңіз.",
-  "Record a shorter voice note.": "Қысқарақ дауыстық хабарлама жазыңыз."
+  "Record a shorter voice note.": "Қысқарақ дауыстық хабарлама жазыңыз.",
+  "Get emailed when answered": "Жауап келгенде электрондық пошта арқылы хабар алу",
+  "Email me": "Электрондық поштама хабарлаңыз",
+  "Prove you own a wallet": "Әмиянның иесі екеніңізді растаңыз",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Осы чатта ашық мекенжайыңызды бөлісу үшін хабарламаға қол қойыңыз. Бұл кезде ешқандай ақша аударылмайды.",
+  "Chat settings": "Чат параметрлері",
+  "Need help with a wallet or payment?": "Әмиян немесе төлем бойынша көмек керек пе?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, екінші деңгейлі желілер немесе DeFi қолданбалары туралы сұраңыз."
 }

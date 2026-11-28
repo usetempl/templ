@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Mikrofona giriş bloklanıb. Brauzerin ayarlarında mikrofona icazə verin və ya mesajınızı yazın.",
   "No microphone was found. Type your message instead.": "Mikrofon tapılmadı. Əvəzində mesajınızı yazın.",
   "Couldn’t start the microphone. Try again or type your message.": "Mikrofonu işə salmaq mümkün olmadı. Yenidən cəhd edin və ya mesajınızı yazın.",
-  "Record a shorter voice note.": "Daha qısa səsli mesaj yazın."
+  "Record a shorter voice note.": "Daha qısa səsli mesaj yazın.",
+  "Get emailed when answered": "Cavab verildikdə e-poçtla bildiriş alın",
+  "Email me": "Mənə e-poçt göndərin",
+  "Prove you own a wallet": "Pul kisəsinin sizə məxsus olduğunu sübut edin",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Açıq ünvanınızı bu çatda paylaşmaq üçün mesaj imzalayın. Bu zaman heç bir pul köçürülmür.",
+  "Chat settings": "Çat ayarları",
+  "Need help with a wallet or payment?": "Pul kisəsi və ya ödənişlə bağlı köməyə ehtiyacınız var?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, 2-ci səviyyə şəbəkələri (L2) və ya DeFi tətbiqləri barədə sual verin."
 }

@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "마이크 사용이 차단되었습니다. 브라우저 설정에서 마이크 사용을 허용하거나 메시지를 직접 입력해 주세요.",
   "No microphone was found. Type your message instead.": "마이크를 찾을 수 없습니다. 대신 메시지를 직접 입력해 주세요.",
   "Couldn’t start the microphone. Try again or type your message.": "마이크를 켤 수 없습니다. 다시 시도하거나 메시지를 직접 입력해 주세요.",
-  "Record a shorter voice note.": "음성 메시지를 더 짧게 녹음해 주세요."
+  "Record a shorter voice note.": "음성 메시지를 더 짧게 녹음해 주세요.",
+  "Get emailed when answered": "답변이 오면 이메일로 알림 받기",
+  "Email me": "이메일로 알려 주세요",
+  "Prove you own a wallet": "내 지갑임을 증명하기",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "메시지에 서명하여 이 채팅에서 내 공개 주소를 공유하세요. 이 과정에서 돈은 전혀 이동하지 않습니다.",
+  "Chat settings": "채팅 설정",
+  "Need help with a wallet or payment?": "지갑이나 결제 관련 도움이 필요하신가요?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, 레이어 2, 디파이(DeFi) 앱에 대해 물어보세요."
 }

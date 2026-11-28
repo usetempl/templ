@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Toegang tot die mikrofoon is geblokkeer. Laat toegang toe in jou blaaier se instellings of tik jou boodskap.",
   "No microphone was found. Type your message instead.": "Geen mikrofoon gevind nie. Tik eerder jou boodskap.",
   "Couldn’t start the microphone. Try again or type your message.": "Kon nie die mikrofoon aanskakel nie. Probeer weer of tik jou boodskap.",
-  "Record a shorter voice note.": "Neem ’n korter stemnota op."
+  "Record a shorter voice note.": "Neem ’n korter stemnota op.",
+  "Get emailed when answered": "Kry ’n e-pos wanneer iemand antwoord",
+  "Email me": "E-pos my",
+  "Prove you own a wallet": "Bewys dat jy ’n beursie besit",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Onderteken ’n boodskap om jou openbare adres in hierdie klets te deel. Geen geld word hierdeur oorgedra nie.",
+  "Chat settings": "Kletsinstellings",
+  "Need help with a wallet or payment?": "Hulp nodig met ’n beursie of betaling?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Vra oor Bitcoin, Solana, Ethereum, laag 2-netwerke of DeFi-toepassings."
 }

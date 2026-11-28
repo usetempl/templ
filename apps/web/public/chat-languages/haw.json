@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Ua ālai ʻia ka hoʻohana ʻana i ka mea hopu leo. E ʻae i ka hoʻohana ʻana ma nā hoʻonohonoho o kāu polokalamu kele pūnaewele, a i ʻole e kikokiko i kāu leka.",
   "No microphone was found. Type your message instead.": "ʻAʻohe mea hopu leo i loaʻa. E kikokiko i kāu leka.",
   "Couldn’t start the microphone. Try again or type your message.": "ʻAʻole i hiki ke hoʻā i ka mea hopu leo. E hoʻāʻo hou a i ʻole e kikokiko i kāu leka.",
-  "Record a shorter voice note.": "E hoʻopaʻa i leka leo pōkole aʻe."
+  "Record a shorter voice note.": "E hoʻopaʻa i leka leo pōkole aʻe.",
+  "Get emailed when answered": "E loaʻa ka leka uila ke pane ʻia mai",
+  "Email me": "E leka uila mai iaʻu",
+  "Prove you own a wallet": "E hōʻoia ʻo ʻoe ka ʻona o ka ʻeke kālā",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "E pūlima i kekahi memo no ka hōʻike ʻana i kou helu wahi ākea ma kēia kamaʻilio ʻana. ʻAʻole kēia e hoʻoneʻe i ke kālā.",
+  "Chat settings": "Nā hoʻonohonoho kamaʻilio",
+  "Need help with a wallet or payment?": "Pono anei iā ʻoe ke kōkua no kekahi ʻeke kālā a i ʻole kekahi uku?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "E nīnau no Bitcoin, Solana, Ethereum, nā pūnaewele papa 2, a i ʻole nā polokalamu DeFi."
 }

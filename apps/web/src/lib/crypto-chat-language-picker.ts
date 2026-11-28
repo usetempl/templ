@@ -23,9 +23,10 @@ const STYLE = `
 .drawer-section .crypto-language-panel{width:auto;box-shadow:none}
 .crypto-language-panel label{display:grid;gap:4px;color:var(--m);font-size:13px}
 .crypto-language-panel input{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:8px 12px;border:1px solid var(--b2);border-radius:8px;background:var(--s);color:var(--t);font:inherit;font-size:16px}
+.shared-chat .crypto-language :is(input,.crypto-language-trigger):focus-visible,.panel.shared-chat .composer textarea:focus-visible{outline:2px solid var(--m);outline-offset:-2px}
 .crypto-language-list{position:relative;display:grid;align-content:start;max-height:18rem;max-height:min(18rem,40cqh);overflow:auto;overscroll-behavior:contain}
 .crypto-language-option{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;border-radius:8px;cursor:pointer;-webkit-user-select:none;user-select:none}
-.crypto-language-option[data-active]{background:var(--s2);box-shadow:inset 0 0 0 2px var(--af)}
+.crypto-language-option[data-active]{background:var(--s);outline:1px solid var(--b2);outline-offset:-1px}
 .crypto-language-option[aria-selected=true]{font-weight:600}
 .crypto-language-option[aria-selected=true]::after{content:"✓" / "";margin-inline-start:auto;color:var(--at)}
 .crypto-language-names{display:grid;min-width:0}
@@ -147,13 +148,19 @@ function languagePicker(host: TailHost, store: CryptoChatLanguageStore, id: stri
     none.textContent = found.length ? "" : store.t("No languages found");
     move(Math.max(0, found.findIndex(language => language.code === target)));
   }
-  function open(query = "") {
+  function open(query = "", focusSearch = true) {
     if (!store.state.enabled) return;
     panel.hidden = false;
     trigger.setAttribute("aria-expanded", "true");
     search.value = query;
     fill(query ? undefined : current().code);
-    search.focus();
+    (focusSearch ? search : trigger).focus({ preventScroll: true });
+    const menu = root.closest<HTMLElement>(".chat-menu");
+    if (menu) {
+      const viewport = menu.getBoundingClientRect();
+      const bounds = panel.getBoundingClientRect();
+      menu.scrollTop += Math.max(0, Math.min(bounds.bottom - viewport.bottom, bounds.top - viewport.top));
+    }
   }
   function close(returnFocus: boolean) {
     if (panel.hidden) return;
@@ -185,10 +192,21 @@ function languagePicker(host: TailHost, store: CryptoChatLanguageStore, id: stri
     if (!panel.hidden) fill(found[active]?.code);
   }
 
-  trigger.addEventListener("click", () => (panel.hidden ? open() : close(true)), { signal });
+  let touchActivation = false;
+  trigger.addEventListener("pointerdown", event => {
+    touchActivation = event.pointerType === "touch" || event.pointerType === "pen";
+  }, { signal });
+  trigger.addEventListener("click", event => {
+    if (panel.hidden) open("", !touchActivation || event.detail === 0);
+    else close(true);
+    touchActivation = false;
+  }, { signal });
   trigger.addEventListener("keydown", event => {
     if (event.isComposing) return;
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") open();
+    if (event.key === "Escape" && !panel.hidden) {
+      event.stopPropagation();
+      close(true);
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") open();
     // Typing on the closed control starts a search with that letter.
     else if (event.key.length === 1 && event.key !== " " && !event.ctrlKey && !event.metaKey && !event.altKey)
       open(event.key);
@@ -210,16 +228,17 @@ function languagePicker(host: TailHost, store: CryptoChatLanguageStore, id: stri
     } else return;
     event.preventDefault();
   }, { signal });
-  // Keep focus in the search field while a pointer picks or scrolls the list.
-  list.addEventListener("pointerdown", event => event.preventDefault(), { signal });
+  list.addEventListener("mousedown", event => event.preventDefault(), { signal });
   list.addEventListener("click", event => {
     const row = (event.target as Element).closest<HTMLElement>("[role=option]");
     if (row) choose(row.dataset.code);
   }, { signal });
-  // Focus left the control once it settles outside it, by Tab, a tap elsewhere or another control.
-  root.addEventListener("focusout", () => queueMicrotask(() => {
-    if (!root.contains((root.getRootNode() as Document | ShadowRoot).activeElement)) close(false);
-  }), { signal });
+  root.addEventListener("focusout", event => {
+    if (event.relatedTarget instanceof Node && root.contains(event.relatedTarget)) return;
+    queueMicrotask(() => {
+      if (!root.contains((root.getRootNode() as Document | ShadowRoot).activeElement)) close(false);
+    });
+  }, { signal });
   return { root, render };
 }
 
@@ -243,9 +262,9 @@ export function cryptoLanguagePickers(host: TailHost, actions: HTMLElement, stor
   const inChat = languagePicker(host, store, "crypto-language-chat", signal);
   body.append(inMenu.root);
   section.append(heading, body);
-  const people = menu.querySelector(":scope > .drawer-people");
+  const people = menu.querySelector(".crypto-settings > .crypto-people, :scope > .drawer-people");
   if (people) people.before(section);
-  else menu.prepend(section);
+  else (menu.querySelector(".crypto-settings") ?? menu).append(section);
   function render() {
     section.hidden = !store.state.enabled;
     title.textContent = store.t("Language");

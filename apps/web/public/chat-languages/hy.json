@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Խոսափողի հասանելիությունն արգելափակված է։ Դիտարկիչի կարգավորումներում թույլատրեք օգտագործել խոսափողը կամ գրեք ձեր հաղորդագրությունը։",
   "No microphone was found. Type your message instead.": "Խոսափող չի գտնվել։ Փոխարենը գրեք ձեր հաղորդագրությունը։",
   "Couldn’t start the microphone. Try again or type your message.": "Չհաջողվեց միացնել խոսափողը։ Նորից փորձեք կամ գրեք ձեր հաղորդագրությունը։",
-  "Record a shorter voice note.": "Ձայնագրեք ավելի կարճ հաղորդագրություն։"
+  "Record a shorter voice note.": "Ձայնագրեք ավելի կարճ հաղորդագրություն։",
+  "Get emailed when answered": "Ստանալ էլ. նամակ, երբ պատասխանեն",
+  "Email me": "Ուղարկեք ինձ էլ. նամակ",
+  "Prove you own a wallet": "Ապացուցեք, որ դրամապանակը ձերն է",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Ստորագրեք հաղորդագրություն, որպեսզի այս զրույցում կիսվեք ձեր հանրային հասցեով։ Դրանով ոչ մի գումար չի փոխանցվի։",
+  "Chat settings": "Զրույցի կարգավորումներ",
+  "Need help with a wallet or payment?": "Օգնությո՞ւն է պետք դրամապանակի կամ վճարման հարցում։",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Հարցրեք Bitcoin-ի, Solana-ի, Ethereum-ի, երկրորդ շերտի ցանցերի կամ DeFi հավելվածների մասին։"
 }

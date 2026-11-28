@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "L-aċċess għall-mikrofonu huwa mblukkat. Ippermetti l-aċċess fis-settings tal-brawżer jew ittajpja l-messaġġ tiegħek.",
   "No microphone was found. Type your message instead.": "Ma nstab l-ebda mikrofonu. Ittajpja l-messaġġ tiegħek minflok.",
   "Couldn’t start the microphone. Try again or type your message.": "Il-mikrofonu ma setax jinxtegħel. Erġa’ pprova jew ittajpja l-messaġġ tiegħek.",
-  "Record a shorter voice note.": "Irrekordja messaġġ bil-vuċi iqsar."
+  "Record a shorter voice note.": "Irrekordja messaġġ bil-vuċi iqsar.",
+  "Get emailed when answered": "Irċievi email meta jkun hemm tweġiba",
+  "Email me": "Ibgħatli email",
+  "Prove you own a wallet": "Agħti prova li l-wallet huwa tiegħek",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Iffirma messaġġ biex taqsam l-indirizz pubbliku tiegħek f’din iċ-chat. Dan mhux se jċaqlaq l-ebda flus.",
+  "Chat settings": "Settings taċ-chat",
+  "Need help with a wallet or payment?": "Għandek bżonn għajnuna dwar wallet jew pagament?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Staqsi dwar Bitcoin, Solana, Ethereum, netwerks layer 2 jew apps DeFi."
 }

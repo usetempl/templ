@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Микрофонду колдонууга бөгөт коюлган. Браузериңиздин жөндөөлөрүнөн уруксат бериңиз же билдирүүңүздү терип жазыңыз.",
   "No microphone was found. Type your message instead.": "Микрофон табылган жок. Билдирүүңүздү терип жазыңыз.",
   "Couldn’t start the microphone. Try again or type your message.": "Микрофонду иштетүү мүмкүн болгон жок. Кайра аракет кылыңыз же билдирүүңүздү терип жазыңыз.",
-  "Record a shorter voice note.": "Кыскараак үн билдирүүсүн жаздырыңыз."
+  "Record a shorter voice note.": "Кыскараак үн билдирүүсүн жаздырыңыз.",
+  "Get emailed when answered": "Жооп келгенде электрондук почтага билдирме алуу",
+  "Email me": "Мага электрондук кат жөнөтүңүз",
+  "Prove you own a wallet": "Капчык сиздики экенин далилдеңиз",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Ачык дарегиңизди ушул чатта бөлүшүү үчүн билдирүүгө кол коюңуз. Мында эч кандай акча которулбайт.",
+  "Chat settings": "Чат жөндөөлөрү",
+  "Need help with a wallet or payment?": "Капчык же төлөм боюнча жардам керекпи?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, экинчи деңгээлдеги тармактар же DeFi колдонмолору тууралуу сураңыз."
 }

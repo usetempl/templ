@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Aksè ak mikwofòn nan bloke. Bay pèmisyon nan paramèt navigatè w la, oswa tape mesaj ou a.",
   "No microphone was found. Type your message instead.": "Nou pa jwenn okenn mikwofòn. Tape mesaj ou a pito.",
   "Couldn’t start the microphone. Try again or type your message.": "Nou pa t ka aktive mikwofòn nan. Eseye ankò oswa tape mesaj ou a.",
-  "Record a shorter voice note.": "Anrejistre yon mesaj vokal ki pi kout."
+  "Record a shorter voice note.": "Anrejistre yon mesaj vokal ki pi kout.",
+  "Get emailed when answered": "Resevwa yon imèl lè yo reponn ou",
+  "Email me": "Voye imèl ban mwen",
+  "Prove you own a wallet": "Pwouve ou se mèt yon bous",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Siyen yon mesaj pou pataje adrès piblik ou nan chat sa a. Sa p ap deplase okenn lajan.",
+  "Chat settings": "Paramèt chat la",
+  "Need help with a wallet or payment?": "Ou bezwen èd ak yon bous oswa yon peman?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Poze kesyon sou Bitcoin, Solana, Ethereum, rezo Layer 2 oswa aplikasyon DeFi."
 }

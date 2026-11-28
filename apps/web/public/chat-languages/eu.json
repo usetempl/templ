@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Mikrofonorako sarbidea blokeatuta dago. Eman mikrofonoa erabiltzeko baimena nabigatzailearen ezarpenetan edo idatzi mezua.",
   "No microphone was found. Type your message instead.": "Ez da mikrofonorik aurkitu. Idatzi mezua.",
   "Couldn’t start the microphone. Try again or type your message.": "Ezin izan da mikrofonoa abiarazi. Saiatu berriro edo idatzi mezua.",
-  "Record a shorter voice note.": "Grabatu ahots-mezu laburrago bat."
+  "Record a shorter voice note.": "Grabatu ahots-mezu laburrago bat.",
+  "Get emailed when answered": "Jaso mezu elektroniko bat erantzuten dizutenean",
+  "Email me": "Abisatu posta elektronikoz",
+  "Prove you own a wallet": "Frogatu diru-zorro bat zurea dela",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Sinatu mezu bat zure helbide publikoa txat honetan partekatzeko. Horrek ez du dirurik mugituko.",
+  "Chat settings": "Txataren ezarpenak",
+  "Need help with a wallet or payment?": "Laguntza behar duzu diru-zorro edo ordainketa batekin?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Galdetu gai hauei buruz: Bitcoin, Solana, Ethereum, bigarren geruzako sareak eta DeFi aplikazioak."
 }

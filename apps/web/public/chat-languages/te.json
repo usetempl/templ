@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "మైక్రోఫోన్ వాడటానికి అనుమతి బ్లాక్ అయింది. బ్రౌజర్ సెట్టింగ్‌లలో అనుమతి ఇవ్వండి లేదా మీ మెసేజ్‌ను టైప్ చేయండి.",
   "No microphone was found. Type your message instead.": "మైక్రోఫోన్ కనిపించలేదు. బదులుగా మీ మెసేజ్‌ను టైప్ చేయండి.",
   "Couldn’t start the microphone. Try again or type your message.": "మైక్రోఫోన్‌ను ఆన్ చేయలేకపోయాం. మళ్లీ ప్రయత్నించండి లేదా మీ మెసేజ్‌ను టైప్ చేయండి.",
-  "Record a shorter voice note.": "తక్కువ నిడివి ఉన్న వాయిస్ మెసేజ్ రికార్డ్ చేయండి."
+  "Record a shorter voice note.": "తక్కువ నిడివి ఉన్న వాయిస్ మెసేజ్ రికార్డ్ చేయండి.",
+  "Get emailed when answered": "జవాబు వచ్చినప్పుడు ఈమెయిల్ పొందండి",
+  "Email me": "నాకు ఈమెయిల్ చేయండి",
+  "Prove you own a wallet": "వాలెట్ మీదేనని నిరూపించండి",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "ఈ చాట్‌లో మీ పబ్లిక్ చిరునామాను పంచుకోవడానికి ఒక సందేశంపై సంతకం చేయండి. దీని వల్ల ఎలాంటి డబ్బూ బదిలీ కాదు.",
+  "Chat settings": "చాట్ సెట్టింగ్‌లు",
+  "Need help with a wallet or payment?": "వాలెట్ లేదా చెల్లింపు విషయంలో సహాయం కావాలా?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, లేయర్ 2 నెట్‌వర్క్‌లు లేదా DeFi యాప్‌ల గురించి అడగండి."
 }

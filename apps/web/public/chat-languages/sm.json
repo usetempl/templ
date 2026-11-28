@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Ua poloka le avanoa i le maikorofoni. Faʻataga le maikorofoni i faʻatulagaga o lau polokalame suʻesuʻe, pe tusi lau feʻau.",
   "No microphone was found. Type your message instead.": "E leʻi maua se maikorofoni. Tusi lau feʻau.",
   "Couldn’t start the microphone. Try again or type your message.": "E leʻi mafai ona ki le maikorofoni. Toe taumafai pe tusi lau feʻau.",
-  "Record a shorter voice note.": "Puʻe se feʻau leo e puʻupuʻu atu."
+  "Record a shorter voice note.": "Puʻe se feʻau leo e puʻupuʻu atu.",
+  "Get emailed when answered": "Maua se imeli pe a iai se tali",
+  "Email me": "Imeli mai iā te aʻu",
+  "Prove you own a wallet": "Faʻamaonia o oe e ona le atotupe",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Saini se feʻau e faʻasoa ai lau tuatusi lautele i lenei talanoaga. E lē siitia ai se tupe.",
+  "Chat settings": "Faʻatulagaga o le talanoaga",
+  "Need help with a wallet or payment?": "E te manaʻomia se fesoasoani i se atotupe po o se totogi?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Fesili e uiga i le Bitcoin, Solana, Ethereum, fesoʻotaʻiga Layer 2 po o polokalame DeFi."
 }

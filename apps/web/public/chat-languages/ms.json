@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Akses kepada mikrofon disekat. Benarkan akses dalam tetapan pelayar anda atau taip mesej anda.",
   "No microphone was found. Type your message instead.": "Tiada mikrofon dikesan. Taip mesej anda.",
   "Couldn’t start the microphone. Try again or type your message.": "Mikrofon tidak dapat dihidupkan. Cuba lagi atau taip mesej anda.",
-  "Record a shorter voice note.": "Rakam mesej suara yang lebih pendek."
+  "Record a shorter voice note.": "Rakam mesej suara yang lebih pendek.",
+  "Get emailed when answered": "Terima e-mel apabila ada balasan",
+  "Email me": "Hantar e-mel kepada saya",
+  "Prove you own a wallet": "Buktikan dompet ini milik anda",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Tandatangani mesej untuk berkongsi alamat awam anda dalam sembang ini. Tindakan ini tidak akan memindahkan sebarang wang.",
+  "Chat settings": "Tetapan sembang",
+  "Need help with a wallet or payment?": "Perlukan bantuan tentang dompet atau pembayaran?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Tanya tentang Bitcoin, Solana, Ethereum, rangkaian lapisan 2 atau aplikasi DeFi."
 }

@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Bhurawuza yakavhara kushandiswa kwemaikorofoni. Bvumira kushandiswa kwayo mumasetingi ebhurawuza yako kana kuti taipa meseji yako.",
   "No microphone was found. Type your message instead.": "Hapana maikorofoni yawanikwa. Taipa meseji yako.",
   "Couldn’t start the microphone. Try again or type your message.": "Tatadza kubatidza maikorofoni. Edza zvakare kana kuti taipa meseji yako.",
-  "Record a shorter voice note.": "Rekodha meseji yezwi ipfupi pane yapfuura."
+  "Record a shorter voice note.": "Rekodha meseji yezwi ipfupi pane yapfuura.",
+  "Get emailed when answered": "Tumirwa email kana wapindurwa",
+  "Email me": "Nditumirei email",
+  "Prove you own a wallet": "Ratidza kuti wallet ndeyako",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Saina meseji kuti ugovere kero yako yepachena (public address) muhurukuro ino. Izvi hazvitamisi mari ipi zvayo.",
+  "Chat settings": "Marongero ehurukuro",
+  "Need help with a wallet or payment?": "Unoda rubatsiro nezvewallet kana kubhadhara?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bvunza nezveBitcoin, Solana, Ethereum, manetiweki eLayer 2 kana maapp eDeFi."
 }

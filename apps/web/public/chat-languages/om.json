@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Maayikiroofoonii fayyadamuun dhorkameera. Qindaa’ina biraawzarii kee keessatti hayyami yookaan ergaa kee barreessi.",
   "No microphone was found. Type your message instead.": "Maayikiroofooniin hin argamne. Kanaa mannaa ergaa kee barreessi.",
   "Couldn’t start the microphone. Try again or type your message.": "Maayikiroofoonii jalqabsiisuun hin danda’amne. Irra deebi’ii yaali yookaan ergaa kee barreessi.",
-  "Record a shorter voice note.": "Ergaa sagalee caalaatti gabaabaa ta’e waraabi."
+  "Record a shorter voice note.": "Ergaa sagalee caalaatti gabaabaa ta’e waraabi.",
+  "Get emailed when answered": "Yommuu deebiin kennamu imeelii argadhu",
+  "Email me": "Imeelii naaf ergi",
+  "Prove you own a wallet": "Boorsaan kiriptoo kan kee ta’uu isaa mirkaneessi",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Teessoo kee kan uummataa (public address) haasaa kana keessatti qooduuf ergaa tokko mallatteessi. Kun maallaqa tokkollee hin sochoosu.",
+  "Chat settings": "Qindaa’ina haasaa",
+  "Need help with a wallet or payment?": "Boorsaa kiriptoo ykn kaffaltii irratti gargaarsa barbaaddaa?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Waa’ee Bitcoin, Solana, Ethereum, neetworkiiwwan layer 2 ykn appiiwwan DeFi gaafadhu."
 }

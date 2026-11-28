@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "הגישה למיקרופון חסומה. אפשרו גישה בהגדרות הדפדפן או הקלידו את ההודעה שלכם.",
   "No microphone was found. Type your message instead.": "לא נמצא מיקרופון. הקלידו את ההודעה שלכם במקום זאת.",
   "Couldn’t start the microphone. Try again or type your message.": "לא הצלחנו להפעיל את המיקרופון. נסו שוב או הקלידו את ההודעה שלכם.",
-  "Record a shorter voice note.": "הקליטו הודעה קולית קצרה יותר."
+  "Record a shorter voice note.": "הקליטו הודעה קולית קצרה יותר.",
+  "Get emailed when answered": "קבלת מייל כשמגיעה תשובה",
+  "Email me": "שלחו לי מייל",
+  "Prove you own a wallet": "הוכחת בעלות על ארנק",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "אפשר לחתום על הודעה כדי לשתף את הכתובת הציבורית שלך בצ'אט הזה. הפעולה הזו לא מעבירה שום כסף.",
+  "Chat settings": "הגדרות הצ'אט",
+  "Need help with a wallet or payment?": "דרושה לך עזרה עם ארנק או תשלום?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "אפשר לשאול על Bitcoin, Solana, Ethereum, רשתות שכבה 2 או אפליקציות DeFi."
 }

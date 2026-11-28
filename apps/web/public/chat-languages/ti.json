@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "ማይክሮፎን ምጥቃም ተኸልኪሉ ኣሎ። ኣብ ቅንብርታት ብራውዘርኩም ንማይክሮፎን ፍቓድ ሃቡ፣ ወይ መልእኽትኹም ጽሓፉ።",
   "No microphone was found. Type your message instead.": "ማይክሮፎን ኣይተረኽበን። ኣብ ክንድኡ መልእኽትኹም ጽሓፉ።",
   "Couldn’t start the microphone. Try again or type your message.": "ማይክሮፎን ምውላዕ ኣይተኻእለን። ደጊምኩም ፈትኑ ወይ መልእኽትኹም ጽሓፉ።",
-  "Record a shorter voice note.": "ዝሓጸረ ናይ ድምጺ መልእኽቲ ቅድሑ።"
+  "Record a shorter voice note.": "ዝሓጸረ ናይ ድምጺ መልእኽቲ ቅድሑ።",
+  "Get emailed when answered": "መልሲ ምስ መጸ ብኢመይል ሓበሬታ ተቐበል",
+  "Email me": "ብኢመይል ሓብረኒ",
+  "Prove you own a wallet": "ቦርሳ ናትካ ምዃኑ ኣረጋግጽ",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "ኣብዚ ዕላል እዚ ህዝባዊ ኣድራሻኻ ንምክፋል መልእኽቲ ፈርም። እዚ ዝኾነ ገንዘብ ኣየንቀሳቕስን እዩ።",
+  "Chat settings": "ቅጥዕታት ዕላል",
+  "Need help with a wallet or payment?": "ብዛዕባ ቦርሳ ወይ ክፍሊት ሓገዝ የድልየካ ድዩ?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "ብዛዕባ Bitcoin፣ Solana፣ Ethereum፣ መርበባት Layer 2 ወይ መተግበሪታት DeFi ሕተት።"
 }

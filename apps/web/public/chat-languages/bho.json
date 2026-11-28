@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "माइक्रोफ़ोन इस्तेमाल करे पर रोक बा। अपना ब्राउज़र के सेटिंग में एकर अनुमति दीं, भा आपन मैसेज टाइप करीं।",
   "No microphone was found. Type your message instead.": "कवनो माइक्रोफ़ोन ना मिलल। एकरा बदले आपन मैसेज टाइप करीं।",
   "Couldn’t start the microphone. Try again or type your message.": "माइक्रोफ़ोन चालू ना हो सकल। फेर कोशिश करीं भा आपन मैसेज टाइप करीं।",
-  "Record a shorter voice note.": "अउरी छोट वॉइस नोट रिकॉर्ड करीं।"
+  "Record a shorter voice note.": "अउरी छोट वॉइस नोट रिकॉर्ड करीं।",
+  "Get emailed when answered": "जवाब अइला पर ईमेल से खबर पाईं",
+  "Email me": "हमरा के ईमेल करीं",
+  "Prove you own a wallet": "साबित करीं कि वॉलेट राउर ह",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "एह चैट में आपन सार्वजनिक पता साझा करे खातिर एगो संदेश पर साइन करीं। एह से कवनो पइसा कहीं ना जाई।",
+  "Chat settings": "चैट सेटिंग",
+  "Need help with a wallet or payment?": "वॉलेट भा भुगतान में मदद चाहीं?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, लेयर 2 नेटवर्क भा DeFi ऐप के बारे में पूछीं।"
 }

@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "A mikrofonhoz való hozzáférés le van tiltva. Engedélyezze a böngésző beállításaiban, vagy írja be az üzenetét.",
   "No microphone was found. Type your message instead.": "Nem találtunk mikrofont. Írja be inkább az üzenetét.",
   "Couldn’t start the microphone. Try again or type your message.": "Nem sikerült bekapcsolni a mikrofont. Próbálja újra, vagy írja be az üzenetét.",
-  "Record a shorter voice note.": "Vegyen fel egy rövidebb hangüzenetet."
+  "Record a shorter voice note.": "Vegyen fel egy rövidebb hangüzenetet.",
+  "Get emailed when answered": "Értesítés e-mailben, ha válasz érkezik",
+  "Email me": "E-mailt kérek",
+  "Prove you own a wallet": "Igazold, hogy a tárca a tiéd",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Írj alá egy üzenetet, hogy megoszd a nyilvános címedet ebben a csevegésben. Ez semmilyen pénzmozgással nem jár.",
+  "Chat settings": "Csevegés beállításai",
+  "Need help with a wallet or payment?": "Segítségre van szükséged tárcával vagy fizetéssel kapcsolatban?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Kérdezz a Bitcoinról, a Solanáról, az Ethereumról, a második rétegű (L2) hálózatokról vagy a DeFi-alkalmazásokról."
 }

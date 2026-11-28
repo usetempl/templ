@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Naka-block ang access sa mikropono. Payagan ang access sa settings ng browser mo o i-type ang mensahe mo.",
   "No microphone was found. Type your message instead.": "Walang nakitang mikropono. I-type na lang ang mensahe mo.",
   "Couldn’t start the microphone. Try again or type your message.": "Hindi mapagana ang mikropono. Subukan ulit o i-type ang mensahe mo.",
-  "Record a shorter voice note.": "Mag-record ng mas maikling voice message."
+  "Record a shorter voice note.": "Mag-record ng mas maikling voice message.",
+  "Get emailed when answered": "Makatanggap ng email kapag may sumagot",
+  "Email me": "I-email ako",
+  "Prove you own a wallet": "Patunayang ikaw ang may-ari ng wallet",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Pumirma ng mensahe para ibahagi ang iyong pampublikong address sa chat na ito. Hindi nito gagalawin ang pera mo.",
+  "Chat settings": "Mga setting ng chat",
+  "Need help with a wallet or payment?": "Kailangan mo ba ng tulong sa wallet o pagbabayad?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Magtanong tungkol sa Bitcoin, Solana, Ethereum, mga layer 2 o mga DeFi app."
 }

@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Piekļuve mikrofonam ir bloķēta. Atļaujiet piekļuvi pārlūkprogrammas iestatījumos vai uzrakstiet ziņu.",
   "No microphone was found. Type your message instead.": "Mikrofons nav atrasts. Tā vietā uzrakstiet ziņu.",
   "Couldn’t start the microphone. Try again or type your message.": "Neizdevās ieslēgt mikrofonu. Mēģiniet vēlreiz vai uzrakstiet ziņu.",
-  "Record a shorter voice note.": "Ierakstiet īsāku balss ziņu."
+  "Record a shorter voice note.": "Ierakstiet īsāku balss ziņu.",
+  "Get emailed when answered": "Saņemt e-pasta paziņojumu, kad pienāk atbilde",
+  "Email me": "Paziņot man e-pastā",
+  "Prove you own a wallet": "Apliecini, ka kriptomaks pieder tev",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Paraksti ziņu, lai šajā sarunā kopīgotu savu publisko adresi. Nekāda nauda netiks pārskaitīta.",
+  "Chat settings": "Sarunas iestatījumi",
+  "Need help with a wallet or payment?": "Vajadzīga palīdzība ar kriptomaku vai maksājumu?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Jautā par Bitcoin, Solana, Ethereum, 2. slāņa tīkliem vai DeFi lietotnēm."
 }

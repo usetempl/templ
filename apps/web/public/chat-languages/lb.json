@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Den Zougrëff op de Mikro ass gespaart. Erlaabt en an den Astellunge vun Ärem Browser oder schreift Är Noriicht.",
   "No microphone was found. Type your message instead.": "Et gouf kee Mikro fonnt. Schreift Är Noriicht amplaz.",
   "Couldn’t start the microphone. Try again or type your message.": "De Mikro konnt net ageschalt ginn. Probéiert nach eng Kéier oder schreift Är Noriicht.",
-  "Record a shorter voice note.": "Huelt eng méi kuerz Sproochnoriicht op."
+  "Record a shorter voice note.": "Huelt eng méi kuerz Sproochnoriicht op.",
+  "Get emailed when answered": "Per E-Mail Bescheed kréien, wann eng Äntwert kënnt",
+  "Email me": "Schéck mir eng E-Mail",
+  "Prove you own a wallet": "Beweis, datt eng Wallet dir gehéiert",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Ënnerschreif eng Noriicht, fir deng ëffentlech Adress an dësem Chat ze deelen. Dobäi gëtt kee Geld iwwerwisen.",
+  "Chat settings": "Chat-Astellungen",
+  "Need help with a wallet or payment?": "Brauchs du Hëllef mat enger Wallet oder enger Bezuelung?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Stell Froen iwwer Bitcoin, Solana, Ethereum, Layer-2-Netzwierker oder DeFi-Appen."
 }

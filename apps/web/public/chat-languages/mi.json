@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Kua aukatia te uru ki te hopuoro. Whakaaetia te uru ki te hopuoro i ngā tautuhinga o tō pūtirotiro, patohia rānei tō karere.",
   "No microphone was found. Type your message instead.": "Kāore i kitea he hopuoro. Patohia kē tō karere.",
   "Couldn’t start the microphone. Try again or type your message.": "Kāore i taea te whakakā i te hopuoro. Ngana anō, patohia rānei tō karere.",
-  "Record a shorter voice note.": "Hopukina he karere reo poto ake."
+  "Record a shorter voice note.": "Hopukina he karere reo poto ake.",
+  "Get emailed when answered": "Tukua mai he īmēra ina tae mai he whakautu",
+  "Email me": "Īmēra mai",
+  "Prove you own a wallet": "Whakaatuhia nāu te pūkoro matihiko",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Hainatia tētahi karere hei tuari i tō wāhitau tūmatanui ki tēnei kōrerorero. Kāore he moni e nekehia.",
+  "Chat settings": "Ngā tautuhinga kōrerorero",
+  "Need help with a wallet or payment?": "E hiahia āwhina ana koe mō tētahi pūkoro matihiko, mō tētahi utunga rānei?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Pātai mai mō Bitcoin, Solana, Ethereum, ngā whatunga Layer 2, ngā taupānga DeFi rānei."
 }

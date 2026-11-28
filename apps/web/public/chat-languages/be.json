@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Доступ да мікрафона заблакіраваны. Дазвольце доступ у наладах браўзера або напішыце паведамленне.",
   "No microphone was found. Type your message instead.": "Мікрафон не знойдзены. Напішыце паведамленне.",
   "Couldn’t start the microphone. Try again or type your message.": "Не ўдалося ўключыць мікрафон. Паспрабуйце яшчэ раз або напішыце паведамленне.",
-  "Record a shorter voice note.": "Запішыце карацейшае галасавое паведамленне."
+  "Record a shorter voice note.": "Запішыце карацейшае галасавое паведамленне.",
+  "Get emailed when answered": "Атрымаць электронны ліст, калі вам адкажуць",
+  "Email me": "Даслаць мне электронны ліст",
+  "Prove you own a wallet": "Пацвердзіце, што кашалёк належыць вам",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Падпішыце паведамленне, каб паказаць свой публічны адрас у гэтым чаце. Пры гэтым ніякія грошы не пераводзяцца.",
+  "Chat settings": "Налады чата",
+  "Need help with a wallet or payment?": "Патрэбна дапамога з кашальком або плацяжом?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Пытайцеся пра Bitcoin, Solana, Ethereum, сеткі другога ўзроўню або DeFi-праграмы."
 }

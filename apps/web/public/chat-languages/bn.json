@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "মাইক্রোফোন ব্যবহার করার অনুমতি ব্লক করা আছে। ব্রাউজারের সেটিংসে অনুমতি দিন বা মেসেজটা টাইপ করুন।",
   "No microphone was found. Type your message instead.": "কোনো মাইক্রোফোন পাওয়া যায়নি। এর বদলে মেসেজটা টাইপ করুন।",
   "Couldn’t start the microphone. Try again or type your message.": "মাইক্রোফোন চালু করা যায়নি। আবার চেষ্টা করুন বা মেসেজটা টাইপ করুন।",
-  "Record a shorter voice note.": "আরও ছোট ভয়েস নোট রেকর্ড করুন।"
+  "Record a shorter voice note.": "আরও ছোট ভয়েস নোট রেকর্ড করুন।",
+  "Get emailed when answered": "উত্তর এলে ইমেইলে জানুন",
+  "Email me": "আমাকে ইমেইল করুন",
+  "Prove you own a wallet": "ওয়ালেটের মালিকানা প্রমাণ করুন",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "এই চ্যাটে আপনার পাবলিক ঠিকানা জানাতে একটি বার্তায় স্বাক্ষর করুন। এতে কোনো টাকা সরানো হবে না।",
+  "Chat settings": "চ্যাট সেটিংস",
+  "Need help with a wallet or payment?": "ওয়ালেট বা পেমেন্ট নিয়ে সাহায্য দরকার?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, লেয়ার ২ নেটওয়ার্ক বা DeFi অ্যাপ নিয়ে প্রশ্ন করুন।"
 }

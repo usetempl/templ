@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Aksés ka mikropon diblokir. Idinan aksésna dina setélan panyungsi anjeun atawa ketik pesen anjeun.",
   "No microphone was found. Type your message instead.": "Mikropon teu kapanggih. Ketik waé pesen anjeun.",
   "Couldn’t start the microphone. Try again or type your message.": "Mikropon teu bisa dihurungkeun. Cobaan deui atawa ketik pesen anjeun.",
-  "Record a shorter voice note.": "Rékam pesen sora nu leuwih pondok."
+  "Record a shorter voice note.": "Rékam pesen sora nu leuwih pondok.",
+  "Get emailed when answered": "Tarima surélék lamun aya balesan",
+  "Email me": "Kirim surélék ka kuring",
+  "Prove you own a wallet": "Buktikeun yén dompét téh milik anjeun",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Tandatanganan pesen pikeun ngabagikeun alamat publik anjeun dina obrolan ieu. Ieu moal mindahkeun duit.",
+  "Chat settings": "Setélan obrolan",
+  "Need help with a wallet or payment?": "Butuh bantuan ngeunaan dompét atawa pamayaran?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Tanyakeun ngeunaan Bitcoin, Solana, Ethereum, layer 2, atawa aplikasi DeFi."
 }

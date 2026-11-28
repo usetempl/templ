@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Ukusebenzisa imakrofoni kuvinjiwe. Kuvumele kuzilungiselelo zesiphequluli sakho, noma uthayiphe umlayezo wakho.",
   "No microphone was found. Type your message instead.": "Ayitholakalanga imakrofoni. Thayipha umlayezo wakho esikhundleni salokho.",
   "Couldn’t start the microphone. Try again or type your message.": "Asikwazanga ukuvula imakrofoni. Zama futhi noma uthayiphe umlayezo wakho.",
-  "Record a shorter voice note.": "Rekhoda umlayezo wezwi omfushane kakhudlwana."
+  "Record a shorter voice note.": "Rekhoda umlayezo wezwi omfushane kakhudlwana.",
+  "Get emailed when answered": "Thola i-imeyili uma uphendulwa",
+  "Email me": "Ngithumele i-imeyili",
+  "Prove you own a wallet": "Qinisekisa ukuthi isikhwama ngesakho",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Sayina umlayezo ukuze wabelane ngekheli lakho lesikhwama elisobala (public address) kule ngxoxo. Lokhu ngeke kuyithinte imali yakho.",
+  "Chat settings": "Izilungiselelo zengxoxo",
+  "Need help with a wallet or payment?": "Udinga usizo ngesikhwama se-crypto noma ngenkokhelo?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Buza nge-Bitcoin, nge-Solana, nge-Ethereum, ngama-layer 2 noma ngama-app e-DeFi."
 }

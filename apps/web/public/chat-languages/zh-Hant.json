@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "麥克風存取已被封鎖。請在瀏覽器設定中允許使用麥克風，或直接輸入訊息。",
   "No microphone was found. Type your message instead.": "找不到麥克風。請改用文字輸入訊息。",
   "Couldn’t start the microphone. Try again or type your message.": "無法啟動麥克風。請再試一次，或直接輸入訊息。",
-  "Record a shorter voice note.": "請錄製一則較短的語音訊息。"
+  "Record a shorter voice note.": "請錄製一則較短的語音訊息。",
+  "Get emailed when answered": "有人回覆時以電子郵件通知我",
+  "Email me": "用電子郵件通知我",
+  "Prove you own a wallet": "證明您擁有錢包",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "簽署一則訊息，即可在此聊天中分享您的公開地址。這不會動用您的任何資金。",
+  "Chat settings": "聊天設定",
+  "Need help with a wallet or payment?": "需要錢包或付款方面的協助嗎？",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "歡迎詢問 Bitcoin、Solana、Ethereum、Layer 2 或 DeFi 應用程式相關問題。"
 }

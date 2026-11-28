@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Adeegsiga makarafoonka waa la xannibay. Ka oggolow dejimaha biraawsarkaaga ama qor farriintaada.",
   "No microphone was found. Type your message instead.": "Makarafoon lama helin. Halkii aad cod duubi lahayd, qor farriintaada.",
   "Couldn’t start the microphone. Try again or type your message.": "Makarafoonka lama shidi karin. Isku day mar kale ama qor farriintaada.",
-  "Record a shorter voice note.": "Duub farriin cod ah oo ka gaaban."
+  "Record a shorter voice note.": "Duub farriin cod ah oo ka gaaban.",
+  "Get emailed when answered": "Iimayl hel marka laguu jawaabo",
+  "Email me": "Iimayl ii soo dir",
+  "Prove you own a wallet": "Caddee inaad boorsada leedahay",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Saxiix farriin si aad cinwaankaaga guud ugu wadaagto wada-sheekaysigan. Tani wax lacag ah ma wareejinayso.",
+  "Chat settings": "Dejinta wada-sheekaysiga",
+  "Need help with a wallet or payment?": "Ma u baahan tahay caawimaad ku saabsan boorso ama lacag-bixin?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Weydii su’aal ku saabsan Bitcoin, Solana, Ethereum, shabakadaha lakabka 2aad ama barnaamijyada DeFi."
 }

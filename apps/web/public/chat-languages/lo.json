@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "ຖືກບລັອກບໍ່ໃຫ້ໃຊ້ໄມໂຄຣໂຟນ. ອະນຸຍາດໃຫ້ໃຊ້ໄມໂຄຣໂຟນໃນການຕັ້ງຄ່າບຣາວເຊີ ຫຼື ພິມຂໍ້ຄວາມ.",
   "No microphone was found. Type your message instead.": "ບໍ່ພົບໄມໂຄຣໂຟນ. ພິມຂໍ້ຄວາມແທນ.",
   "Couldn’t start the microphone. Try again or type your message.": "ເປີດໄມໂຄຣໂຟນບໍ່ໄດ້. ລອງໃໝ່ ຫຼື ພິມຂໍ້ຄວາມ.",
-  "Record a shorter voice note.": "ບັນທຶກຂໍ້ຄວາມສຽງໃຫ້ສັ້ນກວ່ານີ້."
+  "Record a shorter voice note.": "ບັນທຶກຂໍ້ຄວາມສຽງໃຫ້ສັ້ນກວ່ານີ້.",
+  "Get emailed when answered": "ຮັບອີເມວແຈ້ງເຕືອນເມື່ອມີຄຳຕອບ",
+  "Email me": "ສົ່ງອີເມວຫາຂ້ອຍ",
+  "Prove you own a wallet": "ພິສູດວ່າທ່ານເປັນເຈົ້າຂອງກະເປົາເງິນ",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "ເຊັນຂໍ້ຄວາມເພື່ອແບ່ງປັນທີ່ຢູ່ສາທາລະນະຂອງທ່ານໃນການສົນທະນານີ້. ຂັ້ນຕອນນີ້ຈະບໍ່ມີການໂອນເງິນໃດໆທັງສິ້ນ.",
+  "Chat settings": "ການຕັ້ງຄ່າການສົນທະນາ",
+  "Need help with a wallet or payment?": "ຕ້ອງການຄວາມຊ່ວຍເຫຼືອກ່ຽວກັບກະເປົາເງິນ ຫຼື ການຊຳລະເງິນບໍ?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "ຖາມໄດ້ກ່ຽວກັບ Bitcoin, Solana, Ethereum, ເຄືອຂ່າຍ Layer 2 ຫຼື ແອັບ DeFi."
 }

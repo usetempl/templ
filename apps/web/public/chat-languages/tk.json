@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Mikrofona giriş petiklenipdir. Brauzeriň sazlamalarynda mikrofony ulanmaga rugsat beriň ýa-da habaryňyzy ýazyň.",
   "No microphone was found. Type your message instead.": "Mikrofon tapylmady. Muňa derek habaryňyzy ýazyň.",
   "Couldn’t start the microphone. Try again or type your message.": "Mikrofony işledip bolmady. Gaýtadan synanyşyň ýa-da habaryňyzy ýazyň.",
-  "Record a shorter voice note.": "Gysgarak sesli habar ýazga alyň."
+  "Record a shorter voice note.": "Gysgarak sesli habar ýazga alyň.",
+  "Get emailed when answered": "Jogap gelende e-poçta arkaly habar alyň",
+  "Email me": "Maňa e-poçta iberiň",
+  "Prove you own a wallet": "Gapjygyň siziňkidigini subut ediň",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Bu söhbetdeşlikde açyk salgyňyzy paýlaşmak üçin habara gol çekiň. Munuň bilen hiç hili pul geçirilmeýär.",
+  "Chat settings": "Söhbetdeşlik sazlamalary",
+  "Need help with a wallet or payment?": "Gapjyk ýa-da töleg boýunça kömek gerekmi?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, 2-nji gatlak torlary ýa-da DeFi programmalary barada soraň."
 }

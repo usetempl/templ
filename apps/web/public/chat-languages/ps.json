@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "مایکروفون ته لاسرسی بند دی. د براوزر په تنظیماتو کې مایکروفون ته د لاسرسي اجازه ورکړئ، یا خپل پیغام ټایپ کړئ.",
   "No microphone was found. Type your message instead.": "هېڅ مایکروفون ونه موندل شو. پر ځای یې خپل پیغام ټایپ کړئ.",
   "Couldn’t start the microphone. Try again or type your message.": "مایکروفون چالان نه شو. بیا هڅه وکړئ یا خپل پیغام ټایپ کړئ.",
-  "Record a shorter voice note.": "تر دې لنډ غږیز پیغام ریکارډ کړئ."
+  "Record a shorter voice note.": "تر دې لنډ غږیز پیغام ریکارډ کړئ.",
+  "Get emailed when answered": "کله چې ځواب راشي، برېښنالیک ترلاسه کړئ",
+  "Email me": "ما ته برېښنالیک راولېږئ",
+  "Prove you own a wallet": "ثابته کړئ چې والټ ستاسو دی",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "په دې چټ کې د خپلې عامه پتې د شریکولو لپاره یو پیغام لاسلیک کړئ. له دې سره هېڅ پیسې نه لېږدول کېږي.",
+  "Chat settings": "د چټ تنظیمات",
+  "Need help with a wallet or payment?": "د والټ یا تادیې په اړه مرستې ته اړتیا لرئ؟",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "د Bitcoin، Solana، Ethereum، Layer 2 شبکو یا DeFi اپلیکېشنونو په اړه پوښتنه وکړئ."
 }

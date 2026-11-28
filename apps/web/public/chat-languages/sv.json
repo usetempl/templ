@@ -260,5 +260,12 @@
   "Microphone access is blocked. Allow it in your browser settings, or type your message.": "Åtkomsten till mikrofonen är blockerad. Tillåt mikrofonåtkomst i webbläsarens inställningar eller skriv ditt meddelande.",
   "No microphone was found. Type your message instead.": "Ingen mikrofon hittades. Skriv ditt meddelande i stället.",
   "Couldn’t start the microphone. Try again or type your message.": "Det gick inte att starta mikrofonen. Försök igen eller skriv ditt meddelande.",
-  "Record a shorter voice note.": "Spela in ett kortare röstmeddelande."
+  "Record a shorter voice note.": "Spela in ett kortare röstmeddelande.",
+  "Get emailed when answered": "Få e-post när någon svarar",
+  "Email me": "Mejla mig",
+  "Prove you own a wallet": "Bevisa att du äger en plånbok",
+  "Sign a message to share your public address in this chat. This won’t move any money.": "Signera ett meddelande för att dela din publika adress i den här chatten. Det flyttar inga pengar.",
+  "Chat settings": "Chattinställningar",
+  "Need help with a wallet or payment?": "Behöver du hjälp med en plånbok eller betalning?",
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Fråga om Bitcoin, Solana, Ethereum, lager 2-nätverk eller DeFi-appar."
 }
