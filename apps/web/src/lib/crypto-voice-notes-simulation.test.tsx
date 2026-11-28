@@ -291,10 +291,11 @@ simulate("a voice note reaches the case only as text sent through the composer",
   const review = JSON.parse(readFileSync(new FileURL("../../test/fixtures/crypto-privacy-source-review.json", import.meta.url), "utf8"));
   const page = readFileSync(new FileURL("../app/privacy/page.tsx", import.meta.url));
   expect(createHash("sha256").update(page).digest("hex")).toBe(review.portablePageSha256);
-  const [lookups, language, recording] = review.approvals;
+  const [lookups, language, recording, localReplay] = review.approvals;
   expect(lookups.reviewedAfterSha256).toBe(language.reviewedBeforeSha256);
   expect(language.reviewedAfterSha256).toBe(recording.reviewedBeforeSha256);
-  expect(recording.reviewedAfterSha256).toBe(review.portablePageSha256);
+  expect(recording.reviewedAfterSha256).toBe(localReplay.reviewedBeforeSha256);
+  expect(localReplay.reviewedAfterSha256).toBe(review.portablePageSha256);
   // No neighbor, embed or unset flag gets voice notes.
   for (let row = 0; row < 8; row++) {
     const workspace = draw.pick([CRYPTO_SUPPORT_WORKSPACE, NEIGHBOR]);
@@ -303,6 +304,7 @@ simulate("a voice note reaches the case only as text sent through the composer",
     const container = draw.chance(0.8) ? document.body : undefined;
     expect(cryptoVoiceNotesOn({ options: { workspace, container }, policy: { hosted, cryptoVoiceNotes: flag } } as never))
       .toBe(workspace === CRYPTO_SUPPORT_WORKSPACE && flag === true && hosted && !!container);
+    expect(cryptoVoiceNotesOn({options: {workspace,container,persistDrafts: false}, policy: {hosted,cryptoVoiceNotes: flag}} as never)).toBe(false);
   }
 
   const desk = chat({ hosted: true });
@@ -411,7 +413,7 @@ simulate("a voice note reaches the case only as text sent through the composer",
       expect(request.size).toBe(44 + entry.frames * 2);
       const text = draw.text("gm wen refund 0x ", draw.int(3, 40)).trim() || "gm";
       const end = draw.pick(["text", "editable", "busy", "too-long", "failed", "connection", "stopped", "wordless", "switched"]);
-      expect(entry.samples?.some(sample => sample !== 0)).toBe(false);
+      expect(entry.samples?.some(sample => sample !== 0)).toBe(true);
       if (draw.chance(0.7)) {
         request.uploaded();
         expect(desk.state()).toBe("transcribing");
@@ -437,8 +439,9 @@ simulate("a voice note reaches the case only as text sent through the composer",
       }
       await settle();
       check();
-      expect(entry.samples?.some(sample => sample !== 0)).toBe(false);
-      expect(desk.find("play").hidden).toBe(true);
+      const recoverable = ["failed", "busy", "connection", "too-long", "wordless"].includes(end);
+      expect(entry.samples?.some(sample => sample !== 0)).toBe(recoverable);
+      expect(desk.find("play").hidden).toBe(!recoverable);
       if (end === "editable") {
         expect(desk.lines()).toContain("This voice note is too long for one message. Shorten it, then send.");
         expect(desk.submitted.length).toBe(before);
@@ -446,7 +449,7 @@ simulate("a voice note reaches the case only as text sent through the composer",
         desk.draft.removeAttribute("maxlength");
       } else if (end !== "text") {
         if (end === "too-long") expect(desk.lines()).toContain("Record a shorter voice note.");
-        expect(desk.state()).toBe("idle");
+        expect(desk.state()).toBe(recoverable ? "review" : "idle");
         expect(desk.submitted.length).toBe(before);
         expect(desk.draft.value).toBe("");
       } else {
@@ -475,6 +478,47 @@ simulate("a voice note reaches the case only as text sent through the composer",
   for (const entry of audio.opened) expect(entry.released).toBe(true);
   for (const request of service.requests) expect(request.id).toMatch(UUID);
 });
+
+simulate("a completed recording cannot overwrite a typed draft or transfer to a different case", async draw => {
+  for (const transition of draw.shuffle(["typed", "case", "member"] as const)) {
+    const desk = chat({ hosted: true, cryptoVoiceNotes: true });
+    let thread = "first-case";
+    desk.host.thread = () => thread;
+    const audio = microphones(), service = transcription();
+    const voice = mountCryptoVoiceNotes(desk.host, desk.store, { capture: audio.capture, transcribe: service.transcribe });
+    desk.find("mic").click();
+    const entry = audio.opened[0];
+    entry.start();
+    await settle();
+    entry.frames = 32_000;
+    entry.peak = 0.4;
+    desk.find("stop").click();
+    await settle();
+    expect(desk.state()).toBe("review");
+    if (transition === "typed") {
+      desk.find("send").click();
+      expect(service.requests).toHaveLength(1);
+      desk.draft.value = "Unrelated typed text";
+      desk.draft.dispatchEvent(new Event("input", {bubbles: true}));
+      service.requests[0].answer("A voice transcript.");
+      await settle();
+      expect(desk.draft.value).toBe("Unrelated typed text");
+      expect(desk.submitted).toEqual([]);
+      desk.draft.value = "";
+      desk.draft.dispatchEvent(new Event("input", {bubbles: true}));
+      expect(desk.state()).toBe("review");
+    } else {
+      if (transition === "case") thread = "another-case";
+      else desk.switchMember();
+      voice.refresh();
+      desk.find("send").click();
+      await settle();
+      expect(service.requests).toHaveLength(0);
+      expect(entry.samples?.some(sample => sample !== 0)).toBe(false);
+    }
+    desk.lifetime.abort();
+  }
+}, { runs: 2 });
 
 simulate("each recording gesture stops at three minutes and waits for Send", async draw => {
   vi.useFakeTimers();

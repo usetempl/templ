@@ -48,20 +48,6 @@ export function LandingPage() {
           </div>
         </section>
         <SupportStory />
-        <section id="crypto-help" className={styles.cryptoDesk} aria-labelledby="crypto-help-title">
-          <div className={styles.cryptoInner}>
-            <div className={styles.cryptoCopy}>
-              <h2 id="crypto-help-title">{cryptoDesk.headline}</h2>
-              <p>First wallet? Stuck transfer? Ask in your language. It’s free.</p>
-              <a className={styles.cryptoLink} href="https://usetempl.com/crypto">
-                <span>Ask a crypto question</span>
-                <Image className={styles.cryptoKey} src="/art/crypto-help-key.webp" width={720} height={480}
-                  alt="" loading="lazy" unoptimized />
-              </a>
-              <p className={styles.cryptoSource}>Add private support to your app with <a href={TEMPL_SOURCE_URL}>open-source Templ</a>.</p>
-            </div>
-          </div>
-        </section>
         <LandingPricing />
         <section id="start" className={styles.close} aria-labelledby="start-title">
           <div>
@@ -86,6 +72,20 @@ export function LandingPage() {
               <span>“Fair enough. How can I help?”</span>
             </figcaption>
           </figure>
+        </section>
+        <section id="crypto-help" className={styles.cryptoDesk} aria-labelledby="crypto-help-title">
+          <div className={styles.cryptoInner}>
+            <div className={styles.cryptoCopy}>
+              <h2 id="crypto-help-title">{cryptoDesk.headline}</h2>
+              <p>First wallet? Stuck transfer? Ask in your language. It’s free.</p>
+              <a className={styles.cryptoLink} href="https://usetempl.com/crypto">
+                <span>Ask a crypto question</span>
+                <Image className={styles.cryptoKey} src="/art/crypto-help-key.webp" width={720} height={480}
+                  alt="" loading="lazy" unoptimized />
+              </a>
+              <p className={styles.cryptoSource}>Add private support to your app with <a href={TEMPL_SOURCE_URL}>open-source Templ</a>.</p>
+            </div>
+          </div>
         </section>
       </main>
       <SiteFooter />

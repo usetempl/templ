@@ -18,7 +18,13 @@
       "change": "Explain the optional recording used for Crypto Help Desk transcription and the transcript kept in the case.",
       "reviewedBeforeSha256": "4e2704116dc53890e50906166dbcf88347e07070402521174b7ff537acf20143",
       "reviewedAfterSha256": "8eb3ac2821ff2e2ca62509f9d18c375ca0da1dd27d1c86ad3f25e5dc24f13e51"
+    },
+    {
+      "date": "2026-11-28",
+      "change": "Explain the completed drafts and sent voice notes a visitor can replay or delete in the same browser, and the text retained in the case.",
+      "reviewedBeforeSha256": "8eb3ac2821ff2e2ca62509f9d18c375ca0da1dd27d1c86ad3f25e5dc24f13e51",
+      "reviewedAfterSha256": "164198031e591115c22686afb84cd82437bbd079778c035975ba9789881df182"
     }
   ],
-  "portablePageSha256": "8eb3ac2821ff2e2ca62509f9d18c375ca0da1dd27d1c86ad3f25e5dc24f13e51"
+  "portablePageSha256": "164198031e591115c22686afb84cd82437bbd079778c035975ba9789881df182"
 }

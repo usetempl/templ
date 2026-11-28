@@ -5,10 +5,10 @@ import type { TailHost } from "./support-widget";
 /** Voice notes belong to the hosted crypto desk alone, and only while its own policy
  * answer turns them on. Every other workspace and embed keeps the text composer. */
 export const cryptoVoiceNotesOn = ({ options, policy }: Pick<TailHost, "options" | "policy">) =>
-  Boolean(CRYPTO_SUPPORT_WORKSPACE) && options.workspace === CRYPTO_SUPPORT_WORKSPACE && !!options.container && policy?.hosted === true &&
+  Boolean(CRYPTO_SUPPORT_WORKSPACE) && options.workspace === CRYPTO_SUPPORT_WORKSPACE && options.persistDrafts !== false && !!options.container && policy?.hosted === true &&
   "cryptoVoiceNotes" in policy && policy.cryptoVoiceNotes === true;
 
-function canRecord() {
+export function canRecordCryptoVoice() {
   const allowed = (document as Document & { featurePolicy?: { allowsFeature?(name: string): boolean } })
     .featurePolicy?.allowsFeature?.("microphone");
   return globalThis.isSecureContext !== false && allowed !== false &&
@@ -26,7 +26,7 @@ export function cryptoVoiceNotes(host: TailHost, store: CryptoChatLanguageStore,
     try {
       const { mountCryptoVoiceNotes } = await import("./crypto-voice-notes");
       if (host.lifetime?.aborted) return;
-      mounted = mountCryptoVoiceNotes(host, store, { build });
+      mounted = mountCryptoVoiceNotes(host, store, { build, canRecord: canRecordCryptoVoice() });
       mounted.refresh();
     } catch {
       // A later render tries again, three times at most; the text composer works meanwhile.
@@ -35,6 +35,6 @@ export function cryptoVoiceNotes(host: TailHost, store: CryptoChatLanguageStore,
   }
   return () => {
     if (mounted) mounted.refresh();
-    else if (!loading && attempts < 3 && cryptoVoiceNotesOn(host) && canRecord()) void load();
+    else if (!loading && attempts < 3 && cryptoVoiceNotesOn(host)) void load();
   };
 }

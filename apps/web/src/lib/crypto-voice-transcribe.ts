@@ -46,10 +46,11 @@ export async function transcribeVoiceNote(
   host: Pick<TailHost, "client">,
   wav: Blob,
   id: string,
-  { build, signal, uploaded, send = browserSend }: {
+  { build, signal, uploaded, authorize, send = browserSend }: {
     build?: string;
     signal: AbortSignal;
     uploaded(): void;
+    authorize?(): Promise<boolean>;
     send?: VoiceSend;
   },
 ) {
@@ -63,7 +64,8 @@ export async function transcribeVoiceNote(
     }
     const [session, , , base] = adopt();
     if (signal.aborted) throw failure("aborted");
-    if (!session) throw failure("session");
+    if (!session || (authorize && !(await authorize()))) throw failure("session");
+    if (signal.aborted || adopt()[0]?.token !== session.token) throw failure("session");
     const answer = await send({
       url: `${base}/voice/transcribe?clientId=${id}`,
       headers: {

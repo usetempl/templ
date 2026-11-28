@@ -51,4 +51,10 @@ The self-hosted default keeps Bitcoin account sign-in closed. The worker require
 
 The standalone desk starts in English. Open **Language** to choose from 114 translations. The menu lets visitors search for a language by name and switch without losing a draft. The desk saves a selection in the browser for that workspace. When the visitor sends a message, the desk records the language code with the message so the support agent can answer in that language.
 
-On your installation, configure the desk workspace and HTTPS origin, then enable the workspace-only `cryptoChatLanguage` flag for that workspace. The portable default leaves the desk unconfigured. Run `pnpm test:simulation` to check each language’s 231 interface strings and 11 fixed service replies, along with the guest and neighboring-workspace cases. The review records two model-assisted checks of every translation and lists the languages sampled for generated answers. [Language registry](../packages/chat/src/crypto-languages.ts) · [Reviewed catalog hashes](../apps/web/test/fixtures/crypto-chat-language-review.json)
+On your installation, configure the desk workspace and HTTPS origin, then enable the workspace-only `cryptoChatLanguage` flag for that workspace. The portable default leaves the desk unconfigured. Run `pnpm test:simulation` to check each language’s 269 interface strings and 11 fixed service replies, along with the guest and neighboring-workspace cases. The review records two model-assisted checks of every translation and lists the languages sampled for generated answers. [Language registry](../packages/chat/src/crypto-languages.ts) · [Reviewed catalog hashes](../apps/web/test/fixtures/crypto-chat-language-review.json)
+
+## Crypto Help Desk voice notes
+
+If your Crypto Help Desk offers voice notes, visitors can record up to three minutes. Cloudflare transcribes the audio, and the support team receives the text.
+
+If your browser can save recordings, reopen the same chat in that browser to play a finished draft or a note you sent. You can delete a recording there. Clearing the site’s data removes all local recordings. Text you already sent stays in your case. If your browser can’t save a draft, you can still listen and send it before you leave the page.

@@ -35,7 +35,7 @@ export default async function PrivacyPage() {
       title="Privacy"
       description="How Templ uses and keeps the information you share."
       active="privacy"
-      updated="27 November 2026"
+      updated="28 November 2026"
     >
       <p>
         {
@@ -656,6 +656,11 @@ export default async function PrivacyPage() {
         <p>
           {
             "Cookies and browser storage keep sessions and drafts. Clearing them may remove your route back to a guest case. If you choose a language in the Crypto Help Desk, your browser remembers it. Templ also keeps that choice with your latest message so the AI can reply in that language."
+          }
+        </p>
+        <p>
+          {
+            "If your browser can save voice notes, you can return to the same Crypto Help Desk chat to replay or delete a finished draft or a recording you sent. Only that browser can replay the audio. You can remove all local recordings by clearing the site’s data. Your browser may also clear them to free up space. Deleting a recording leaves any text you already sent in your case."
           }
         </p>
         <p>

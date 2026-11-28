@@ -88,7 +88,8 @@ export function HostedSupportChat({
             window.location.origin,
           ).href
         );
-      } else widgetModule = await loadTemplSupportWidget();
+      } else if (cryptoDesk && languageControls) widgetModule = await import("@/lib/support-widget");
+      else widgetModule = await loadTemplSupportWidget();
       if (disposed || !container.current) return;
       const motion = cryptoDesk ? window.matchMedia("(prefers-reduced-motion: reduce)") : undefined;
       const deskLogo = () => motion?.matches ? CRYPTO_DESK.stillLogo : CRYPTO_DESK.logo;
@@ -130,7 +131,9 @@ export function HostedSupportChat({
             };
           } : addOwnChatMenu,
         } : {}),
-      }, transport && { fetch: transport }, returning);
+      }, cryptoDesk && languageControls && !frameRequired
+        ? { fetch: transport, build: currentWidgetAssets.sourceSha256.slice(0, 16) }
+        : transport && { fetch: transport }, returning);
       motion?.addEventListener("change", () => mounted?.setAppearance({ logo: deskLogo() }), { signal: opening.signal });
       const shadow = container.current.querySelector("[data-templ-support]")?.shadowRoot;
       if (languageControls && shadow) localized = languageControls.localize(shadow, languageControls.store);

@@ -1,5 +1,6 @@
 import { fillTokens, type CryptoChatLanguageStore } from "./crypto-chat-language";
 import type { CryptoChatString } from "./crypto-chat-strings";
+import { isFreshVoiceGuest } from "./crypto-voice-ack";
 import { cryptoVoiceNotesOn } from "./crypto-voice-loader";
 import {
   VOICE_MAX_FRAMES,
@@ -12,6 +13,8 @@ import {
   type VoiceCaptureFailure,
   type VoiceClip,
 } from "./crypto-voice-recorder";
+import { cryptoVoiceRecovery, type KeptVoice } from "./crypto-voice-recovery";
+import type { VoiceLocalScope } from "./crypto-voice-local";
 import type { CryptoVoiceString } from "./crypto-voice-strings";
 import { transcribeVoiceNote, type VoiceNoteFailure } from "./crypto-voice-transcribe";
 import type { TailHost } from "./support-widget";
@@ -54,6 +57,7 @@ const STYLE = `
 .crypto-voice-working i{width:6px;height:6px;border-radius:50%;background:var(--m);animation:blink 1.2s infinite}
 .crypto-voice-working i:nth-child(2){animation-delay:.2s}
 .crypto-voice-working i:nth-child(3){animation-delay:.4s}
+.crypto-voice-library{display:grid;gap:4px;margin:0 6px 6px;max-height:28vh;overflow:auto}.crypto-voice-library[hidden]{display:none}.crypto-voice-local-row{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--m)}.crypto-voice-local-row span{flex:1 1 8em}.crypto-voice-local-actions{display:inline-flex;align-items:center;gap:10px}.crypto-voice-local-actions button{min-height:44px;color:var(--t);text-decoration:underline}
 .crypto-voice-status,.crypto-voice-error{margin:0 6px 6px;color:var(--m);font-size:13px;line-height:1.4;text-align:start;overflow-wrap:anywhere}
 .crypto-voice-error{color:var(--d)}
 .crypto-voice-status:empty,.crypto-voice-error:empty{display:none}
@@ -99,13 +103,14 @@ const SESSION_LINES: readonly CryptoChatString[] = [
 /** The crypto desk's voice notes: a microphone in the empty composer records a note,
  * the service turns it into text, and that text goes out as the visitor's own message
  * through the composer, with the same review, language, clock and tick as typed text.
- * The recording is discarded after transcription. `deps` replaces the browser's audio and network in a
+ * Completed recordings stay in this browser. `deps` replaces the browser's audio and network in a
  * simulation. Returns the refresh the menu calls after each render. */
 export function mountCryptoVoiceNotes(
   host: TailHost,
   store: CryptoChatLanguageStore,
   deps: {
     build?: string;
+    canRecord?: boolean;
     capture?: typeof startVoiceCapture;
     transcribe?: typeof transcribeVoiceNote;
     play?: typeof playVoiceClip;
@@ -166,6 +171,10 @@ export function mountCryptoVoiceNotes(
   let state: State = "idle";
   /** This page fell back to the text composer. */
   let off = false;
+  let captureScope: VoiceLocalScope | undefined;
+  const currentThread = () => host.draftingConversation?.() ? null : host.thread?.() ?? null;
+  let recordedThread: string | null = null;
+  let kept: KeptVoice | undefined;
   let holding = false;
   let pointer: { id: number; y: number } | undefined;
   /** The press on the microphone that is still down, even after it locked. */
@@ -177,7 +186,7 @@ export function mountCryptoVoiceNotes(
   let note: VoiceClip | undefined;
   let sending: AbortController | undefined;
   /** The visitor who recorded the note. Nobody else's session sends it. */
-  let owner: string | undefined;
+  let owner = host.client.session?.principalId;
   let notice: Line | undefined;
   let problem: Line | undefined;
   let noticeTimer: number | undefined;
@@ -216,11 +225,29 @@ export function mountCryptoVoiceNotes(
   const live = () => state === "holding" || state === "locked";
   const silent = () => !!recording && view.performance.now() - since > 3000 && recording.peak() < QUIET;
 
+  const recovery = cryptoVoiceRecovery(host, store, status, {
+    idle: () => state === "idle",
+    active: () => kept?.note.id,
+    play: playNote,
+    restore(entry, clip) {
+      if (state !== "idle") return;
+      kept = entry;
+      captureScope = entry.scope;
+      recordedThread = currentThread();
+      note = clip;
+      owner = host.client.session?.principalId;
+      problem = notice = undefined;
+      set("review", play);
+      listen();
+    },
+    forgotten() { reset(); paint(); },
+  });
+
   function line(): Line | undefined {
     if (state === "starting") return ["Waiting for the microphone…"];
     if (live()) return [silent() ? "No sound yet. Check your microphone."
       : state === "holding" ? "Recording. Release to send, or slide up to lock." : "Recording. Send when you finish."];
-    if (state === "review") return ["Listen, then send. Your voice note is sent as text."];
+    if (state === "review") return kept?.note.clientMessageId ? ["Voice note"] : ["Listen, then send. Your voice note is sent as text."];
     if (state === "uploading") return ["Uploading voice note…"];
     if (state === "transcribing")
       return [slow ? "Still working. Longer voice notes take more time." : "Turning your voice note into text…"];
@@ -229,12 +256,12 @@ export function mountCryptoVoiceNotes(
 
   function paint() {
     if (signal.aborted) return;
-    const on = !off && cryptoVoiceNotesOn(host);
+    const on = cryptoVoiceNotesOn(host);
     if (!on && state !== "idle") reset();
     // A composer that went away takes the microphone with it; the note waits for review.
     if (form.hidden && live()) void finish(false);
     const active = state !== "idle";
-    const shown = on && !form.hidden && (active || (!draft.value && !send.disabled));
+    const shown = on && !form.hidden && !(state === "review" && draft.value.trim()) && (active || (!off && deps.canRecord !== false && !draft.value && !send.disabled));
     if (shown) composer.dataset.cryptoVoice = state;
     else delete composer.dataset.cryptoVoice;
     mic.hidden = !shown || !(state === "idle" || state === "starting" || state === "holding");
@@ -248,7 +275,7 @@ export function mountCryptoVoiceNotes(
     time.hidden = !listed;
     working.hidden = listed;
     stop.hidden = state !== "locked";
-    sendNote.hidden = state !== "locked" && state !== "review";
+    sendNote.hidden = (state !== "locked" && state !== "review") || !!kept?.note.clientMessageId;
     meter.toggleAttribute("data-calm", calm?.matches === true);
     if (live()) {
       const elapsed = Math.min(MAX_RECORDING_MS, Math.max(0, view.performance.now() - since));
@@ -265,8 +292,8 @@ export function mountCryptoVoiceNotes(
     name(lock, "Lock recording");
     name(stop, "Stop recording");
     name(sendNote, "Send voice note");
-    name(discard, state === "review" ? "Discard" : "Cancel");
-    glyph(discard, listed ? TRASH : CLOSE);
+    name(discard, kept?.note.clientMessageId ? "Close" : state === "review" ? "Discard" : "Cancel");
+    glyph(discard, listed && !kept?.note.clientMessageId ? TRASH : CLOSE);
     name(play, playing ? "Stop playing" : "Play voice note");
     const shownLine = line();
     write(status, shownLine ? say(...shownLine) : "");
@@ -288,6 +315,7 @@ export function mountCryptoVoiceNotes(
         paint();
       }, 15_000);
     paint();
+    recovery.paint();
     if (!focused) return;
     // A keyboard or screen-reader visitor stays on the control that acts next.
     const target = next === "review" ? reviewControl
@@ -316,6 +344,7 @@ export function mountCryptoVoiceNotes(
     note = undefined;
   }
   function reset() {
+    kept = captureScope = undefined;
     recording?.cancel();
     recording = undefined;
     drop();
@@ -349,11 +378,13 @@ export function mountCryptoVoiceNotes(
   }
 
   function begin(hold: boolean) {
-    if (state !== "idle" || composer.dataset.cryptoVoice !== "idle") return;
+    if (off || deps.canRecord === false || state !== "idle" || composer.dataset.cryptoVoice !== "idle") return;
     silence();
     view.clearTimeout(noticeTimer);
     notice = problem = undefined;
     owner = host.client.session?.principalId;
+    recordedThread = currentThread();
+    captureScope = recovery.current(true);
     holding = hold;
     levels.fill(0);
     for (const bar of bars) bar.style.removeProperty("--v");
@@ -408,10 +439,23 @@ export function mountCryptoVoiceNotes(
     }
     recording = undefined;
     note = clip;
+    if (owner !== host.client.session?.principalId || recordedThread !== currentThread() || (captureScope && !sameCaptureScope())) {
+      reset();
+      return set("idle");
+    }
     if (clip.frames < VOICE_MIN_FRAMES) {
       discardAudio();
       problem = ["That was too short. Record a little longer."];
       return set("idle");
+    }
+    if (captureScope) {
+      const entry = kept = { scope: captureScope, note: { id: widgetMessageId(), createdAt: Date.now(), frames: clip.frames, clientMessageId: null } };
+      void recovery.save(entry, encodeVoiceWav(clip)).then(saved => {
+        if (!saved && kept === entry && state === "review" && !problem) {
+          problem = ["Couldn’t save your draft on this device."];
+          paint();
+        }
+      });
     }
     const reachedLimit = atLimit || clip.frames >= VOICE_MAX_FRAMES;
     if (clip.peak < QUIET) problem = ["Couldn’t hear anything. Check your microphone and try again."];
@@ -420,18 +464,30 @@ export function mountCryptoVoiceNotes(
     set("review", reachedLimit ? (playable ? play : discard) : sendNote);
   }
 
+  function sameCaptureScope() {
+    const current = recovery.current();
+    return current && captureScope && current.visitor === captureScope.visitor && current.thread === captureScope.thread;
+  }
+
   async function upload() {
+    if (draft.value.trim()) return set("review", play);
+    if (owner !== host.client.session?.principalId || recordedThread !== currentThread() || (kept && !recovery.safe(kept))) return;
     if (!note || (state !== "review" && state !== "stopping")) return;
     silence();
     notice = problem = undefined;
+    const entry = kept;
     const abort = sending = new AbortController();
     set("uploading");
     try {
       const wav = encodeVoiceWav(note);
-      discardAudio();
       const text = await transcribe(host, wav, widgetMessageId(), {
         build: deps.build,
         signal: abort.signal,
+        authorize: async () => {
+          if (sending !== abort) return false;
+          if (entry && !(await recovery.adoptGuest(entry))) return false;
+          return sending === abort && recordedThread === currentThread() && (!owner || owner === host.client.session?.principalId);
+        },
         uploaded() {
           if (sending === abort && state === "uploading") set("transcribing");
         },
@@ -439,40 +495,50 @@ export function mountCryptoVoiceNotes(
       if (sending !== abort) return;
       sending = undefined;
       const visitor = host.client.session?.principalId;
-      if (!visitor || (owner && owner !== visitor)) {
+      if (!visitor || recordedThread !== currentThread() || (owner && owner !== visitor) || (entry && !recovery.safe(entry))) {
+        reset();
         problem = ["Sign in again to keep your case."];
         return set("idle");
       }
       if (!text) {
         problem = ["Couldn’t find any words in the voice note. Try again or type your message."];
-        return set("idle");
+        return set("review", play);
       }
+      // An independently restored typed draft always stays intact.
+      if (draft.value.trim()) return set("review", play);
+      discardAudio();
+      kept = captureScope = undefined;
       set("idle");
-      deliver(text);
+      deliver(text, entry?.note.id);
     } catch (reason) {
       if (sending !== abort) return;
       sending = undefined;
       const { voice = "failed", cause } = (reason ?? {}) as { voice?: VoiceNoteFailure; cause?: unknown };
       if (voice === "unavailable") off = true;
-      discardAudio();
+      if (voice === "secret") {
+        if (entry) void recovery.remove(entry);
+        discardAudio();
+        kept = captureScope = undefined;
+      }
       const known = host.errorText(cause);
       problem = voice === "session"
         ? [SESSION_LINES.find(text => text === known) ?? "Support is unavailable. Try again."]
         : voice === "too-long" ? ["Record a shorter voice note."]
           : [NOTE_LINES[voice] ?? "Couldn’t turn the voice note into text. Try again."];
-      set("idle");
+      set(note ? "review" : "idle", play);
     }
   }
 
   /** The transcript becomes the visitor's message through the composer's own send. An
-   * occupied composer keeps its draft and takes the text for the visitor to check. */
-  function deliver(text: string) {
+   * transcript that needs editing stays in the empty composer. */
+  function deliver(text: string, voiceId?: string) {
     const free = !draft.value.trim() && !send.disabled && !form.hidden;
     const fits = text.length <= (draft.maxLength > 0 ? draft.maxLength : 2000);
-    draft.value = draft.value.trim() ? `${draft.value}\n${text}` : text;
+    draft.value = text;
     draft.dispatchEvent(new Event("input", { bubbles: true }));
     if (free && fits) {
-      form.requestSubmit(send);
+      if (voiceId) recovery.submit(voiceId, () => form.requestSubmit(send));
+      else form.requestSubmit(send);
     } else {
       notice = [fits ? "Your voice note is in the message box. Check it, then send."
         : "This voice note is too long for one message. Shorten it, then send."];
@@ -484,6 +550,9 @@ export function mountCryptoVoiceNotes(
   function cancel() {
     if (state === "idle") return;
     view.clearTimeout(noticeTimer);
+    const replay = !!kept?.note.clientMessageId;
+    if (kept && !replay) void recovery.remove(kept);
+    kept = captureScope = undefined;
     if (state === "uploading" || state === "transcribing") {
       const abort = sending;
       sending = undefined;
@@ -496,7 +565,7 @@ export function mountCryptoVoiceNotes(
     discardAudio();
     problem = undefined;
     const said: Line = live() || state === "starting" ? ["Stopped. Your voice note was not sent."] : ["Voice note discarded."];
-    notice = said;
+    notice = replay ? undefined : said;
     noticeTimer = view.setTimeout(() => {
       if (notice !== said) return;
       notice = undefined;
@@ -609,11 +678,20 @@ export function mountCryptoVoiceNotes(
   });
   const offSession = host.client.onSessionChange(() => {
     const visitor = host.client.session?.principalId;
-    if (owner && visitor !== owner) {
+    const fresh = !owner && !!visitor && isFreshVoiceGuest(host.client);
+    if (fresh) {
+      const next = recovery.newGuest();
+      if (captureScope?.visitor.startsWith("pending:") && next) {
+        captureScope = next;
+        if (kept) kept.scope = next;
+      }
+    } else if (visitor !== owner) {
+      void recovery.clearProvisional();
       reset();
       problem = undefined;
     }
     owner = visitor;
+    recovery.refresh();
     paint();
   });
   signal.addEventListener("abort", () => {
@@ -624,6 +702,13 @@ export function mountCryptoVoiceNotes(
     offLanguage();
     offSession();
   }, { once: true });
-  paint();
-  return { refresh: paint };
+  const refresh = () => {
+    if (state !== "idle" && state !== "uploading" && (recordedThread !== currentThread() ||
+        (kept && !recovery.safe(kept)))) reset();
+    recovery.refresh();
+    paint();
+  };
+  if (owner) void recovery.clearProvisional();
+  refresh();
+  return { refresh };
 }

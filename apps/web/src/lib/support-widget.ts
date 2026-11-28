@@ -1,4 +1,5 @@
 import { followTranscript } from "./support-widget-transcript-scroll";
+import { acknowledgeVoice, announceFreshVoiceGuest, voiceQueue } from "./crypto-voice-ack";
 import { ordinaryGuestReturn, supportStorageKey } from "./support-widget-return";
 import { conversationModules } from "./support-widget-conversation-modules";
 import { transactionExample } from "./standalone-trial-example";
@@ -851,7 +852,10 @@ export function createSupportClient(
         // A resumed credential keeps the thread stored beside it.
         if (started.credential === stored?.credential && stored.thread)
           remember(stored.thread);
-        publishSession();
+        if (typeof __TEMPL_WIDGET_BUILD__ === "undefined" && options.confirmCryptoTransactionLinks &&
+            !stored && !claim && !resumeOnly && session.level === "anonymous")
+          announceFreshVoiceGuest(client, publishSession);
+        else publishSession();
       })();
       const entry: { resume: boolean; done: Promise<unknown> } = {
         resume: resumeOnly,
@@ -1583,6 +1587,15 @@ export type TailHost = {
   leadState?(busy: boolean, handoff: boolean): void;
   /** A confirmed member send may offer an optional email follow-up. */
   messageSent?: boolean;
+  /** The hosted desk links locally kept audio only to an acknowledged send. */
+  lastVoiceRead?: { thread: string; principal: string; ids: string[] };
+  voiceRecovery?: {
+    submitId?: string;
+    queueId?: string;
+    submit(id: string, send: () => void): void;
+    received(thread: string, principal: string, ids: string[]): void;
+    refused(id: string): void;
+  };
   /** A drawer opt-in may attach only to the case created by this visitor's actual send. */
   firstMessageListeners?: Set<(conversation: string, principal: string) => void>;
   /** Threads whose visitor send started a wait in this widget. */
@@ -3282,7 +3295,7 @@ function renderSupportWidget(
     ) => {
       node.className = `message${mine ? " own" : ""}`;
       if (mine && message.clientId) node.dataset.clientId = message.clientId;
-      if (!mine) messageAuthors.set(node, message.author);
+      if (!mine || (typeof __TEMPL_WIDGET_BUILD__ === "undefined" && options.confirmCryptoTransactionLinks)) messageAuthors.set(node, message.author);
       const author = el("small", who);
       if (!mine && message.teamName && who === message.teamName)
         author.append(" ", el("span", "Team", "tag"));
@@ -3394,6 +3407,8 @@ function renderSupportWidget(
     if (typeof __TEMPL_WIDGET_BUILD__ === "undefined") restorePosition?.();
   }
   function display(data: WidgetMessages, prepend = false) {
+    if (typeof __TEMPL_WIDGET_BUILD__ === "undefined" && data.conversation?.id)
+      acknowledgeVoice(tailHost, data.conversation.id, data.messages);
     if (error.textContent === UNAVAILABLE) error.textContent = "";
     for (const line of data.joined ?? []) joined[line.at] = line;
     authors = { ...authors, ...data.authors };
@@ -3880,6 +3895,8 @@ function renderSupportWidget(
             if (message && sendingPrincipal)
               for (const notify of tailHost.firstMessageListeners ?? []) notify(conversation, sendingPrincipal);
           }
+          if (typeof __TEMPL_WIDGET_BUILD__ === "undefined" && message && conversation && message.clientId === attempt.id)
+            acknowledgeVoice(tailHost, conversation, [message]);
           cards?.confirmed?.(attempt.context);
           pending = undefined;
           // The server's copy confirms the bubble with its time. The demo
@@ -3934,6 +3951,7 @@ function renderSupportWidget(
             if (code == "encrypted-route") cards?.cancelled?.(attempt.context);
             pending = undefined;
             if (code[0] == "s") {
+              if (typeof __TEMPL_WIDGET_BUILD__ === "undefined") tailHost.voiceRecovery?.refused(attempt.id);
               draft.value = tx.value = "";
               setContext(hostContext);
             } else {
@@ -3981,7 +3999,7 @@ function renderSupportWidget(
     if (!active || pending || busy) return;
     if (typeof __TEMPL_WIDGET_BUILD__ === "undefined") transcript?.latest();
     pending = {
-      id: requestId(),
+      id: (typeof __TEMPL_WIDGET_BUILD__ === "undefined" && tailHost.voiceRecovery?.queueId) || requestId(),
       text,
       target: newCaseFrom ? null : conversation,
       ...(newCaseFrom ? { newCaseFrom } : {}),
@@ -4001,12 +4019,15 @@ function renderSupportWidget(
     if (!text || busy || pending || !active) return;
     // A typed hash waits for the card's module, which checks it. One Templ
     // can't read is never sent; the visitor fixes or clears it.
-    if (tx.value.trim() && !cards)
-      return void withCards().then(() => cards && submitMessage());
+    if (tx.value.trim() && !cards) {
+      const again = typeof __TEMPL_WIDGET_BUILD__ === "undefined" ? voiceQueue(tailHost, submitMessage) : submitMessage;
+      return void withCards().then(() => cards && again());
+    }
     if (txNote.textContent) return tx.focus();
-    const sendMessage = (wallet?: Selected) => {
+    const queue = (wallet?: Selected) => {
       queueMessage(text, wallet);
     };
+    const sendMessage = typeof __TEMPL_WIDGET_BUILD__ === "undefined" ? voiceQueue(tailHost, queue) : queue;
     if (demoContainer) sendMessage();
     else {
       // Give feedback while the consent code or current policy loads. The
