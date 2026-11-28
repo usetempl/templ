@@ -50,10 +50,14 @@ export function LandingPage() {
         <SupportStory />
         <section id="crypto-help" className={styles.cryptoDesk} aria-labelledby="crypto-help-title">
           <div className={styles.cryptoInner}>
-            <h2 id="crypto-help-title">{cryptoDesk.headline}</h2>
-            <div>
-              <p>We built a free crypto help desk for everyone. Ask in your own language about backing up your first wallet or checking a pending transfer.</p>
-              <a className={styles.cryptoLink} href="https://usetempl.com/crypto">Ask a crypto question <span aria-hidden="true">→</span></a>
+            <div className={styles.cryptoCopy}>
+              <h2 id="crypto-help-title">{cryptoDesk.headline}</h2>
+              <p>First wallet? Stuck transfer? Ask in your language. It’s free.</p>
+              <a className={styles.cryptoLink} href="https://usetempl.com/crypto">
+                <span>Ask a crypto question</span>
+                <Image className={styles.cryptoKey} src="/art/crypto-help-key.webp" width={720} height={480}
+                  alt="" loading="lazy" unoptimized />
+              </a>
               <p className={styles.cryptoSource}>Add private support to your app with <a href={TEMPL_SOURCE_URL}>open-source Templ</a>.</p>
             </div>
           </div>

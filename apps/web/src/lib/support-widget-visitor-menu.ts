@@ -34,14 +34,11 @@ export function addCryptoChatMenu(host: TailHost, actions: HTMLElement) {
   create.target = "_blank";
   create.rel = "noopener noreferrer";
   create.setAttribute("aria-label", "Get this chat for your site (opens in a new tab)");
-  const arrow = host.el("span", "↗");
-  arrow.setAttribute("aria-hidden", "true");
-  create.append(arrow);
   drawer.querySelector(".flex-brand")?.append(create);
   host.style.textContent += `
 .shared-chat .sources{flex-direction:column;align-items:flex-start}
 .shared-chat .flex-brand:has(>.drawer-create){flex-wrap:wrap;row-gap:4px}
-.shared-chat .flex-brand>.drawer-create{gap:.3em;margin-inline-start:auto;white-space:nowrap;text-decoration:underline;text-underline-offset:.15em}
+.shared-chat .flex-brand>.drawer-create{margin-inline-start:auto;white-space:nowrap;text-decoration:underline;text-underline-offset:.15em}
 .shared-chat .flex-brand>.drawer-create:hover{color:var(--t)}
 `;
   return refresh;
