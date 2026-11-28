@@ -30,11 +30,13 @@ const SEND = "M4 12l16-8-6 16-3-7zM11 13l9-9";
 const HOLD_FRAMES = VOICE_RATE / 2;
 /** Sliding this far up while holding locks the recording. */
 const LOCK_SLIDE = 56;
+const MAX_RECORDING_MS = VOICE_MAX_FRAMES / VOICE_RATE * 1000;
+const COUNTDOWN_SECONDS = 10;
 /** A note whose loudest sample stays under this (about -46 dBFS) holds no speech. */
 const QUIET = 0.005;
 const BARS = 16;
 const STYLE = `
-.composer[data-crypto-voice]{position:relative;overflow:visible}
+.composer[data-crypto-voice]{position:relative;min-width:0;overflow:visible}
 .composer[data-crypto-voice=idle]>.send,.composer[data-crypto-voice]:not([data-crypto-voice=idle])>:not(.crypto-voice,.crypto-voice-mic,.crypto-voice-lock){display:none}
 .crypto-voice-mic,.crypto-voice-lock,.crypto-voice button{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;color:var(--m)}
 :is(.crypto-voice-mic,.crypto-voice-lock,.crypto-voice button) svg{width:20px;height:20px}
@@ -44,7 +46,7 @@ const STYLE = `
 .crypto-voice-lock{position:absolute;inset-block-end:calc(100% + 12px);inset-inline-end:0;z-index:4;border:1px solid var(--b2);background:var(--bg);color:var(--t);box-shadow:0 4px 16px var(--shc)}
 .crypto-voice{display:flex;flex:1;align-items:center;gap:2px;min-width:0;min-height:44px;border-radius:22px;background:var(--s)}
 .crypto-voice-dot{flex:none;width:8px;height:8px;margin-inline:6px 4px;border-radius:50%;background:var(--d);animation:blink 1.2s infinite}
-.crypto-voice-time{flex:none;min-width:5ch;margin-inline:4px auto;color:var(--t);font-size:14px;font-variant-numeric:tabular-nums}
+.crypto-voice-time{flex:none;min-width:4ch;margin-inline:4px auto;white-space:nowrap;color:var(--t);font-size:14px;font-variant-numeric:tabular-nums;background:linear-gradient(currentColor,currentColor) left bottom / var(--countdown,0%) 2px no-repeat}
 .crypto-voice-level{display:flex;flex:1;align-items:center;justify-content:flex-end;gap:3px;min-width:0;height:24px;padding-inline:4px;overflow:hidden}
 .crypto-voice-level i{flex:none;width:3px;height:calc(4px + var(--v,0)*18px);border-radius:2px;background:var(--m);transition:height .1s linear}
 .crypto-voice-level[data-calm] i:nth-child(n+4){display:none}
@@ -145,6 +147,7 @@ export function mountCryptoVoiceNotes(
   const dot = quiet(el("span", undefined, "crypto-voice-dot"));
   const time = el("bdi", undefined, "crypto-voice-time");
   time.setAttribute("role", "timer");
+  time.dir = "ltr";
   const meter = quiet(el("span", undefined, "crypto-voice-level"));
   const bars = Array.from({ length: BARS }, () => el("i"));
   meter.append(...bars);
@@ -181,6 +184,7 @@ export function mountCryptoVoiceNotes(
   let slow = false;
   let slowTimer: number | undefined;
   let ticking: number | undefined;
+  let cutoff: number | undefined;
   let playing: { stop(): void } | undefined;
   let playable = true;
   const levels: number[] = Array<number>(BARS).fill(0);
@@ -200,22 +204,23 @@ export function mountCryptoVoiceNotes(
   const glyph = (node: HTMLElement, path: string) => node.querySelector("path")?.setAttribute("d", path);
   function clock(frames: number) {
     const { code } = store.state.shown;
-    if (digits?.[0] !== code) digits = [code, new Intl.NumberFormat(code, { minimumIntegerDigits: 2, useGrouping: false })];
+    if (digits?.[0] !== code) digits = [code, new Intl.NumberFormat(code, { useGrouping: false })];
     const seconds = Math.floor(frames / VOICE_RATE);
-    return `${digits[1].format(Math.floor(seconds / 60))}:${digits[1].format(seconds % 60)}`;
+    const remainder = seconds % 60;
+    return `${digits[1].format(Math.floor(seconds / 60))}:${remainder < 10 ? digits[1].format(0) : ""}${digits[1].format(remainder)}`;
   }
   const longest = (): Line => ["Voice notes can be up to {duration}.", {
     duration: new Intl.NumberFormat(store.state.shown.code, { style: "unit", unit: "minute", unitDisplay: "long" })
       .format(VOICE_MAX_FRAMES / VOICE_RATE / 60),
   }];
   const live = () => state === "holding" || state === "locked";
-  const silent = () => !!recording && Date.now() - since > 3000 && recording.peak() < QUIET;
+  const silent = () => !!recording && view.performance.now() - since > 3000 && recording.peak() < QUIET;
 
   function line(): Line | undefined {
     if (state === "starting") return ["Waiting for the microphone…"];
     if (live()) return [silent() ? "No sound yet. Check your microphone."
       : state === "holding" ? "Recording. Release to send, or slide up to lock." : "Recording. Send when you finish."];
-    if (state === "review") return notice ?? ["Listen, then send. Your voice note is sent as text."];
+    if (state === "review") return ["Listen, then send. Your voice note is sent as text."];
     if (state === "uploading") return ["Uploading voice note…"];
     if (state === "transcribing")
       return [slow ? "Still working. Longer voice notes take more time." : "Turning your voice note into text…"];
@@ -245,7 +250,16 @@ export function mountCryptoVoiceNotes(
     stop.hidden = state !== "locked";
     sendNote.hidden = state !== "locked" && state !== "review";
     meter.toggleAttribute("data-calm", calm?.matches === true);
-    write(time, live() ? clock(recording?.frames() ?? 0) : note ? clock(note.frames) : "");
+    if (live()) {
+      const elapsed = Math.min(MAX_RECORDING_MS, Math.max(0, view.performance.now() - since));
+      const left = Math.ceil((MAX_RECORDING_MS - elapsed) / 1000);
+      if (left <= COUNTDOWN_SECONDS) time.style.setProperty("--countdown", `${left / COUNTDOWN_SECONDS * 100}%`);
+      else time.style.removeProperty("--countdown");
+      write(time, `${clock(elapsed * VOICE_RATE / 1000)} / ${clock(VOICE_MAX_FRAMES)}`);
+    } else {
+      time.style.removeProperty("--countdown");
+      write(time, note ? clock(Math.round(note.frames / VOICE_RATE) * VOICE_RATE) : "");
+    }
     if (strip.getAttribute("aria-label") !== say("Voice note")) strip.setAttribute("aria-label", say("Voice note"));
     name(mic, "Record a voice note", "Hold to record and release to send. Tap once to record without holding.");
     name(lock, "Lock recording");
@@ -259,7 +273,7 @@ export function mountCryptoVoiceNotes(
     write(alert, problem ? say(...problem) : "");
   }
 
-  function set(next: State) {
+  function set(next: State, reviewControl = sendNote) {
     const active = root.activeElement;
     const focused = !!active && (active === mic || active === lock || strip.contains(active));
     state = next;
@@ -267,6 +281,7 @@ export function mountCryptoVoiceNotes(
     view.clearTimeout(slowTimer);
     slow = false;
     if (live()) ticking = view.setInterval(paint, 250);
+    else view.clearTimeout(cutoff);
     if (next === "transcribing")
       slowTimer = view.setTimeout(() => {
         slow = true;
@@ -275,7 +290,8 @@ export function mountCryptoVoiceNotes(
     paint();
     if (!focused) return;
     // A keyboard or screen-reader visitor stays on the control that acts next.
-    const target = next === "locked" || next === "review" ? sendNote
+    const target = next === "review" ? reviewControl
+      : next === "locked" ? sendNote
       : next === "starting" || next === "holding" ? mic
         : next === "idle" ? (mic.hidden ? draft : mic) : discard;
     if (root.activeElement !== target) target.focus({ preventScroll: true });
@@ -310,6 +326,7 @@ export function mountCryptoVoiceNotes(
     discardAudio();
     notice = undefined;
     view.clearInterval(ticking);
+    view.clearTimeout(cutoff);
     view.clearTimeout(slowTimer);
     state = "idle";
   }
@@ -344,7 +361,7 @@ export function mountCryptoVoiceNotes(
     try {
       started = capture({
         level,
-        limit: () => void finish(false, longest()),
+        limit: () => void finish(false),
         ended: () => void finish(false),
       });
     } catch {
@@ -356,7 +373,8 @@ export function mountCryptoVoiceNotes(
     set("starting");
     started.started.then(() => {
       if (recording !== started) return;
-      since = Date.now();
+      since = view.performance.now();
+      cutoff = view.setTimeout(() => void finish(false), MAX_RECORDING_MS);
       set(holding ? "holding" : "locked");
     }, (reason: { voice?: VoiceCaptureFailure } | null) => {
       if (recording !== started) return;
@@ -377,26 +395,29 @@ export function mountCryptoVoiceNotes(
     }
   }
 
-  async function finish(sendNow: boolean, reason?: Line) {
+  async function finish(sendNow: boolean) {
     const stopping = recording;
     if (!stopping || !live()) return;
-    recording = undefined;
+    const atLimit = stopping.frames() >= VOICE_MAX_FRAMES || view.performance.now() - since >= MAX_RECORDING_MS;
     drop();
     set("stopping");
     const clip = await stopping.stop();
-    if (state !== "stopping" || signal.aborted) return;
+    if (recording !== stopping || state !== "stopping" || signal.aborted) {
+      for (const chunk of clip.chunks) chunk.fill(0);
+      return;
+    }
+    recording = undefined;
+    note = clip;
     if (clip.frames < VOICE_MIN_FRAMES) {
+      discardAudio();
       problem = ["That was too short. Record a little longer."];
       return set("idle");
     }
-    note = clip;
-    if (clip.peak < QUIET) {
-      problem = ["Couldn’t hear anything. Check your microphone and try again."];
-      return set("review");
-    }
-    if (sendNow) return upload();
-    notice = reason;
-    set("review");
+    const reachedLimit = atLimit || clip.frames >= VOICE_MAX_FRAMES;
+    if (clip.peak < QUIET) problem = ["Couldn’t hear anything. Check your microphone and try again."];
+    else if (sendNow && !reachedLimit) return upload();
+    // At the cutoff, the next keyboard action previews the recording.
+    set("review", reachedLimit ? (playable ? play : discard) : sendNote);
   }
 
   async function upload() {
@@ -580,7 +601,12 @@ export function mountCryptoVoiceNotes(
   const watched = new MutationObserver(paint);
   watched.observe(send, { attributes: true, attributeFilter: ["disabled"] });
   watched.observe(form, { attributes: true, attributeFilter: ["hidden"] });
-  const offLanguage = store.subscribe(paint);
+  const describeTime = () => time.setAttribute("aria-description", say(...longest()));
+  describeTime();
+  const offLanguage = store.subscribe(() => {
+    describeTime();
+    paint();
+  });
   const offSession = host.client.onSessionChange(() => {
     const visitor = host.client.session?.principalId;
     if (owner && visitor !== owner) {

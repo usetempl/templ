@@ -8,7 +8,7 @@ import { createCryptoChatLanguage } from "./crypto-chat-language";
 import { CRYPTO_CHAT_STRINGS } from "./crypto-chat-strings";
 import { cryptoVoiceNotesOn } from "./crypto-voice-loader";
 import { mountCryptoVoiceNotes } from "./crypto-voice-notes";
-import { VOICE_RATE, encodeVoiceWav, type VoiceCaptureFailure, type startVoiceCapture } from "./crypto-voice-recorder";
+import { VOICE_MAX_FRAMES, VOICE_RATE, encodeVoiceWav, type VoiceCaptureFailure, type startVoiceCapture } from "./crypto-voice-recorder";
 import { CRYPTO_VOICE_STRINGS } from "./crypto-voice-strings";
 import { transcribeVoiceNote, type VoiceSend } from "./crypto-voice-transcribe";
 import type { TailHost } from "./support-widget";
@@ -140,6 +140,21 @@ simulate("any microphone rate becomes one exact 16 kHz mono WAV file", async dra
   expect(capped.posted.at(-1)).toEqual({ done: true, frames: limit });
 }, { runs: 7 });
 
+simulate("the published microphone worklet caps a three-minute recording when page timers sleep", async draw => {
+  const { posted, node } = recorder(VOICE_RATE, VOICE_MAX_FRAMES);
+  const channels = [new Float32Array(128).fill(0.25)];
+  // Continue feeding the device after the limit without processing any UI timers.
+  const blocks = Math.ceil((VOICE_MAX_FRAMES + VOICE_RATE) / 128) + draw.int(1, 10);
+  for (let index = 0; index < blocks; index++) node.process([channels]);
+  node.port.onmessage!({ data: "stop" });
+  const chunks = posted.flatMap(message => message.pcm ? [new Int16Array(message.pcm)] : []);
+  const frames = chunks.reduce((total, chunk) => total + chunk.length, 0);
+  expect(frames).toBe(2_880_000);
+  expect(posted.filter(message => message.limit)).toHaveLength(1);
+  expect(posted.at(-1)).toEqual({ done: true, frames });
+  expect(encodeVoiceWav({ chunks, frames, peak: 0.25 }).size).toBe(5_760_044);
+}, { runs: 1 });
+
 function make<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text = "") {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -213,13 +228,15 @@ type Microphone = {
   peak: number;
   released: boolean;
   samples?: Int16Array;
+  finalFrames?: number;
   start(): void;
   fail(voice: VoiceCaptureFailure): void;
+  limit(): void;
 };
 /** A microphone the scenario opens, fills and refuses by hand. */
 function microphones() {
   const opened: Microphone[] = [];
-  const capture: typeof startVoiceCapture = () => {
+  const capture: typeof startVoiceCapture = events => {
     let start!: () => void;
     let refuse!: (reason: unknown) => void;
     const started = new Promise<void>((resolve, reject) => {
@@ -227,7 +244,7 @@ function microphones() {
       refuse = reject;
     });
     const entry: Microphone = {
-      frames: 0, peak: 0, released: false, start,
+      frames: 0, peak: 0, released: false, start, limit: events.limit,
       // A recorder that cannot start releases what it opened.
       fail(voice) {
         entry.released = true;
@@ -241,6 +258,7 @@ function microphones() {
       peak: () => entry.peak,
       async stop() {
         entry.released = true;
+        entry.frames = entry.finalFrames ?? entry.frames;
         entry.samples = new Int16Array(entry.frames).fill(123);
         return { chunks: [entry.samples], frames: entry.frames, peak: entry.peak };
       },
@@ -457,6 +475,114 @@ simulate("a voice note reaches the case only as text sent through the composer",
   for (const entry of audio.opened) expect(entry.released).toBe(true);
   for (const request of service.requests) expect(request.id).toMatch(UUID);
 });
+
+simulate("each recording gesture stops at three minutes and waits for Send", async draw => {
+  vi.useFakeTimers();
+  try {
+    for (const mode of draw.shuffle(["hold", "tap", "slide", "lock-button", "keyboard"] as const)) {
+      const desk = chat({ hosted: true, cryptoVoiceNotes: true });
+      const audio = microphones();
+      const service = transcription();
+      const replay = vi.fn(() => () => {});
+      mountCryptoVoiceNotes(desk.host, desk.store, { capture: audio.capture, transcribe: service.transcribe, play: replay });
+      const pointer = (type: string, y: number) => new PointerEvent(type, { pointerId: 1, isPrimary: true, button: 0, clientY: y, bubbles: true });
+      const mic = desk.find("mic"), timer = desk.find("time");
+      if (mode === "keyboard") {
+        mic.focus();
+        mic.click();
+      } else mic.dispatchEvent(pointer("pointerdown", 200));
+      const entry = audio.opened[0];
+      entry.start();
+      await Promise.resolve();
+      if (mode === "tap") {
+        window.dispatchEvent(pointer("pointerup", 200));
+        mic.click();
+      } else if (mode === "slide") window.dispatchEvent(pointer("pointermove", 100));
+      else if (mode === "lock-button") desk.find("lock").click();
+      expect(desk.state()).toBe(mode === "hold" ? "holding" : "locked");
+      expect(timer.hidden).toBe(false);
+      expect(timer.textContent).toBe("0:00 / 3:00");
+      expect(timer.getAttribute("aria-description")).toContain("3 minutes");
+      entry.peak = 0.2;
+      expect(timer.style.getPropertyValue("--countdown")).toBe("");
+      await vi.advanceTimersByTimeAsync(170_000);
+      expect(timer.textContent).toBe("2:50 / 3:00");
+      expect(timer.style.getPropertyValue("--countdown")).toBe("100%");
+      await vi.advanceTimersByTimeAsync(9_000);
+      expect(timer.textContent).toBe("2:59 / 3:00");
+      expect(timer.style.getPropertyValue("--countdown")).toBe("10%");
+      const sampleCap = mode === "hold" || mode === "slide";
+      entry.frames = sampleCap ? VOICE_MAX_FRAMES : VOICE_RATE * 4;
+      if (sampleCap) entry.limit();
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(desk.state()).toBe("review");
+      expect(entry.released).toBe(true);
+      expect(timer.textContent).toBe(sampleCap ? "3:00" : "0:04");
+      expect(timer.style.getPropertyValue("--countdown")).toBe("");
+      expect(desk.lines()).toContain("Listen, then send. Your voice note is sent as text.");
+      expect(desk.find("play").hidden).toBe(false);
+      expect(desk.find("send").hidden).toBe(false);
+      if (mode === "keyboard") expect((mic.getRootNode() as ShadowRoot).activeElement).toBe(desk.find("play"));
+      window.dispatchEvent(pointer("pointerup", 100));
+      if (mode === "hold" || mode === "slide" || mode === "lock-button") mic.click();
+      await vi.advanceTimersByTimeAsync(5_000);
+      desk.find("play").click();
+      expect(replay).toHaveBeenCalledOnce();
+      expect(service.requests).toHaveLength(0);
+      expect(desk.submitted).toHaveLength(0);
+      if (draw.chance(0.5)) {
+        desk.find("discard").click();
+        expect(service.requests).toHaveLength(0);
+      } else {
+        desk.find("send").click();
+        expect(service.requests).toHaveLength(1);
+        service.requests[0].answer("A synthetic voice note.");
+        await vi.advanceTimersByTimeAsync(1);
+        expect(desk.submitted).toEqual(["A synthetic voice note."]);
+      }
+      expect(entry.samples?.some(sample => sample !== 0)).toBe(false);
+      ((mic.getRootNode() as ShadowRoot).activeElement as HTMLElement | null)?.blur();
+      desk.lifetime.abort();
+    }
+  } finally {
+    vi.useRealTimers();
+  }
+}, { runs: 3 });
+
+simulate("a release racing the cutoff or final audio block leaves the note for review", async draw => {
+  vi.useFakeTimers();
+  try {
+    for (const boundary of draw.shuffle(["deadline", "samples", "flush"] as const)) {
+      const desk = chat({ hosted: true, cryptoVoiceNotes: true });
+      const audio = microphones(), service = transcription();
+      mountCryptoVoiceNotes(desk.host, desk.store, { capture: audio.capture, transcribe: service.transcribe });
+      const pointer = (type: string) => new PointerEvent(type, { pointerId: 1, isPrimary: true, button: 0, bubbles: true });
+      desk.find("mic").dispatchEvent(pointer("pointerdown"));
+      const entry = audio.opened[0];
+      entry.start();
+      await Promise.resolve();
+      entry.peak = 0.2;
+      entry.frames = boundary === "samples" ? VOICE_MAX_FRAMES : VOICE_MAX_FRAMES - 1600;
+      if (boundary === "flush") entry.finalFrames = VOICE_MAX_FRAMES;
+      // The browser wakes with the release queued ahead of the timeout or final worklet message.
+      const late = boundary === "deadline"
+        ? vi.spyOn(window.performance, "now").mockReturnValue(window.performance.now() + 180_000)
+        : undefined;
+      window.dispatchEvent(pointer("pointerup"));
+      late?.mockRestore();
+      await Promise.resolve();
+      desk.find("mic").click();
+      expect(desk.state()).toBe("review");
+      expect(service.requests).toHaveLength(0);
+      expect(desk.submitted).toHaveLength(0);
+      desk.find("discard").click();
+      expect(entry.samples?.some(sample => sample !== 0)).toBe(false);
+      desk.lifetime.abort();
+    }
+  } finally {
+    vi.useRealTimers();
+  }
+}, { runs: 2 });
 
 simulate("a note goes to this workspace's transcription with the visitor's own session and nothing else", async draw => {
   const token = draw.text("0123456789abcdef", 64);

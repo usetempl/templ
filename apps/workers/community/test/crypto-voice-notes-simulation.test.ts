@@ -135,7 +135,8 @@ describe("crypto desk voice note uploads", () => {
     // Valid recordings of every length, the shortest and the longest included.
     const lengths = [
       CRYPTO_VOICE_WAV.minDataBytes,
-      CRYPTO_VOICE_WAV.maxDataBytes,
+      120 * 32_000,
+      180 * 32_000,
       ...Array.from({ length: 4 }, () => 2 * draw.int(6_400, 80_000)),
     ];
     for (const dataBytes of draw.shuffle(lengths)) {
@@ -146,7 +147,7 @@ describe("crypto desk voice note uploads", () => {
       const note = await readCryptoVoiceNote(request, url);
       expect(note.clientId).toBe(clientId);
       expect(note.seconds, String(dataBytes)).toBe(Math.ceil(dataBytes / 32_000));
-      expect(note.seconds).toBeLessThanOrEqual(120);
+      expect(note.seconds).toBeLessThanOrEqual(180);
       expect(note.bytes.byteLength).toBe(bytes.byteLength);
       expect(Buffer.from(note.bytes).equals(Buffer.from(bytes))).toBe(true);
     }
@@ -190,7 +191,7 @@ describe("crypto desk voice note uploads", () => {
         expected = { status: 400, reason: "voice-note-too-short" };
       } else if (mutation === "long") {
         // The header alone refuses it; the samples are never pulled.
-        const declared = CRYPTO_VOICE_WAV.maxDataBytes + 2 * draw.int(1, 100_000);
+        const declared = CRYPTO_VOICE_WAV.maxDataBytes + draw.pick([2, 2 * draw.int(1, 100_000)]);
         const longer = new Uint8Array(44 + declared);
         longer.set(bytes.subarray(0, 44));
         new DataView(longer.buffer).setUint32(40, declared, true);
@@ -443,7 +444,7 @@ describe("crypto desk voice note ledger", () => {
       const known = action === "retry" && attempts.length ? draw.pick(attempts) : null;
       const kept = known && Math.floor(known.at / DAY) >= Math.floor(now / DAY) - 1;
       const id = known ? known.id : uuid(draw);
-      const seconds = draw.int(1, 120);
+      const seconds = draw.int(1, 180);
       expect(cryptoVoiceCents(seconds), label).toBe(1);
       const result: CryptoVoiceResult = await call(db, now, { op: "reserve", clientId: id, seconds, ...acting(visitor) });
       const openHolds = [...visitor.open.values()].filter((until) => until > now).length;
@@ -551,7 +552,7 @@ describe("crypto desk voice note ledger", () => {
     const base = { room: DESK_ROOM, op: "reserve", clientId: uuid(draw), seconds: 5, principals, network: null };
     for (const body of draw.shuffle<Record<string, unknown>>([
       { ...base, room: "room:" + OTHER }, { ...base, room: DESK }, { ...base, op: "refund" },
-      { ...base, clientId: "1" }, { ...base, seconds: 0 }, { ...base, seconds: 121 }, { ...base, seconds: 1.5 },
+      { ...base, clientId: "1" }, { ...base, seconds: 0 }, { ...base, seconds: 181 }, { ...base, seconds: 1.5 },
       { ...base, principals: [] }, { ...base, principals: "account:x" }, { ...base, principals: [42] },
       { ...base, principals: ["account: x"] }, { ...base, network: "digest" },
     ]))
@@ -641,7 +642,7 @@ describe("crypto desk voice note transcription", () => {
         if (scenario === "budget")
           saveWorkspaceSpend(db, month, { spentCents: CRYPTO_MONTHLY_BUDGET_CENTS, calls: 1, reservations: {} });
         const before = booked(db, month);
-        const bytes = recording(2 * draw.int(8_000, 60_000));
+        const bytes = recording(scenario === "spoken" ? 180 * 32_000 : 2 * draw.int(8_000, 60_000));
         const note: CryptoVoiceNote = { bytes, clientId: uuid(draw), seconds: Math.ceil((bytes.byteLength - 44) / 32_000) };
         const principals = [`account:${uuid(draw)}`];
         const ledgerCalls: Record<string, unknown>[] = [];

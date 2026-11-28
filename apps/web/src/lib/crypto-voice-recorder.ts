@@ -3,9 +3,11 @@
  * codec is assumed. Nothing here runs before the visitor presses the microphone, and
  * the page never holds more than the longest note. */
 
+import { CRYPTO_VOICE_MAX_SECONDS } from "@templ/chat/crypto-voice";
+
 export const VOICE_RATE = 16_000;
 export const VOICE_MIN_FRAMES = 6_400;
-export const VOICE_MAX_FRAMES = VOICE_RATE * 120;
+export const VOICE_MAX_FRAMES = VOICE_RATE * CRYPTO_VOICE_MAX_SECONDS;
 const WORKLET = "/voice/pcm-recorder-v1.js";
 
 export type VoiceClip = {
@@ -143,6 +145,7 @@ export function startVoiceCapture(events: VoiceCaptureEvents): VoiceCapture {
     },
     cancel() {
       close();
+      for (const chunk of chunks) chunk.fill(0);
       chunks.length = 0;
       frames = 0;
     },

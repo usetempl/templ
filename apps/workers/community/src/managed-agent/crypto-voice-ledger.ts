@@ -10,6 +10,7 @@
  * an account id or a network address, and rows from before yesterday are
  * deleted on every call. All of it goes with the workspace's knowledge on
  * deletion (`purgeAll`). */
+import { CRYPTO_VOICE_MAX_SECONDS } from "@templ/chat/crypto-voice";
 import {
   CRYPTO_MONTHLY_BUDGET_CENTS,
   CRYPTO_SUPPORT_WORKSPACE,
@@ -42,7 +43,7 @@ const PRINCIPAL = /^[!-~]{1,128}$/;
 const USD_NANOS_PER_AUDIO_MINUTE = 513_000;
 
 export const CRYPTO_VOICE_LIMITS = {
-  maxSeconds: 120,
+  maxSeconds: CRYPTO_VOICE_MAX_SECONDS,
   visitorPerMinute: 2,
   visitorDailyCents: 20,
   networkPerMinute: 12,

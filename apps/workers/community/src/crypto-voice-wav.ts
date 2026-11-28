@@ -1,11 +1,12 @@
+import { CRYPTO_VOICE_MAX_SECONDS } from "@templ/chat/crypto-voice";
 import { HttpError } from "./common";
 
 const HEADER_BYTES = 44;
 const BYTES_PER_SECOND = 32_000;
 export const CRYPTO_VOICE_WAV = {
   minDataBytes: 12_800,
-  maxDataBytes: 120 * BYTES_PER_SECOND,
-  maxBytes: HEADER_BYTES + 120 * BYTES_PER_SECOND,
+  maxDataBytes: CRYPTO_VOICE_MAX_SECONDS * BYTES_PER_SECOND,
+  maxBytes: HEADER_BYTES + CRYPTO_VOICE_MAX_SECONDS * BYTES_PER_SECOND,
 } as const;
 /** A 20 ms frame counts as sound above about -50 dBFS; ten of them pass. */
 const FRAME_SAMPLES = 320;
@@ -32,7 +33,7 @@ const unreadable = () =>
 const tooLarge = () =>
   new HttpError(
     413,
-    "This voice note is too long. Keep it under 2 minutes.",
+    `Voice notes can be up to ${CRYPTO_VOICE_MAX_SECONDS / 60} minutes.`,
     undefined,
     "voice-note-too-large",
   );
