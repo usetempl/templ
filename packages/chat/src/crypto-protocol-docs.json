@@ -1,0 +1,630 @@
+[
+  {
+    "name": "Aave",
+    "aliases": [
+      "Aave V3",
+      "Aave V4"
+    ],
+    "url": "https://aave.com/help"
+  },
+  {
+    "name": "Aera Finance",
+    "url": "https://docs.aera.finance/"
+  },
+  {
+    "name": "Aero DEX",
+    "aliases": [
+      "Aerodrome"
+    ],
+    "url": "https://app.aero.xyz/docs/"
+  },
+  {
+    "name": "Arbitrum bridge",
+    "url": "https://docs.arbitrum.io/"
+  },
+  {
+    "name": "Aster DEX",
+    "url": "https://docs.asterdex.com/"
+  },
+  {
+    "name": "Avalanche Core",
+    "url": "https://support.core.app/en/"
+  },
+  {
+    "name": "Avalon Labs",
+    "url": "https://docs.avalonfinance.xyz/"
+  },
+  {
+    "name": "Axelar",
+    "url": "https://docs.axelar.dev/infrastructure"
+  },
+  {
+    "name": "B Squared Network",
+    "url": "https://docs.bsquared.network/"
+  },
+  {
+    "name": "b14g",
+    "url": "https://docs.b14g.xyz/"
+  },
+  {
+    "name": "Babylon Labs",
+    "url": "https://docs.babylonlabs.io/"
+  },
+  {
+    "name": "Backpack Exchange",
+    "url": "https://support.backpack.exchange/"
+  },
+  {
+    "name": "Base bridge",
+    "url": "https://docs.base.org/base-chain/network-information/ecosystem-bridges"
+  },
+  {
+    "name": "Bedrock Protocol",
+    "url": "https://docs.bedrock.technology/"
+  },
+  {
+    "name": "BENQI",
+    "url": "https://docs.benqi.fi/"
+  },
+  {
+    "name": "BingX",
+    "url": "https://bingx.com/en/support"
+  },
+  {
+    "name": "BitFi Protocol",
+    "url": "https://docs.bitfi.one/"
+  },
+  {
+    "name": "Bitfinex API",
+    "url": "https://docs.bitfinex.com/docs/introduction"
+  },
+  {
+    "name": "Bitget",
+    "url": "https://www.bitget.com/support"
+  },
+  {
+    "name": "Bitkub",
+    "url": "https://support.bitkub.com/"
+  },
+  {
+    "name": "Bittensor",
+    "url": "https://www.bittensor.com/docs"
+  },
+  {
+    "name": "Bitvavo",
+    "url": "https://docs.bitvavo.com/"
+  },
+  {
+    "name": "Cap Protocol",
+    "url": "https://docs.cap.app/"
+  },
+  {
+    "name": "Chainlink CCIP",
+    "url": "https://docs.chain.link/ccip"
+  },
+  {
+    "name": "CIAN",
+    "url": "https://docs.cian.app/"
+  },
+  {
+    "name": "Circle Bitcoin",
+    "url": "https://help.circle.com/support"
+  },
+  {
+    "name": "Clearstar",
+    "url": "https://www.clearstar.xyz/docs.html"
+  },
+  {
+    "name": "CoinDCX",
+    "url": "https://support.coindcx.com/"
+  },
+  {
+    "name": "Compound III",
+    "aliases": [
+      "Compound v3",
+      "Compound Finance"
+    ],
+    "url": "https://docs.compound.xyz/"
+  },
+  {
+    "name": "Concrete Finance",
+    "url": "https://docs.concrete.xyz/"
+  },
+  {
+    "name": "Convex Finance",
+    "url": "https://docs.convexfinance.com/convexfinance"
+  },
+  {
+    "name": "Crypto.com",
+    "url": "https://help.crypto.com/en/"
+  },
+  {
+    "name": "Curvance",
+    "url": "https://docs.curvance.com/app"
+  },
+  {
+    "name": "Curve Finance",
+    "aliases": [
+      "Curve DEX",
+      "Curve pools"
+    ],
+    "url": "https://docs.curve.finance/"
+  },
+  {
+    "name": "DeFi Saver",
+    "aliases": [
+      "DeFiSaver"
+    ],
+    "url": "https://help.defisaver.com/"
+  },
+  {
+    "name": "Deribit",
+    "url": "https://docs.deribit.com/"
+  },
+  {
+    "name": "Derive Protocol",
+    "url": "https://help.derive.xyz/en/"
+  },
+  {
+    "name": "Ethena",
+    "url": "https://docs.ethena.fi/"
+  },
+  {
+    "name": "Ether.fi",
+    "aliases": [
+      "Etherfi"
+    ],
+    "url": "https://etherfi.gitbook.io/etherfi"
+  },
+  {
+    "name": "Euler Finance",
+    "url": "https://docs.euler.finance/"
+  },
+  {
+    "name": "exSat",
+    "url": "https://docs.exsat.network/"
+  },
+  {
+    "name": "Falcon Finance",
+    "url": "https://docs.falcon.finance/"
+  },
+  {
+    "name": "Flare FAssets",
+    "url": "https://dev.flare.network/fassets/overview"
+  },
+  {
+    "name": "Fluid Protocol",
+    "aliases": [
+      "Fluid Lending",
+      "Fluid DEX"
+    ],
+    "url": "https://docs.fluid.io/"
+  },
+  {
+    "name": "Fraxtal",
+    "url": "https://docs.frax.com/"
+  },
+  {
+    "name": "Function FBTC",
+    "url": "https://docs.fbtc.com/"
+  },
+  {
+    "name": "Gauntlet",
+    "url": "https://docs.gauntlet.xyz/onboarding/index"
+  },
+  {
+    "name": "GMX",
+    "url": "https://docs.gmx.io/"
+  },
+  {
+    "name": "Gnosis Chain",
+    "aliases": [
+      "Gnosis bridge"
+    ],
+    "url": "https://docs.gnosischain.com/"
+  },
+  {
+    "name": "Grove Finance",
+    "url": "https://docs.grove.finance/"
+  },
+  {
+    "name": "Huma Finance",
+    "aliases": [
+      "Huma Protocol"
+    ],
+    "url": "https://docs.huma.finance/"
+  },
+  {
+    "name": "HyperLend",
+    "url": "https://docs.hyperlend.finance/"
+  },
+  {
+    "name": "Hyperliquid",
+    "url": "https://hyperliquid.gitbook.io/hyperliquid-docs"
+  },
+  {
+    "name": "Hyperunit",
+    "aliases": [
+      "Hyperliquid Unit"
+    ],
+    "url": "https://docs.hyperunit.xyz/"
+  },
+  {
+    "name": "Jito Liquid Staking",
+    "url": "https://www.jito.network/docs/jitosol/introduction-to-jito/"
+  },
+  {
+    "name": "Jupiter",
+    "aliases": [
+      "Jupiter Lend"
+    ],
+    "url": "https://support.jup.ag/"
+  },
+  {
+    "name": "JustLend",
+    "url": "https://docs.justlend.org/"
+  },
+  {
+    "name": "K3 Capital",
+    "url": "https://docs.k3.capital/"
+  },
+  {
+    "name": "Kamino",
+    "url": "https://docs.kamino.com/"
+  },
+  {
+    "name": "Kinetiq",
+    "url": "https://kinetiq.xyz/docs"
+  },
+  {
+    "name": "KPK",
+    "url": "https://docs.kpk.io/"
+  },
+  {
+    "name": "KuCoin",
+    "url": "https://www.kucoin.com/support"
+  },
+  {
+    "name": "Lagoon Finance",
+    "url": "https://docs.lagoon.finance/"
+  },
+  {
+    "name": "LayerZero",
+    "aliases": [
+      "Layer Zero"
+    ],
+    "url": "https://docs.layerzero.network/"
+  },
+  {
+    "name": "Lido",
+    "url": "https://help.lido.fi/en/"
+  },
+  {
+    "name": "Lighter Exchange",
+    "aliases": [
+      "Lighter bridge"
+    ],
+    "url": "https://docs.lighter.xyz/"
+  },
+  {
+    "name": "Liquid Collective",
+    "url": "https://docs.liquidcollective.io/v1"
+  },
+  {
+    "name": "Liquity V1",
+    "url": "https://docs.liquity.org/liquity-v1"
+  },
+  {
+    "name": "Lombard",
+    "url": "https://docs.lombard.finance/"
+  },
+  {
+    "name": "M0 Protocol",
+    "aliases": [
+      "M Zero"
+    ],
+    "url": "https://docs.m0.org/"
+  },
+  {
+    "name": "Mantle Network",
+    "url": "https://docs.mantle.xyz/network"
+  },
+  {
+    "name": "Maple Finance",
+    "aliases": [
+      "Maple Lending"
+    ],
+    "url": "https://docs.maple.finance/"
+  },
+  {
+    "name": "Marinade",
+    "aliases": [
+      "Marinade Finance"
+    ],
+    "url": "https://docs.marinade.finance/"
+  },
+  {
+    "name": "Mellow Protocol",
+    "url": "https://docs.mellow.finance/"
+  },
+  {
+    "name": "Merlin Chain",
+    "url": "https://docs.merlinchain.io/merlin-docs"
+  },
+  {
+    "name": "Meteora",
+    "url": "https://docs.meteora.ag/get-started"
+  },
+  {
+    "name": "mETH Protocol",
+    "url": "https://docs.mantle.xyz/meth"
+  },
+  {
+    "name": "Morpho",
+    "aliases": [
+      "Morpho Blue"
+    ],
+    "url": "https://docs.morpho.org/get-started/"
+  },
+  {
+    "name": "NEAR Intents",
+    "url": "https://docs.near-intents.org/"
+  },
+  {
+    "name": "NEAR Protocol",
+    "aliases": [
+      "NEAR bridge"
+    ],
+    "url": "https://docs.near.org/"
+  },
+  {
+    "name": "Nexus BTC",
+    "url": "https://www.bit.com/helpcenter"
+  },
+  {
+    "name": "Obol",
+    "url": "https://docs.obol.org/"
+  },
+  {
+    "name": "OKX",
+    "url": "https://www.okx.com/pt-br/help"
+  },
+  {
+    "name": "OlympusDAO",
+    "aliases": [
+      "Olympus DAO",
+      "Cooler Loans"
+    ],
+    "url": "https://docs.olympusdao.finance/"
+  },
+  {
+    "name": "OnRe Finance",
+    "url": "https://docs.onre.finance/"
+  },
+  {
+    "name": "Optimism bridge",
+    "url": "https://docs.optimism.io/"
+  },
+  {
+    "name": "Orca DEX",
+    "aliases": [
+      "Orca on Solana",
+      "Orca whirlpools"
+    ],
+    "url": "https://docs.orca.so/"
+  },
+  {
+    "name": "OSL Exchange",
+    "url": "https://www.osl.com/en/support"
+  },
+  {
+    "name": "PancakeSwap",
+    "url": "https://docs.pancake.xyz/"
+  },
+  {
+    "name": "Pendle",
+    "url": "https://docs.pendle.finance/"
+  },
+  {
+    "name": "Phantom",
+    "aliases": [
+      "Phantom wallet"
+    ],
+    "url": "https://help.phantom.com/"
+  },
+  {
+    "name": "Phemex",
+    "url": "https://phemex.com/help-center"
+  },
+  {
+    "name": "PinkSale",
+    "url": "https://docs.pinksale.finance/"
+  },
+  {
+    "name": "Poloniex API",
+    "url": "https://api-docs.poloniex.com/"
+  },
+  {
+    "name": "Polygon PoS",
+    "aliases": [
+      "Polygon bridge"
+    ],
+    "url": "https://docs.polygon.technology/"
+  },
+  {
+    "name": "Portal",
+    "url": "https://wormhole.com/docs/products/token-transfers/wrapped-token-transfers/portal/faqs/"
+  },
+  {
+    "name": "PumpSwap",
+    "url": "https://docs.pump.fun/"
+  },
+  {
+    "name": "R25",
+    "url": "https://docs.r25.xyz/docs"
+  },
+  {
+    "name": "Raydium",
+    "url": "https://docs.raydium.io/"
+  },
+  {
+    "name": "Re Protocol",
+    "url": "https://docs.re.xyz/"
+  },
+  {
+    "name": "Rhea Lend",
+    "url": "https://guide.rhea.finance/"
+  },
+  {
+    "name": "Rocket Pool",
+    "aliases": [
+      "Rocketpool"
+    ],
+    "url": "https://docs.rocketpool.net/"
+  },
+  {
+    "name": "Sanctum",
+    "url": "https://learn.sanctum.so/docs"
+  },
+  {
+    "name": "Saturn Credit",
+    "url": "https://saturncredit.gitbook.io/saturn-docs"
+  },
+  {
+    "name": "Sky Protocol",
+    "aliases": [
+      "Sky Lending"
+    ],
+    "url": "https://developers.skyeco.com/"
+  },
+  {
+    "name": "Solstice Finance",
+    "url": "https://docs.solstice.finance/"
+  },
+  {
+    "name": "SparkLend",
+    "aliases": [
+      "Spark Savings",
+      "Spark Liquidity Layer",
+      "Spark Protocol"
+    ],
+    "url": "https://docs.spark.finance/"
+  },
+  {
+    "name": "SSV Network",
+    "aliases": [
+      "SSV staking"
+    ],
+    "url": "https://docs.ssv.network/ssv-staking/"
+  },
+  {
+    "name": "Stacks blockchain",
+    "url": "https://docs.stacks.co/"
+  },
+  {
+    "name": "Stacks sBTC",
+    "url": "https://docs.stacks.co/more-guides/sbtc"
+  },
+  {
+    "name": "Stake DAO",
+    "aliases": [
+      "StakeDAO"
+    ],
+    "url": "https://docs.stakedao.org/"
+  },
+  {
+    "name": "StakeWise",
+    "url": "https://docs.stakewise.io/"
+  },
+  {
+    "name": "Suilend",
+    "url": "https://docs.suilend.fi/"
+  },
+  {
+    "name": "SUNSwap V2",
+    "url": "https://docs.sun.io/"
+  },
+  {
+    "name": "SwissBorg",
+    "url": "https://docs.swissborg.com/"
+  },
+  {
+    "name": "Symbiotic Protocol",
+    "url": "https://docs.symbiotic.fi/get-started"
+  },
+  {
+    "name": "Threshold tBTC",
+    "aliases": [
+      "tBTC"
+    ],
+    "url": "https://docs.threshold.network/"
+  },
+  {
+    "name": "Tonstakers",
+    "url": "https://tonstakers.com/faq/en/category/ton-staking"
+  },
+  {
+    "name": "Tydro",
+    "url": "https://docs.tydro.com/"
+  },
+  {
+    "name": "Uniswap",
+    "aliases": [
+      "Uni swap"
+    ],
+    "url": "https://developers.uniswap.org/docs"
+  },
+  {
+    "name": "Upshift Finance",
+    "url": "https://docs.upshift.finance/"
+  },
+  {
+    "name": "USD.AI",
+    "url": "https://docs.usd.ai/"
+  },
+  {
+    "name": "USDD",
+    "url": "https://docs.usdd.io/"
+  },
+  {
+    "name": "USDT0",
+    "aliases": [
+      "USDT Zero"
+    ],
+    "url": "https://docs.usdt0.to/"
+  },
+  {
+    "name": "Valantis",
+    "url": "https://docs.valantis.xyz/"
+  },
+  {
+    "name": "Veda Protocol",
+    "url": "https://docs.veda.tech/"
+  },
+  {
+    "name": "Venus Protocol",
+    "url": "https://docs-v4.venus.io/"
+  },
+  {
+    "name": "WEEX",
+    "url": "https://www.weex.com/help"
+  },
+  {
+    "name": "World Chain",
+    "url": "https://docs.world.org/"
+  },
+  {
+    "name": "Wrapped Bitcoin",
+    "aliases": [
+      "WBTC"
+    ],
+    "url": "https://docs.wbtc.network/"
+  },
+  {
+    "name": "Yearn",
+    "aliases": [
+      "Yearn Finance"
+    ],
+    "url": "https://docs.yearn.fi/"
+  }
+]

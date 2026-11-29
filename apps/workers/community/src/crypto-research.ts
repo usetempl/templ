@@ -1,3 +1,4 @@
+import { protocolDocs } from "@templ/chat/crypto-help-links";
 import { REDACTION_MARKERS } from "@templ/chat/support-safety";
 import { CRYPTO_SUPPORT_WORKSPACE } from "./crypto-support";
 import { fetchPage, type IngestDependencies } from "./knowledge-ingest";
@@ -12,6 +13,11 @@ import {
 
 // A source is read only when the question names it. Wallets, gas, staking and
 // rollups exist on many chains, so those words name no source.
+const protocolDirectories: [RegExp, string][] = [
+  [/\baave\b/i, "https://aave.com/sitemap.xml"],
+  [/\buniswap\b/i, "https://developers.uniswap.org/llms.txt"],
+  [/\bmorpho\b/i, "https://docs.morpho.org/llms.txt"],
+];
 const directories: [RegExp, string][] = [
   [
     /\b(bitcoin|btc|satoshis?|sats|lightning (?:network|invoices?|channels?))\b/i,
@@ -31,9 +37,6 @@ const directories: [RegExp, string][] = [
     /\bBase (?:[Cc]hain|[Nn]etwork|L2)\b|\b(?:[Oo]n|[Tt]o|[Ff]rom|[Oo]nto|[Ii]nto|[Vv]ia|[Ff]or|[Ww]ith) Base\b(?! [Ff]ees?\b| [Ll]ayer\b)/,
     "https://docs.base.org/llms.txt",
   ],
-  [/\baave\b/i, "https://aave.com/sitemap.xml"],
-  [/\buniswap\b/i, "https://developers.uniswap.org/llms.txt"],
-  [/\bmorpho\b/i, "https://docs.morpho.org/llms.txt"],
   [
     /\b(gnosis safe|safe multisig|safe smart account)\b/i,
     "https://docs.safe.global/llms.txt",
@@ -193,6 +196,22 @@ export function selectResearchPage(
   return bestScore >= needed && !tied ? best : undefined;
 }
 
+function words(value: string) {
+  return value.normalize("NFKC").toLowerCase().match(/[a-z0-9]+/g)?.join(" ") ?? "";
+}
+
+const namedDocs = protocolDocs.map((page: { name: string; aliases?: string[]; url: string }) => ({
+  url: page.url,
+  names: [page.name, ...(page.aliases ?? [])].map(name => " " + words(name) + " "),
+}));
+
+function protocolIn(question: string) {
+  const text = " " + words(question) + " ";
+  const matches = namedDocs.filter(page => page.names.some(name => text.includes(name)));
+  if (matches.length > 1) return null;
+  return matches[0]?.url;
+}
+
 export async function researchCryptoDocs(
   db: KnowledgeDb,
   room: string,
@@ -201,11 +220,15 @@ export async function researchCryptoDocs(
   dependencies: IngestDependencies = {},
 ) {
   if (room !== "room:" + CRYPTO_SUPPORT_WORKSPACE) return;
-  const directory = directories.find(([pattern]) =>
-    pattern.test(question),
-  )?.[1];
-  // Without a topic word no page can match, so nothing is reserved or fetched.
-  if (!directory || !topicTerms(question).length) return;
+  const protocol = protocolIn(question);
+  if (protocol === null) return;
+  const exists = (url: string) =>
+    db.sql.exec("SELECT id FROM kb_sources WHERE url = ?", url).toArray().length > 0;
+  const namedGuide = protocolDirectories.find(([pattern]) => pattern.test(question))?.[1];
+  const direct = namedGuide ? undefined : protocol;
+  const directory = namedGuide ?? directories.find(([pattern]) => pattern.test(question))?.[1];
+  if (!direct && (!directory || !topicTerms(question).length)) return;
+  if (direct && exists(direct)) return;
   const hour = Math.floor(now / 3_600_000);
   const key = "crypto.research.hour";
   const reserved = db.transaction(() => {
@@ -219,34 +242,22 @@ export async function researchCryptoDocs(
     return true;
   });
   if (!reserved) return;
-  const index = await safeFetch(
-    directory,
-    {
-      maxBytes: 750_000,
-      timeoutMs: 3500,
-      maxRedirects: 1,
-      sameHost: true,
-      allowQuery: false,
-    },
-    dependencies,
-  );
-  if (index.status !== 200) return;
-  const url = selectResearchPage(
-    directory,
-    new TextDecoder().decode(index.body),
-    question,
-  );
-  if (!url) return;
-  const existing = () =>
-    db.sql.exec("SELECT id FROM kb_sources WHERE url = ?", url).toArray()[0];
-  // Existing pages follow their owner's visibility, edits and refresh schedule.
-  if (existing()) return;
-  const page = await fetchPage(url, null, dependencies, false, false, true);
+  let url = direct;
+  if (!url && directory) {
+    const index = await safeFetch(directory, {
+      maxBytes: 750_000, timeoutMs: 3500, maxRedirects: 1, sameHost: true, allowQuery: false,
+    }, dependencies);
+    if (index.status === 200)
+      url = selectResearchPage(directory, new TextDecoder().decode(index.body), question);
+  }
+  if (!url || exists(url)) return;
+  const sourceUrl = url;
+  const page = await fetchPage(url, null, dependencies, false, false, url === protocol ? "exact" : true);
   if (page.kind !== "text") return;
   const sha256 = await sha256Hex(page.text);
   db.transaction(() => {
-    if (existing()) return;
-    const source = addSource(db, { kind: "doc", url }, now);
+    if (exists(sourceUrl)) return;
+    const source = addSource(db, { kind: "doc", url: sourceUrl }, now);
     recordFetch(db, source.id, { ...page, sha256 }, now);
   });
 }

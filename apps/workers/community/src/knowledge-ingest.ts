@@ -180,7 +180,7 @@ export async function fetchPage(
   dependencies: IngestDependencies = {},
   includeBrand = false,
   findSuggestion = false,
-  sameHost = false,
+  sameHost: boolean | "exact" = false,
 ): Promise<PageFetch> {
   try {
     const response = await fetchWebsiteAsset(
@@ -188,8 +188,8 @@ export async function fetchPage(
       {
         maxBytes: KNOWLEDGE_LIMITS.pageBytes,
         timeoutMs: 10_000,
-        maxRedirects: 3,
-        sameHost,
+        maxRedirects: sameHost === "exact" ? 0 : 3,
+        sameHost: Boolean(sameHost),
         allowQuery: false,
         headers: {
           accept: "text/html, text/markdown, text/plain",

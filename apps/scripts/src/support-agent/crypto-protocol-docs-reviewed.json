@@ -1,0 +1,1929 @@
+[
+  {
+    "name": "Aave",
+    "url": "https://aave.com/help",
+    "proof": "https://aave.com/",
+    "listings": [
+      [
+        "1599",
+        "aave-v3",
+        "aave.com"
+      ],
+      [
+        "7594",
+        "aave-v4",
+        "aave.com"
+      ],
+      [
+        "7106",
+        "aave-horizon-rwa",
+        "app.aave.com"
+      ]
+    ],
+    "title": "Help & Support | Aave",
+    "aliases": [
+      "Aave V3",
+      "Aave V4"
+    ]
+  },
+  {
+    "name": "Aera Finance",
+    "url": "https://docs.aera.finance/",
+    "proof": "https://www.aera.finance/",
+    "listings": [
+      [
+        "6387",
+        "aera-v3",
+        "www.aera.finance"
+      ]
+    ],
+    "title": "Overview | Aera"
+  },
+  {
+    "name": "Aero DEX",
+    "url": "https://app.aero.xyz/docs/",
+    "proof": "https://aero.xyz/",
+    "listings": [
+      [
+        "8691",
+        "aero-slipstream",
+        "aero.xyz"
+      ]
+    ],
+    "title": "About Aero | Aero Docs",
+    "aliases": [
+      "Aerodrome"
+    ]
+  },
+  {
+    "name": "Arbitrum bridge",
+    "url": "https://docs.arbitrum.io/",
+    "proof": "https://github.com/OffchainLabs/arbitrum-docs",
+    "listings": [
+      [
+        "3777",
+        "arbitrum-bridge",
+        "portal.arbitrum.io"
+      ]
+    ],
+    "title": "Arbitrum documentation"
+  },
+  {
+    "name": "Aster DEX",
+    "url": "https://docs.asterdex.com/",
+    "proof": "https://docs.asterdex.com/",
+    "listings": [
+      [
+        "4847",
+        "aster-bridge",
+        "www.asterdex.com"
+      ],
+      [
+        "5386",
+        "aster-usdf",
+        "www.asterdex.com"
+      ]
+    ],
+    "title": "What is Aster? | Aster"
+  },
+  {
+    "name": "Avalanche Core",
+    "url": "https://support.core.app/en/",
+    "proof": "https://support.core.app/en/",
+    "listings": [
+      [
+        "3779",
+        "avalanche-core-bridge",
+        "core.app"
+      ]
+    ],
+    "title": "Home | Core Support"
+  },
+  {
+    "name": "Avalon Labs",
+    "url": "https://docs.avalonfinance.xyz/",
+    "proof": "https://app.avalonfinance.xyz/",
+    "listings": [
+      [
+        "7421",
+        "avalon-superearn",
+        "app.avalonfinance.xyz"
+      ]
+    ],
+    "title": "Introduction to Avalon Labs | Avalon Labs Documentation"
+  },
+  {
+    "name": "Axelar",
+    "url": "https://docs.axelar.dev/infrastructure",
+    "proof": "https://axelar.network/",
+    "listings": [
+      [
+        "2237",
+        "axelar",
+        "axelar.network"
+      ]
+    ],
+    "title": "Overview | Infrastructure | Axelar Docs"
+  },
+  {
+    "name": "B Squared Network",
+    "url": "https://docs.bsquared.network/",
+    "proof": "https://www.bsquared.network/",
+    "listings": [
+      [
+        "4559",
+        "hive-protocol",
+        "hive.bsquared.network"
+      ]
+    ],
+    "title": "B² Network"
+  },
+  {
+    "name": "b14g",
+    "url": "https://docs.b14g.xyz/",
+    "proof": "https://docs.b14g.xyz/",
+    "listings": [
+      [
+        "5541",
+        "b14g",
+        "www.b14g.xyz"
+      ]
+    ],
+    "title": "Introduction | b14g - Bitcoin dual-staking layer"
+  },
+  {
+    "name": "Babylon Labs",
+    "url": "https://docs.babylonlabs.io/",
+    "proof": "https://babylonlabs.io/",
+    "listings": [
+      [
+        "5258",
+        "babylon-protocol",
+        "babylonlabs.io"
+      ]
+    ],
+    "title": "Babylon Labs Documentation | Babylon Docs"
+  },
+  {
+    "name": "Backpack Exchange",
+    "url": "https://support.backpack.exchange/",
+    "proof": "https://backpack.exchange/",
+    "listings": [
+      [
+        "4266",
+        "backpack",
+        "backpack.exchange"
+      ]
+    ],
+    "title": "Start Here | Backpack Exchange"
+  },
+  {
+    "name": "Base bridge",
+    "url": "https://docs.base.org/base-chain/network-information/ecosystem-bridges",
+    "proof": "https://docs.base.org/",
+    "listings": [
+      [
+        "3780",
+        "base-bridge",
+        "docs.base.org"
+      ]
+    ],
+    "title": "Bridge to Base - Base Documentation"
+  },
+  {
+    "name": "Bedrock Protocol",
+    "url": "https://docs.bedrock.technology/",
+    "proof": "https://bedrock.technology/",
+    "listings": [
+      [
+        "5295",
+        "bedrock-unibtc",
+        "app.bedrock.technology"
+      ]
+    ],
+    "title": "Bedrock 2.0 | Bedrock 2.0 - Bitcoin Yield Engine"
+  },
+  {
+    "name": "BENQI",
+    "url": "https://docs.benqi.fi/",
+    "proof": "https://docs.benqi.fi/",
+    "listings": [
+      [
+        "1427",
+        "benqi-staked-avax",
+        "app.benqi.fi"
+      ]
+    ],
+    "title": "Introduction to BENQI | BENQI"
+  },
+  {
+    "name": "BingX",
+    "url": "https://bingx.com/en/support",
+    "proof": "https://bingx.com/en/support",
+    "listings": [
+      [
+        "4859",
+        "bingx",
+        "bingx.com"
+      ]
+    ],
+    "title": "BingX Customer Support Center | Help Center & Contact Assistance"
+  },
+  {
+    "name": "BitFi Protocol",
+    "url": "https://docs.bitfi.one/",
+    "proof": "https://www.bitfi.one/",
+    "listings": [
+      [
+        "5785",
+        "bitfi-basis",
+        "www.bitfi.one"
+      ]
+    ],
+    "title": "Welcome to BitFi | BitFi Docs"
+  },
+  {
+    "name": "Bitfinex API",
+    "url": "https://docs.bitfinex.com/docs/introduction",
+    "proof": "https://docs.bitfinex.com/docs/introduction",
+    "listings": [
+      [
+        "2275",
+        "bitfinex",
+        "www.bitfinex.com"
+      ]
+    ],
+    "title": "Introduction"
+  },
+  {
+    "name": "Bitget",
+    "url": "https://www.bitget.com/support",
+    "proof": "https://www.bitget.com/",
+    "listings": [
+      [
+        "2352",
+        "bitget",
+        "www.bitget.com"
+      ]
+    ],
+    "title": "Bitget Support Center | 24/7 Support Services"
+  },
+  {
+    "name": "Bitkub",
+    "url": "https://support.bitkub.com/",
+    "proof": "https://support.bitkub.com/",
+    "listings": [
+      [
+        "5517",
+        "bitkub",
+        "www.bitkub.com"
+      ]
+    ],
+    "title": "Bitkub Support"
+  },
+  {
+    "name": "Bittensor",
+    "url": "https://www.bittensor.com/docs",
+    "proof": "https://bittensor.com/",
+    "listings": [
+      [
+        "8693",
+        "bittensor-dtao",
+        "bittensor.com"
+      ]
+    ],
+    "title": "Bittensor Documentation — Bittensor Docs"
+  },
+  {
+    "name": "Bitvavo",
+    "url": "https://docs.bitvavo.com/",
+    "proof": "https://docs.bitvavo.com/",
+    "listings": [
+      [
+        "7576",
+        "bitvavo",
+        "bitvavo.com"
+      ]
+    ],
+    "title": "Crypto trading made simple | Bitvavo API Docs"
+  },
+  {
+    "name": "Cap Protocol",
+    "url": "https://docs.cap.app/",
+    "proof": "https://docs.cap.app/",
+    "listings": [
+      [
+        "6579",
+        "cap",
+        "cap.app"
+      ]
+    ],
+    "title": "Introduction | cap"
+  },
+  {
+    "name": "Chainlink CCIP",
+    "url": "https://docs.chain.link/ccip",
+    "proof": "https://chain.link/",
+    "listings": [
+      [
+        "7973",
+        "ccip",
+        "chain.link"
+      ]
+    ],
+    "title": "Chainlink CCIP - Cross-Chain Interoperability Protocol | Chainlink Documentation"
+  },
+  {
+    "name": "CIAN",
+    "url": "https://docs.cian.app/",
+    "proof": "https://cian.app/assets/js/BE6pi1gH.js",
+    "listings": [
+      [
+        "5376",
+        "cian-yield-layer",
+        "yieldlayer.cian.app"
+      ]
+    ],
+    "title": "CIAN Documentation | CIAN"
+  },
+  {
+    "name": "Circle Bitcoin",
+    "url": "https://help.circle.com/support",
+    "proof": "https://help.circle.com/support",
+    "listings": [
+      [
+        "8014",
+        "circle-bitcoin",
+        "www.circle.com"
+      ]
+    ],
+    "title": "Circle Help Center - Support"
+  },
+  {
+    "name": "Clearstar",
+    "url": "https://www.clearstar.xyz/docs.html",
+    "proof": "https://clearstar.xyz/",
+    "listings": [
+      [
+        "6199",
+        "clearstar",
+        "clearstar.xyz"
+      ]
+    ],
+    "title": "APB Methodology | Clearstar Labs"
+  },
+  {
+    "name": "CoinDCX",
+    "url": "https://support.coindcx.com/",
+    "proof": "https://support.coindcx.com/",
+    "listings": [
+      [
+        "4042",
+        "coindcx",
+        "coindcx.com"
+      ]
+    ],
+    "title": "Help & Support"
+  },
+  {
+    "name": "Compound III",
+    "url": "https://docs.compound.xyz/",
+    "proof": "https://www.compound.xyz/",
+    "listings": [
+      [
+        "2088",
+        "compound-v3",
+        "www.compound.xyz"
+      ]
+    ],
+    "title": "Compound III Documentation",
+    "aliases": [
+      "Compound v3",
+      "Compound Finance"
+    ]
+  },
+  {
+    "name": "Concrete Finance",
+    "url": "https://docs.concrete.xyz/",
+    "proof": "https://app.concrete.xyz/",
+    "listings": [
+      [
+        "5751",
+        "concrete",
+        "app.concrete.xyz"
+      ]
+    ],
+    "title": "Concrete Docs"
+  },
+  {
+    "name": "Convex Finance",
+    "url": "https://docs.convexfinance.com/convexfinance",
+    "proof": "https://www.convexfinance.com/",
+    "listings": [
+      [
+        "319",
+        "convex-finance",
+        "www.convexfinance.com"
+      ]
+    ],
+    "title": "Welcome to Convex Finance | ConvexFinance"
+  },
+  {
+    "name": "Crypto.com",
+    "url": "https://help.crypto.com/en/",
+    "proof": "https://help.crypto.com/en/",
+    "listings": [
+      [
+        "2270",
+        "crypto-com",
+        "crypto.com"
+      ]
+    ],
+    "title": "Home | Crypto.com Help Center"
+  },
+  {
+    "name": "Curvance",
+    "url": "https://docs.curvance.com/app",
+    "proof": "https://curvance.com/",
+    "listings": [
+      [
+        "7053",
+        "curvance",
+        "app.curvance.com"
+      ]
+    ],
+    "title": "Click Less, Earn More | Curvance"
+  },
+  {
+    "name": "Curve Finance",
+    "url": "https://docs.curve.finance/",
+    "proof": "https://github.com/curvefi/scrvusd",
+    "listings": [
+      [
+        "3",
+        "curve-dex",
+        "curve.finance"
+      ]
+    ],
+    "title": "Curve Knowledge Hub",
+    "aliases": [
+      "Curve DEX",
+      "Curve pools"
+    ]
+  },
+  {
+    "name": "DeFi Saver",
+    "url": "https://help.defisaver.com/",
+    "proof": "https://defisaver.com/",
+    "listings": [
+      [
+        "177",
+        "defi-saver-asset-management",
+        "defisaver.com"
+      ]
+    ],
+    "title": "Welcome to the DeFi Saver Knowledge Base | DeFi Saver Knowledge Base",
+    "aliases": [
+      "DeFiSaver"
+    ]
+  },
+  {
+    "name": "Deribit",
+    "url": "https://docs.deribit.com/",
+    "proof": "https://docs.deribit.com/",
+    "listings": [
+      [
+        "2273",
+        "deribit",
+        "www.deribit.com"
+      ]
+    ],
+    "title": "Deribit API Documentation - Cryptocurrency Derivatives Trading API"
+  },
+  {
+    "name": "Derive Protocol",
+    "url": "https://help.derive.xyz/en/",
+    "proof": "https://derive.xyz/",
+    "listings": [
+      [
+        "8931",
+        "derive-v3-options",
+        "app.derive.xyz"
+      ]
+    ],
+    "title": "Home | Derive Help Center"
+  },
+  {
+    "name": "Ethena",
+    "url": "https://docs.ethena.fi/",
+    "proof": "https://www.app.ethena.fi/",
+    "listings": [
+      [
+        "4133",
+        "ethena-usde",
+        "www.app.ethena.fi"
+      ]
+    ],
+    "title": "Ethena Overview | Ethena"
+  },
+  {
+    "name": "Ether.fi",
+    "url": "https://etherfi.gitbook.io/etherfi",
+    "proof": "https://github.com/etherfi-protocol",
+    "listings": [
+      [
+        "2626",
+        "ether.fi-stake",
+        "www.ether.fi"
+      ],
+      [
+        "6372",
+        "etherfi-borrowing-market",
+        "www.ether.fi"
+      ],
+      [
+        "4429",
+        "ether.fi-liquid",
+        "www.ether.fi"
+      ],
+      [
+        "6373",
+        "etherfi-cash-liquid",
+        "www.ether.fi"
+      ]
+    ],
+    "title": "Welcome to ether.fi | ether.fi",
+    "aliases": [
+      "Etherfi"
+    ]
+  },
+  {
+    "name": "Euler Finance",
+    "url": "https://docs.euler.finance/",
+    "proof": "https://www.euler.finance/",
+    "listings": [
+      [
+        "5044",
+        "euler-v2",
+        "www.euler.finance"
+      ]
+    ],
+    "title": "Euler – Euler Docs"
+  },
+  {
+    "name": "exSat",
+    "url": "https://docs.exsat.network/",
+    "proof": "https://exsat.network/app/assets/index-CV0_Q-zh.js",
+    "listings": [
+      [
+        "5316",
+        "exsat-staking-btc",
+        "exsat.network"
+      ]
+    ],
+    "title": "Important Links | exSat Network"
+  },
+  {
+    "name": "Falcon Finance",
+    "url": "https://docs.falcon.finance/",
+    "proof": "https://falcon.finance/",
+    "listings": [
+      [
+        "6790",
+        "falcon-finance",
+        "app.falcon.finance"
+      ]
+    ],
+    "title": "Falcon Finance Docs"
+  },
+  {
+    "name": "Flare FAssets",
+    "url": "https://dev.flare.network/fassets/overview",
+    "proof": "https://au.cc/",
+    "listings": [
+      [
+        "6772",
+        "fassets",
+        "fassets.au.cc"
+      ]
+    ],
+    "title": "FAssets | Flare Developer Hub"
+  },
+  {
+    "name": "Fluid Protocol",
+    "url": "https://docs.fluid.io/",
+    "proof": "https://www.fluid.io/",
+    "listings": [
+      [
+        "4167",
+        "fluid-lending",
+        "www.fluid.io"
+      ],
+      [
+        "5317",
+        "fluid-dex",
+        "www.fluid.io"
+      ],
+      [
+        "4742",
+        "fluid-lite",
+        "www.fluid.io"
+      ]
+    ],
+    "title": "Contracts Overview | Fluid Technical Docs",
+    "aliases": [
+      "Fluid Lending",
+      "Fluid DEX"
+    ]
+  },
+  {
+    "name": "Fraxtal",
+    "url": "https://docs.frax.com/",
+    "proof": "https://frax.com/assets/index-CDl-aqbJ.js",
+    "listings": [
+      [
+        "5694",
+        "fraxtal",
+        "frax.com"
+      ]
+    ],
+    "title": "Frax Docs | Fraxtal Docs"
+  },
+  {
+    "name": "Function FBTC",
+    "url": "https://docs.fbtc.com/",
+    "proof": "https://www.fxn.xyz/",
+    "listings": [
+      [
+        "4947",
+        "function-fbtc",
+        "www.fxn.xyz"
+      ]
+    ],
+    "title": "Overview | FBTC"
+  },
+  {
+    "name": "Gauntlet",
+    "url": "https://docs.gauntlet.xyz/onboarding/index",
+    "proof": "https://www.gauntlet.xyz/",
+    "listings": [
+      [
+        "6202",
+        "gauntlet",
+        "www.gauntlet.xyz"
+      ]
+    ],
+    "title": "Overview - Gauntlet Docs"
+  },
+  {
+    "name": "GMX",
+    "url": "https://docs.gmx.io/",
+    "proof": "https://gmx.io/",
+    "listings": [
+      [
+        "3365",
+        "gmx-evm",
+        "gmx.io"
+      ]
+    ],
+    "title": "GMX | GMX Docs"
+  },
+  {
+    "name": "Gnosis Chain",
+    "url": "https://docs.gnosischain.com/",
+    "proof": "https://www.gnosis.io/",
+    "listings": [
+      [
+        "129",
+        "xdai-stake-bridge",
+        "www.gnosis.io"
+      ]
+    ],
+    "title": "Gnosis Chain",
+    "aliases": [
+      "Gnosis bridge"
+    ]
+  },
+  {
+    "name": "Grove Finance",
+    "url": "https://docs.grove.finance/",
+    "proof": "https://data.grove.finance/",
+    "listings": [
+      [
+        "7583",
+        "grove-finance",
+        "data.grove.finance"
+      ]
+    ],
+    "title": "Grove Docs"
+  },
+  {
+    "name": "Huma Finance",
+    "url": "https://docs.huma.finance/",
+    "proof": "https://huma.finance/",
+    "listings": [
+      [
+        "7930",
+        "huma",
+        "app.huma.finance"
+      ]
+    ],
+    "title": "ABOUT HUMA | Huma",
+    "aliases": [
+      "Huma Protocol"
+    ]
+  },
+  {
+    "name": "HyperLend",
+    "url": "https://docs.hyperlend.finance/",
+    "proof": "https://hyperlend.finance/assets/index-047IZ7ZW.js",
+    "listings": [
+      [
+        "5940",
+        "hyperlend-pooled",
+        "app.hyperlend.finance"
+      ]
+    ],
+    "title": "HyperLend"
+  },
+  {
+    "name": "Hyperliquid",
+    "url": "https://hyperliquid.gitbook.io/hyperliquid-docs",
+    "proof": "https://hyperliquid.xyz/",
+    "listings": [
+      [
+        "4481",
+        "hyperliquid-bridge",
+        "app.hyperliquid.xyz"
+      ],
+      [
+        "9180",
+        "hyperliquid-earn",
+        "app.hyperliquid.xyz"
+      ],
+      [
+        "5448",
+        "hyperliquid-hlp",
+        "app.hyperliquid.xyz"
+      ],
+      [
+        "5761",
+        "hyperliquid-spot-orderbook",
+        "app.hyperliquid.xyz"
+      ]
+    ],
+    "title": "About Hyperliquid | Hyperliquid Docs"
+  },
+  {
+    "name": "Hyperunit",
+    "url": "https://docs.hyperunit.xyz/",
+    "proof": "https://hyperunit.xyz/",
+    "listings": [
+      [
+        "5788",
+        "unit",
+        "hyperunit.xyz"
+      ]
+    ],
+    "title": "About Unit – Unit Docs",
+    "aliases": [
+      "Hyperliquid Unit"
+    ]
+  },
+  {
+    "name": "Jito Liquid Staking",
+    "url": "https://www.jito.network/docs/jitosol/introduction-to-jito/",
+    "proof": "https://www.jito.network/docs/",
+    "listings": [
+      [
+        "2308",
+        "jito-liquid-staking",
+        "jito.network"
+      ]
+    ],
+    "title": "Introduction to Jito | Jito Foundation"
+  },
+  {
+    "name": "Jupiter",
+    "url": "https://support.jup.ag/",
+    "proof": "https://jup.ag/",
+    "listings": [
+      [
+        "6600",
+        "jupiter-lend",
+        "jup.ag"
+      ],
+      [
+        "4077",
+        "jupiter-perpetual-exchange",
+        "jup.ag"
+      ],
+      [
+        "4996",
+        "jupiter-staked-sol",
+        "jup.ag"
+      ]
+    ],
+    "title": "Jupiter Support Hub",
+    "aliases": [
+      "Jupiter Lend"
+    ]
+  },
+  {
+    "name": "JustLend",
+    "url": "https://docs.justlend.org/",
+    "proof": "https://docs.justlend.org/",
+    "listings": [
+      [
+        "8727",
+        "justlend-strx",
+        "app.justlend.org"
+      ],
+      [
+        "494",
+        "justlend-v1",
+        "justlend.org"
+      ]
+    ],
+    "title": "JustLend DAO Documentation - JustLend Documentation"
+  },
+  {
+    "name": "K3 Capital",
+    "url": "https://docs.k3.capital/",
+    "proof": "https://docs.k3.capital/",
+    "listings": [
+      [
+        "6205",
+        "k3-capital",
+        "k3.capital"
+      ]
+    ],
+    "title": "K3 Documentation"
+  },
+  {
+    "name": "Kamino",
+    "url": "https://docs.kamino.com/",
+    "proof": "https://kamino.com/",
+    "listings": [
+      [
+        "3770",
+        "kamino-lend",
+        "kamino.com"
+      ]
+    ],
+    "title": "Overview - Kamino Docs"
+  },
+  {
+    "name": "Kinetiq",
+    "url": "https://kinetiq.xyz/docs",
+    "proof": "https://kinetiq.xyz/",
+    "listings": [
+      [
+        "6447",
+        "kinetiq-khype",
+        "kinetiq.xyz"
+      ]
+    ],
+    "title": "Introduction to Kinetiq | Docs | Kinetiq"
+  },
+  {
+    "name": "KPK",
+    "url": "https://docs.kpk.io/",
+    "proof": "https://docs.kpk.io/",
+    "listings": [
+      [
+        "4146",
+        "kpk",
+        "kpk.io"
+      ]
+    ],
+    "title": "KPK Docs | Documentation"
+  },
+  {
+    "name": "KuCoin",
+    "url": "https://www.kucoin.com/support",
+    "proof": "https://www.kucoin.com/",
+    "listings": [
+      [
+        "2274",
+        "kucoin",
+        "www.kucoin.com"
+      ]
+    ],
+    "title": "KuCoin Help Center - Get 24/7 Customer Service from KuCoin Support Team"
+  },
+  {
+    "name": "Lagoon Finance",
+    "url": "https://docs.lagoon.finance/",
+    "proof": "https://lagoon.finance/",
+    "listings": [
+      [
+        "5547",
+        "lagoon",
+        "lagoon.finance"
+      ]
+    ],
+    "title": "What is Lagoon? | Lagoon"
+  },
+  {
+    "name": "LayerZero",
+    "url": "https://docs.layerzero.network/",
+    "proof": "https://layerzero.network/",
+    "listings": [
+      [
+        "4867",
+        "layerzero-v2",
+        "layerzero.network"
+      ]
+    ],
+    "title": "Introduction - LayerZero",
+    "aliases": [
+      "Layer Zero"
+    ]
+  },
+  {
+    "name": "Lido",
+    "url": "https://help.lido.fi/en/",
+    "proof": "https://lido.fi/",
+    "listings": [
+      [
+        "182",
+        "lido",
+        "lido.fi"
+      ]
+    ],
+    "title": "Home | Lido: Help"
+  },
+  {
+    "name": "Lighter Exchange",
+    "url": "https://docs.lighter.xyz/",
+    "proof": "https://lighter.xyz/",
+    "listings": [
+      [
+        "6042",
+        "lighter-bridge",
+        "app.lighter.xyz"
+      ]
+    ],
+    "title": "Introduction | Lighter Docs",
+    "aliases": [
+      "Lighter bridge"
+    ]
+  },
+  {
+    "name": "Liquid Collective",
+    "url": "https://docs.liquidcollective.io/v1",
+    "proof": "https://liquidcollective.io/",
+    "listings": [
+      [
+        "3391",
+        "liquid-collective",
+        "liquidcollective.io"
+      ]
+    ],
+    "title": "What is Liquid Collective? | Liquid Collective"
+  },
+  {
+    "name": "Liquity V1",
+    "url": "https://docs.liquity.org/liquity-v1",
+    "proof": "https://www.liquity.org/",
+    "listings": [
+      [
+        "270",
+        "liquity-v1",
+        "www.liquity.org"
+      ]
+    ],
+    "title": "Official Liquity Documentation | Docs V1 | Liquity Docs"
+  },
+  {
+    "name": "Lombard",
+    "url": "https://docs.lombard.finance/",
+    "proof": "https://www.lombard.finance/",
+    "listings": [
+      [
+        "5097",
+        "lombard-lbtc",
+        "www.lombard.finance"
+      ],
+      [
+        "6974",
+        "lombard-btc.b",
+        "www.lombard.finance"
+      ]
+    ],
+    "title": "Lombard, The Bitcoin Finance Protocol"
+  },
+  {
+    "name": "M0 Protocol",
+    "url": "https://docs.m0.org/",
+    "proof": "https://www.m0.org/",
+    "listings": [
+      [
+        "5241",
+        "m0",
+        "www.m0.org"
+      ]
+    ],
+    "title": "M0 Developer Docs | Modular Stablecoin Infrastructure",
+    "aliases": [
+      "M Zero"
+    ]
+  },
+  {
+    "name": "Mantle Network",
+    "url": "https://docs.mantle.xyz/network",
+    "proof": "https://mantle.xyz/",
+    "listings": [
+      [
+        "3782",
+        "mantle-bridge",
+        "app.mantle.xyz"
+      ]
+    ],
+    "title": "Overviews | Network"
+  },
+  {
+    "name": "Maple Finance",
+    "url": "https://docs.maple.finance/",
+    "proof": "https://www.maple.finance/",
+    "listings": [
+      [
+        "587",
+        "maple",
+        "www.maple.finance"
+      ]
+    ],
+    "title": "Welcome to Maple | Maple",
+    "aliases": [
+      "Maple Lending"
+    ]
+  },
+  {
+    "name": "Marinade",
+    "url": "https://docs.marinade.finance/",
+    "proof": "https://marinade.finance/",
+    "listings": [
+      [
+        "3672",
+        "marinade-native",
+        "app.marinade.finance"
+      ],
+      [
+        "484",
+        "marinade-liquid-staking",
+        "marinade.finance"
+      ]
+    ],
+    "title": "Marinade Docs",
+    "aliases": [
+      "Marinade Finance"
+    ]
+  },
+  {
+    "name": "Mellow Protocol",
+    "url": "https://docs.mellow.finance/",
+    "proof": "https://mellow.finance/",
+    "listings": [
+      [
+        "7330",
+        "mellow-core",
+        "app.mellow.finance"
+      ]
+    ],
+    "title": "Welcome to Mellow - Mellow"
+  },
+  {
+    "name": "Merlin Chain",
+    "url": "https://docs.merlinchain.io/merlin-docs",
+    "proof": "https://merlinchain.io/",
+    "listings": [
+      [
+        "4124",
+        "merlins-seal",
+        "merlinchain.io"
+      ]
+    ],
+    "title": "About Merlin | MerlinChain - Docs"
+  },
+  {
+    "name": "Meteora",
+    "url": "https://docs.meteora.ag/get-started",
+    "proof": "https://www.meteora.ag/_next/static/chunks/pages/_app-a62294d5de24cf7e.js",
+    "listings": [
+      [
+        "4148",
+        "meteora-dlmm",
+        "app.meteora.ag"
+      ]
+    ],
+    "title": "We Build Liquidity Pools - Meteora Documentation"
+  },
+  {
+    "name": "mETH Protocol",
+    "url": "https://docs.mantle.xyz/meth",
+    "proof": "https://www.methprotocol.xyz/",
+    "listings": [
+      [
+        "3882",
+        "meth-protocol",
+        "www.methprotocol.xyz"
+      ]
+    ],
+    "title": "Overview | mETH Protocol"
+  },
+  {
+    "name": "Morpho",
+    "url": "https://docs.morpho.org/get-started/",
+    "proof": "https://app.morpho.org/",
+    "listings": [
+      [
+        "4025",
+        "morpho-blue",
+        "app.morpho.org"
+      ],
+      [
+        "8264",
+        "morpho-midnight",
+        "app.morpho.org"
+      ]
+    ],
+    "title": "Get Started | Morpho Docs",
+    "aliases": [
+      "Morpho Blue"
+    ]
+  },
+  {
+    "name": "NEAR Intents",
+    "url": "https://docs.near-intents.org/",
+    "proof": "https://near.com/",
+    "listings": [
+      [
+        "6225",
+        "near-intents",
+        "near.com"
+      ]
+    ],
+    "title": "Index - NEAR Intents"
+  },
+  {
+    "name": "NEAR Protocol",
+    "url": "https://docs.near.org/",
+    "proof": "https://near.org/",
+    "listings": [
+      [
+        "3221",
+        "near-bridge",
+        "near.org"
+      ]
+    ],
+    "title": "Home - NEAR Docs",
+    "aliases": [
+      "NEAR bridge"
+    ]
+  },
+  {
+    "name": "Nexus BTC",
+    "url": "https://www.bit.com/helpcenter",
+    "proof": "https://www.bit.com/helpcenter",
+    "listings": [
+      [
+        "5455",
+        "nexus-btc",
+        "www.bit.com"
+      ]
+    ],
+    "title": "Help Center - Guides, FAQs & Announcements │ BIT"
+  },
+  {
+    "name": "Obol",
+    "url": "https://docs.obol.org/",
+    "proof": "https://obol.org/",
+    "listings": [
+      [
+        "6948",
+        "obol",
+        "obol.org"
+      ]
+    ],
+    "title": "Obol Documentation"
+  },
+  {
+    "name": "OKX",
+    "url": "https://www.okx.com/pt-br/help",
+    "proof": "https://www.okx.com/pt-br/help",
+    "listings": [
+      [
+        "2272",
+        "okx",
+        "www.okx.com"
+      ]
+    ],
+    "title": "Central de ajuda da OKX | Atendimento ao cliente e assistência técnica | OKX Brasil"
+  },
+  {
+    "name": "OlympusDAO",
+    "url": "https://docs.olympusdao.finance/",
+    "proof": "https://olympusdao.finance/",
+    "listings": [
+      [
+        "7437",
+        "cooler-loans",
+        "app.olympusdao.finance"
+      ]
+    ],
+    "title": "Olympus Docs",
+    "aliases": [
+      "Olympus DAO",
+      "Cooler Loans"
+    ]
+  },
+  {
+    "name": "OnRe Finance",
+    "url": "https://docs.onre.finance/",
+    "proof": "https://onre.finance/",
+    "listings": [
+      [
+        "6432",
+        "onre",
+        "app.onre.finance"
+      ]
+    ],
+    "title": "Welcome to OnRe | OnRe"
+  },
+  {
+    "name": "Optimism bridge",
+    "url": "https://docs.optimism.io/",
+    "proof": "https://optimism.io/",
+    "listings": [
+      [
+        "3784",
+        "optimism-bridge",
+        "app.optimism.io"
+      ]
+    ],
+    "title": "Optimism Documentation"
+  },
+  {
+    "name": "Orca DEX",
+    "url": "https://docs.orca.so/",
+    "proof": "https://www.orca.so/",
+    "listings": [
+      [
+        "283",
+        "orca-dex",
+        "www.orca.so"
+      ]
+    ],
+    "title": "Orca Documentation - Orca Documentation",
+    "aliases": [
+      "Orca on Solana",
+      "Orca whirlpools"
+    ]
+  },
+  {
+    "name": "OSL Exchange",
+    "url": "https://www.osl.com/en/support",
+    "proof": "https://www.osl.com/",
+    "listings": [
+      [
+        "7248",
+        "osl-exchange",
+        "www.osl.com"
+      ]
+    ],
+    "title": "Support Center: Trading, Funding & Corporate | OSL Global"
+  },
+  {
+    "name": "PancakeSwap",
+    "url": "https://docs.pancake.xyz/",
+    "proof": "https://pancake.xyz/_next/static/immutable/chunks/0j7k-8rm0-p2n.js",
+    "listings": [
+      [
+        "194",
+        "pancakeswap-amm",
+        "pancakeswap.finance"
+      ],
+      [
+        "2769",
+        "pancakeswap-amm-v3",
+        "pancakeswap.finance"
+      ]
+    ],
+    "title": "Product Overview | Pancake"
+  },
+  {
+    "name": "Pendle",
+    "url": "https://docs.pendle.finance/",
+    "proof": "https://docs.pendle.finance/",
+    "listings": [
+      [
+        "382",
+        "pendle-v2",
+        "pendle.finance"
+      ]
+    ],
+    "title": "Pendle Documentation"
+  },
+  {
+    "name": "Phantom",
+    "url": "https://help.phantom.com/",
+    "proof": "https://phantom.com/",
+    "listings": [
+      [
+        "6189",
+        "phantom-sol",
+        "phantom.com"
+      ]
+    ],
+    "title": "Phantom Help Center",
+    "aliases": [
+      "Phantom wallet"
+    ]
+  },
+  {
+    "name": "Phemex",
+    "url": "https://phemex.com/help-center",
+    "proof": "https://phemex.com/help-center",
+    "listings": [
+      [
+        "2369",
+        "phemex",
+        "phemex.com"
+      ]
+    ],
+    "title": "Crypto Trading Guides & Support | Phemex Help Center"
+  },
+  {
+    "name": "PinkSale",
+    "url": "https://docs.pinksale.finance/",
+    "proof": "https://docs.pinksale.finance/",
+    "listings": [
+      [
+        "1807",
+        "pinksale",
+        "www.pinksale.finance"
+      ]
+    ],
+    "title": "Introducing | PinkSale"
+  },
+  {
+    "name": "Poloniex API",
+    "url": "https://api-docs.poloniex.com/",
+    "proof": "https://api-docs.poloniex.com/",
+    "listings": [
+      [
+        "7481",
+        "poloniex",
+        "www.poloniex.com"
+      ]
+    ],
+    "title": "Poloniex API"
+  },
+  {
+    "name": "Polygon PoS",
+    "url": "https://docs.polygon.technology/",
+    "proof": "https://polygon.technology/",
+    "listings": [
+      [
+        "240",
+        "polygon-bridge",
+        "polygon.technology"
+      ]
+    ],
+    "title": "Polygon Developer Docs - Polygon Developer Docs",
+    "aliases": [
+      "Polygon bridge"
+    ]
+  },
+  {
+    "name": "Portal",
+    "url": "https://wormhole.com/docs/products/token-transfers/wrapped-token-transfers/portal/faqs/",
+    "proof": "https://portalbridge.com/_next/static/chunks/2cpemfojay_oj.js",
+    "listings": [
+      [
+        "1541",
+        "portal",
+        "portalbridge.com"
+      ]
+    ],
+    "title": "Portal Bridge FAQs | Wormhole Docs"
+  },
+  {
+    "name": "PumpSwap",
+    "url": "https://docs.pump.fun/",
+    "proof": "https://docs.pump.fun/",
+    "listings": [
+      [
+        "5936",
+        "pumpswap",
+        "swap.pump.fun"
+      ]
+    ],
+    "title": "Developer API | pump.fun API"
+  },
+  {
+    "name": "R25",
+    "url": "https://docs.r25.xyz/docs",
+    "proof": "https://www.r25.xyz/",
+    "listings": [
+      [
+        "7766",
+        "r25",
+        "www.r25.xyz"
+      ]
+    ],
+    "title": "R25 Curator Studio - User Manual | R25 Documentation"
+  },
+  {
+    "name": "Raydium",
+    "url": "https://docs.raydium.io/",
+    "proof": "https://github.com/raydium-io",
+    "listings": [
+      [
+        "214",
+        "raydium-amm",
+        "raydium.io"
+      ]
+    ],
+    "title": "Raydium Documentation - Raydium Docs"
+  },
+  {
+    "name": "Re Protocol",
+    "url": "https://docs.re.xyz/",
+    "proof": "https://app.re.xyz/",
+    "listings": [
+      [
+        "7182",
+        "re",
+        "app.re.xyz"
+      ]
+    ],
+    "title": "What Re is | Re Protocol Docs"
+  },
+  {
+    "name": "Rhea Lend",
+    "url": "https://guide.rhea.finance/",
+    "proof": "https://rhea.finance/",
+    "listings": [
+      [
+        "1546",
+        "rhea-lend",
+        "lending.rhea.finance"
+      ]
+    ],
+    "title": "Introduction | Rhea Finance"
+  },
+  {
+    "name": "Rocket Pool",
+    "url": "https://docs.rocketpool.net/",
+    "proof": "https://github.com/rocket-pool",
+    "listings": [
+      [
+        "900",
+        "rocket-pool",
+        "rocketpool.net"
+      ]
+    ],
+    "title": "Rocket Pool Guides & Documentation",
+    "aliases": [
+      "Rocketpool"
+    ]
+  },
+  {
+    "name": "Sanctum",
+    "url": "https://learn.sanctum.so/docs",
+    "proof": "https://www.sanctum.so/",
+    "listings": [
+      [
+        "4371",
+        "sanctum-validator-lsts",
+        "www.sanctum.so"
+      ],
+      [
+        "4368",
+        "sanctum-infinity",
+        "www.sanctum.so"
+      ]
+    ],
+    "title": "Key storage | Sanctum Docs"
+  },
+  {
+    "name": "Saturn Credit",
+    "url": "https://saturncredit.gitbook.io/saturn-docs",
+    "proof": "https://saturn.credit/",
+    "listings": [
+      [
+        "7646",
+        "saturn",
+        "app.saturn.credit"
+      ]
+    ],
+    "title": "Welcome to Saturn | Saturn"
+  },
+  {
+    "name": "Sky Protocol",
+    "url": "https://developers.skyeco.com/",
+    "proof": "https://sky.money/",
+    "listings": [
+      [
+        "118",
+        "sky-lending",
+        "app.sky.money"
+      ]
+    ],
+    "title": "Sky Ecosystem | Sky Protocol Docs",
+    "aliases": [
+      "Sky Lending"
+    ]
+  },
+  {
+    "name": "Solstice Finance",
+    "url": "https://docs.solstice.finance/",
+    "proof": "https://docs.solstice.finance/",
+    "listings": [
+      [
+        "6789",
+        "solstice",
+        "solstice.finance"
+      ]
+    ],
+    "title": "Introduction | Solstice Finance"
+  },
+  {
+    "name": "SparkLend",
+    "url": "https://docs.spark.finance/",
+    "proof": "https://spark.finance/",
+    "listings": [
+      [
+        "2929",
+        "sparklend",
+        "spark.finance"
+      ],
+      [
+        "5989",
+        "spark-liquidity-layer",
+        "spark.finance"
+      ],
+      [
+        "6716",
+        "spark-savings",
+        "spark.finance"
+      ]
+    ],
+    "title": "Spark Documentation Portal – Spark Docs",
+    "aliases": [
+      "Spark Savings",
+      "Spark Liquidity Layer",
+      "Spark Protocol"
+    ]
+  },
+  {
+    "name": "SSV Network",
+    "url": "https://docs.ssv.network/ssv-staking/",
+    "proof": "https://ssv.network/",
+    "listings": [
+      [
+        "6359",
+        "ssv-network",
+        "ssv.network"
+      ]
+    ],
+    "title": "SSV Staking | SSV",
+    "aliases": [
+      "SSV staking"
+    ]
+  },
+  {
+    "name": "Stacks blockchain",
+    "url": "https://docs.stacks.co/",
+    "proof": "https://stacks.co/",
+    "listings": [
+      [
+        "295",
+        "stacks-staking",
+        "stacks.co"
+      ]
+    ],
+    "title": "Introduction | Stacks Documentation"
+  },
+  {
+    "name": "Stacks sBTC",
+    "url": "https://docs.stacks.co/more-guides/sbtc",
+    "proof": "https://docs.stacks.co/",
+    "listings": [
+      [
+        "5534",
+        "stacks-sbtc",
+        "docs.stacks.co"
+      ]
+    ],
+    "title": "sBTC | Stacks Documentation"
+  },
+  {
+    "name": "Stake DAO",
+    "url": "https://docs.stakedao.org/",
+    "proof": "https://stakedao.org/",
+    "listings": [
+      [
+        "249",
+        "stake-dao-yield",
+        "stakedao.org"
+      ]
+    ],
+    "title": "Stake DAO Documentation",
+    "aliases": [
+      "StakeDAO"
+    ]
+  },
+  {
+    "name": "StakeWise",
+    "url": "https://docs.stakewise.io/",
+    "proof": "https://stakewise.io/",
+    "listings": [
+      [
+        "277",
+        "stakewise-v3",
+        "stakewise.io"
+      ]
+    ],
+    "title": "StakeWise Docs — Liquid Staking on Ethereum & Gnosis Chain | StakeWise Docs"
+  },
+  {
+    "name": "Suilend",
+    "url": "https://docs.suilend.fi/",
+    "proof": "https://docs.suilend.fi/",
+    "listings": [
+      [
+        "4274",
+        "suilend",
+        "www.suilend.fi"
+      ]
+    ],
+    "title": "Introduction to Sui's DeFi Suite | Suilend"
+  },
+  {
+    "name": "SUNSwap V2",
+    "url": "https://docs.sun.io/",
+    "proof": "https://sun.io/static/js/main.03794a2764c14a7308c0.js",
+    "listings": [
+      [
+        "3005",
+        "sunswap-v2",
+        "sunswap.com"
+      ],
+      [
+        "8938",
+        "sunswap-v4",
+        "sun.io"
+      ]
+    ],
+    "title": "SUN.io Documentation | SUN.io"
+  },
+  {
+    "name": "SwissBorg",
+    "url": "https://docs.swissborg.com/",
+    "proof": "https://docs.swissborg.com/",
+    "listings": [
+      [
+        "2295",
+        "swissborg",
+        "swissborg.com"
+      ]
+    ],
+    "title": "SwissBorg Documentation | SwissBorg Docs"
+  },
+  {
+    "name": "Symbiotic Protocol",
+    "url": "https://docs.symbiotic.fi/get-started",
+    "proof": "https://symbiotic.fi/",
+    "listings": [
+      [
+        "4757",
+        "symbiotic",
+        "symbiotic.fi"
+      ]
+    ],
+    "title": "Symbiotic"
+  },
+  {
+    "name": "Threshold tBTC",
+    "url": "https://docs.threshold.network/",
+    "proof": "https://threshold.network/",
+    "listings": [
+      [
+        "2535",
+        "tbtc",
+        "threshold.network"
+      ]
+    ],
+    "title": "What is the Threshold Network? | Threshold Network Docs",
+    "aliases": [
+      "tBTC"
+    ]
+  },
+  {
+    "name": "Tonstakers",
+    "url": "https://tonstakers.com/faq/en/category/ton-staking",
+    "proof": "https://tonstakers.com/",
+    "listings": [
+      [
+        "3542",
+        "tonstakers-lsd",
+        "tonstakers.com"
+      ]
+    ],
+    "title": "GRAM Staking"
+  },
+  {
+    "name": "Tydro",
+    "url": "https://docs.tydro.com/",
+    "proof": "https://tydro.com/",
+    "listings": [
+      [
+        "6875",
+        "tydro",
+        "tydro.com"
+      ]
+    ],
+    "title": "Overview | Tydro Documentation"
+  },
+  {
+    "name": "Uniswap",
+    "url": "https://developers.uniswap.org/docs",
+    "proof": "https://github.com/Uniswap/docs",
+    "listings": [
+      [
+        "2198",
+        "uniswap-v3",
+        "app.uniswap.org"
+      ],
+      [
+        "5690",
+        "uniswap-v4",
+        "app.uniswap.org"
+      ],
+      [
+        "2197",
+        "uniswap-v2",
+        "app.uniswap.org"
+      ]
+    ],
+    "title": "Docs | Uniswap Developers",
+    "aliases": [
+      "Uni swap"
+    ]
+  },
+  {
+    "name": "Upshift Finance",
+    "url": "https://docs.upshift.finance/",
+    "proof": "https://app.upshift.finance/",
+    "listings": [
+      [
+        "5460",
+        "upshift",
+        "app.upshift.finance"
+      ]
+    ],
+    "title": "Upshift Docs"
+  },
+  {
+    "name": "USD.AI",
+    "url": "https://docs.usd.ai/",
+    "proof": "https://usd.ai/",
+    "listings": [
+      [
+        "6190",
+        "usd-ai",
+        "usd.ai"
+      ]
+    ],
+    "title": "USD.AI Docs | USD.AI"
+  },
+  {
+    "name": "USDD",
+    "url": "https://docs.usdd.io/",
+    "proof": "https://prod-home-cdn-new.usdd.io/static/js/index-DkW0v0Yk.js",
+    "listings": [
+      [
+        "5898",
+        "usdd",
+        "usdd.io"
+      ]
+    ],
+    "title": "What is the new version of USDD? | USDD Docs"
+  },
+  {
+    "name": "USDT0",
+    "url": "https://docs.usdt0.to/",
+    "proof": "https://usdt0.to/",
+    "listings": [
+      [
+        "5901",
+        "usdt0",
+        "usdt0.to"
+      ]
+    ],
+    "title": "Technical Documentation | USDT0 Docs",
+    "aliases": [
+      "USDT Zero"
+    ]
+  },
+  {
+    "name": "Valantis",
+    "url": "https://docs.valantis.xyz/",
+    "proof": "https://valantis.xyz/",
+    "listings": [
+      [
+        "6457",
+        "sthype",
+        "app.valantis.xyz"
+      ]
+    ],
+    "title": "What is Valantis? | Valantis Documentation"
+  },
+  {
+    "name": "Veda Protocol",
+    "url": "https://docs.veda.tech/",
+    "proof": "https://veda.tech/",
+    "listings": [
+      [
+        "5825",
+        "veda",
+        "veda.tech"
+      ]
+    ],
+    "title": "Introduction | Veda Public Docs"
+  },
+  {
+    "name": "Venus Protocol",
+    "url": "https://docs-v4.venus.io/",
+    "proof": "https://github.com/VenusProtocol/venus-protocol-documentation",
+    "listings": [
+      [
+        "212",
+        "venus-core-pool",
+        "app.venus.io"
+      ]
+    ],
+    "title": "Overview | Venus Protocol"
+  },
+  {
+    "name": "WEEX",
+    "url": "https://www.weex.com/help",
+    "proof": "https://www.weex.com/help",
+    "listings": [
+      [
+        "7211",
+        "weex",
+        "www.weex.com"
+      ]
+    ],
+    "title": "WEEX Help Center | 24/7 customer support"
+  },
+  {
+    "name": "World Chain",
+    "url": "https://docs.world.org/",
+    "proof": "https://docs.world.org/",
+    "listings": [
+      [
+        "5701",
+        "world-chain-bridge",
+        "world.org"
+      ]
+    ],
+    "title": "World Developer Docs"
+  },
+  {
+    "name": "Wrapped Bitcoin",
+    "url": "https://docs.wbtc.network/",
+    "proof": "https://wbtc.network/",
+    "listings": [
+      [
+        "2",
+        "wbtc",
+        "wbtc.network"
+      ]
+    ],
+    "title": "WBTC Documentation",
+    "aliases": [
+      "WBTC"
+    ]
+  },
+  {
+    "name": "Yearn",
+    "url": "https://docs.yearn.fi/",
+    "proof": "https://yearn.fi/",
+    "listings": [
+      [
+        "113",
+        "yearn-finance",
+        "yearn.fi"
+      ]
+    ],
+    "title": "Yearn Docs",
+    "aliases": [
+      "Yearn Finance"
+    ]
+  }
+]

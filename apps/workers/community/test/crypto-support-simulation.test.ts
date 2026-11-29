@@ -65,6 +65,26 @@ async function lookup(
   }
 }
 
+simulate("reads one reviewed protocol guide for the named app", async (draw) => {
+  const doc = "https://docs.yearn.fi/";
+  for (const question of draw.shuffle(["¿Cómo funciona Yearn en Ethereum?", "Yearnの仕組みは？", "Where can I read the Yearn docs?"])) {
+    const result = await lookup(question, {
+      [doc]: () => new Response("<html><head><title>Yearn Docs</title></head><body>Yearn vaults are pools. See the vault documentation.</body></html>", {
+        headers: { "content-type": "text/html" },
+      }),
+    });
+    expect(result).toEqual({ outcome: "done", requested: [doc], reserved: true, saved: [doc] });
+  }
+  const redirect = await lookup("Where are the Yearn docs?", {
+    [doc]: () => new Response(null, { status: 302, headers: { location: doc + "moved" } }),
+  });
+  expect(redirect.requested).toEqual([doc]);
+  expect(redirect.saved).toEqual([]);
+  for (const question of draw.shuffle(["What is Yearning?", "Compare Yearn with Curve Finance", "Compare Yearn with Aave on Ethereum"])) {
+    expect((await lookup(question)).requested).toEqual([]);
+  }
+});
+
 simulate("reads an official page only on a clear topic match, in any index order", async (draw) => {
   const optimism = "https://docs.optimism.io/llms.txt",
     arbitrum = "https://docs.arbitrum.io/llms.txt",

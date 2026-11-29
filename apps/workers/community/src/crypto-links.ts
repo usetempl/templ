@@ -2,7 +2,7 @@ import sourceHeadings from "./crypto-source-headings.json" with { type: "json" }
 import { OPERATIONAL_LIMITS } from "@templ/chat/plans";
 import { CRYPTO_REPLY_LIMIT } from "@templ/chat/support-models";
 
-import { CRYPTO_LINKS, CRYPTO_PROVIDER_PAGES, NETWORK_NAMES, cryptoSourceLink, type CryptoProviderPage } from "@templ/chat/crypto-help-links";
+import { CRYPTO_BARE_HOSTS, CRYPTO_LINKS, CRYPTO_PROVIDER_PAGES, NETWORK_NAMES, cryptoSourceLink, type CryptoProviderPage } from "@templ/chat/crypto-help-links";
 export { CRYPTO_LINKS, type CryptoNetwork, type CryptoLink } from "@templ/chat/crypto-help-links";
 
 const byUrl = new Map(CRYPTO_LINKS.map((link) => [link.url, link] as const));
@@ -102,7 +102,7 @@ export function cryptoLinkProblem(
     const tail = match[0].replace(/^.*\P{ASCII}/su, "");
     const start = match.index! + match[0].length - tail.length;
     if (
-      !CRYPTO_LINK_HOSTS.has(tail.toLowerCase()) ||
+      !CRYPTO_BARE_HOSTS.has(tail.toLowerCase()) ||
       /[/:@]/.test(shown[start - 1] ?? "") ||
       /[/:@?#]/.test(shown[match.index! + match[0].length] ?? "")
     )

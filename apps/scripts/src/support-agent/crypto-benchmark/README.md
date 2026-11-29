@@ -60,3 +60,12 @@ node "$bench/report.mjs" "$run_dir/evidence"
 ```
 
 Before it counts anything, the report checks each prompt fingerprint, blind ID and grading fingerprint. Edited reply text, or a changed role, question, note, criterion or grading prompt, stops it.
+
+
+## Refresh protocol docs
+
+Run `python3 apps/scripts/src/support-agent/refresh-protocol-docs.py` to check current listings. Add `--discover` to see possible docs linked by the remaining projects. Those suggestions stay outside chat. Add `--report /tmp/protocol-docs.json` to save the coverage and held entries. Add `--write` to update the desk’s link catalog for the next release.
+
+The refresh reads DeFiLlama’s USD TVL for each listed protocol version. A listing must be above $100 million and match its reviewed ID, slug and website host. Multiple versions can share one guide. When TVL falls below the cutoff, the last qualifying version disappears, or a documentation page moves, the refresh reports the removal. An unavailable feed leaves the catalog in place.
+
+For a newly eligible listing, confirm the exact HTTPS documentation page against the project’s own site or repository. Record its title, proof URL and listing in `../crypto-protocol-docs-reviewed.json` and rerun the command. Check shared publishing hosts at the project’s exact path. Leave trading screens, referral links and unconfirmed pages out. Review the diff before shipping. TVL qualifies a project for documentation coverage and says nothing about investment safety.

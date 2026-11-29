@@ -177,6 +177,17 @@ describe("crypto desk links", () => {
     expect(GROUNDED_VERIFIER_SYSTEM).not.toContain(CRYPTO_OFFERED_LINKS);
   });
 
+  simulate("cites only the reviewed protocol page and its exact label", (draw) => {
+    const url = "https://docs.yearn.fi/";
+    const text = withCryptoSources("See the vault guide.", [{ url }]);
+    expect(text).toContain("[Yearn docs](" + url + ")");
+    expect(cryptoLinkProblem(text)).toBeNull();
+    for (const bad of draw.shuffle(["[Login](" + url + ")", "[Yearn docs](" + url + "claim)", "docs.yearn.fi"])) {
+      expect(cryptoLinkProblem(bad)).not.toBeNull();
+    }
+    expect(withCryptoSources("See the vault guide.", [{ url: url + "claim" }])).toBe("See the vault guide.");
+  });
+
   simulate("keeps every reviewed wallet basic sendable, alone or together", (draw) => {
     const sentences = CRYPTO_WALLET_BASICS.split("\n").flatMap((line) =>
       line.slice(2).split(/(?<=[.!?])\s+/),

@@ -1,3 +1,7 @@
+import protocolDocs from "./crypto-protocol-docs.json" with { type: "json" };
+
+export { protocolDocs };
+
 export type CryptoNetwork =
   | "bitcoin"
   | "ethereum"
@@ -57,7 +61,7 @@ export const CRYPTO_PROVIDER_PAGES = {
 } as const;
 export type CryptoProviderPage = (typeof CRYPTO_PROVIDER_PAGES)[keyof typeof CRYPTO_PROVIDER_PAGES];
 
-export const CRYPTO_LINKS: readonly CryptoLink[] = [
+const fixedLinks: readonly CryptoLink[] = [
   // One reviewed wallet per network, beside the network's own wallet guide.
   { label: "Bitcoin wallet guide", url: "https://bitcoin.org/en/choose-your-wallet", kind: "guide", networks: ["bitcoin"], offer: "Compares Bitcoin wallets." },
   { label: "BlueWallet", url: "https://bluewallet.io/", kind: "wallet", networks: ["bitcoin"], offer: "A wallet app." },
@@ -152,6 +156,18 @@ export const CRYPTO_LINKS: readonly CryptoLink[] = [
   { label: "OP Mainnet docs", url: "https://docs.optimism.io/", kind: "guide", networks: ["op-mainnet"] },
   { label: "Arbitrum docs", url: "https://docs.arbitrum.io/", kind: "guide", networks: ["arbitrum"] },
   { label: "Aave Help Center", url: "https://aave.com/help", kind: "guide", networks: EVM },
+];
+
+export const CRYPTO_BARE_HOSTS: ReadonlySet<string> = new Set(fixedLinks.map(link => new URL(link.url).hostname));
+const fixedUrls = new Set(fixedLinks.map(link => link.url));
+export const CRYPTO_LINKS: readonly CryptoLink[] = [
+  ...fixedLinks,
+  ...protocolDocs.filter(page => !fixedUrls.has(page.url)).map((page): CryptoLink => ({
+    label: page.name + " docs",
+    url: page.url,
+    kind: "guide",
+    networks: [],
+  })),
 ];
 
 export function cryptoSourceLink(url?: string) {
