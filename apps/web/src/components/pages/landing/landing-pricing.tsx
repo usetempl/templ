@@ -17,7 +17,7 @@ export function LandingPricing() {
         </section>
         <section className={styles.hosted} aria-labelledby="hosted-title">
           <h3 id="hosted-title">Templ Hosted</h3>
-          <p>Both plans include hosting, storage and all team seats. Pay with stablecoins. Renew manually.</p>
+          <p>Both plans include hosting, storage and all team seats.</p>
           <table aria-label="Templ Hosted plans">
             <thead><tr><th scope="col">Plan</th><th scope="col">Starter</th><th scope="col">Plus</th></tr></thead>
             <tbody>

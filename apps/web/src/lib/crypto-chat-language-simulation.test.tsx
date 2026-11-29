@@ -557,6 +557,12 @@ simulate("the language picker searches, pages and chooses by keyboard without le
 /** First messages a visitor might send, and the one listed language each is written in. */
 const FIRST_MESSAGES: [string, string | undefined][] = [
   ["Olá, não consigo sacar meu dinheiro da carteira", "pt-BR"],
+  ["como comprar bitcoin e depois como guardar", "pt-BR"],
+  ["onde comprar bitcoin e guardar?", "pt-BR"],
+  ["como comprar bitcoin y después guardarlo", "es"],
+  ["donde comprar bitcoin y como guardarlo", "es"],
+  ["come comprare bitcoin e poi conservarlo", "it"],
+  ["como comprar bitcoin", undefined],
   ["Oi, estou tentando fazer um swap e não funciona", "pt-BR"],
   ["Olá, estou a tentar levantar o dinheiro mas não consigo", "pt-PT"],
   ["O ecrã da carteira ficou em branco e não sei o que fazer", "pt-PT"],
@@ -668,7 +674,7 @@ simulate("the first new message sets one guest's chat language once, behind any 
   expect(store.state.chosen).toBeUndefined();
   expect(localStorage.getItem(SAVED)).toBeNull();
   const kept = localStorage.getItem(MATCH)!;
-  expect(JSON.parse(kept)).toEqual({ v: 1, guest: expect.stringMatching(/^[0-9a-f]{16}$/), code });
+  expect(JSON.parse(kept)).toEqual({ v: 2, guest: expect.stringMatching(/^[0-9a-f]{16}$/), code });
   // Only a fingerprint is kept, never the credential or the message.
   expect(kept).not.toContain(guest);
   expect(kept).not.toContain(text);
@@ -783,3 +789,53 @@ simulate("an unclear first message keeps English, and a failed first send is rea
     expect(store.state.shown.code).toBe("en");
   }
 }, { runs: 8 });
+
+simulate("returning guests can recover an older automatic English match from their own opening question", async draw => {
+  localStorage.setItem(GUEST, credential(draw));
+  const sent: Sent[] = [];
+  const question = "como comprar bitcoin e depois como guardar";
+  let page = {
+    conversation: { id: THREAD, viewer: "member", member: "guest-author" },
+    messages: [{ id: "1", author: "guest-author", text: question }], nextBefore: null,
+  };
+  const inner: typeof fetch = async (url, init) => {
+    sent.push({input: String(url), init});
+    if (String(url).endsWith("/auth/policy")) return json({cryptoChatLanguage: true});
+    return json(init?.method === "POST" ? {conversation: {id: THREAD}} : page);
+  };
+  const open = async () => {
+    const store = createCryptoChatLanguage(CRYPTO_SUPPORT_WORKSPACE, API, staticFiles([]));
+    const transport = store.transport(inner);
+    await transport(BASE + "/auth/policy");
+    await vi.waitFor(() => expect(store.state.enabled).toBe(true));
+    return {store, transport};
+  };
+  const original = await open();
+  await original.transport(BASE + "/conversations/ask", post({text: "BTC", clientId: "w-1"}));
+  const legacy = {...JSON.parse(localStorage.getItem(MATCH)!), v: 1};
+  localStorage.setItem(MATCH, JSON.stringify(legacy));
+  localStorage.setItem(GUEST_THREAD, THREAD);
+  const manual = draw.chance(0.5);
+  if (manual) localStorage.setItem(SAVED, "en");
+  const {store, transport} = await open();
+  const history = BASE + "/conversations/" + THREAD + "/messages?seen=1";
+  const opening = page;
+  page = {...opening, messages: [{id: "2", author: "guest-author", text: question}]};
+  await transport(history);
+  await settle();
+  expect(store.state.shown.code).toBe("en");
+  expect(JSON.parse(localStorage.getItem(MATCH)!)).toEqual(legacy);
+  page = {...opening, messages: [{id: "1", author: "a-teammate", text: question}]};
+  await transport(history);
+  await settle();
+  expect(JSON.parse(localStorage.getItem(MATCH)!)).toEqual(legacy);
+  page = opening;
+  await transport(history);
+  await settle();
+  const expected = manual ? "en" : "pt-BR";
+  await vi.waitFor(() => expect(store.state.shown.code).toBe(expected));
+  expect(store.t("Message")).toBe(manual ? "Message" : translation(expected, "Message"));
+  await transport(history.split("?")[0], post({text: "BTC", clientId: "w-2"}));
+  expect(preferred(sent.at(-1)!)).toBe(expected);
+  expect(JSON.parse(localStorage.getItem(MATCH)!).v).toBe(manual ? 1 : 2);
+}, {runs: 4});

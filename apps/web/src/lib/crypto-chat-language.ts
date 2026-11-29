@@ -1,4 +1,5 @@
 import { cryptoLanguage, isCryptoLanguage, type CryptoChatLanguage } from "@templ/chat/crypto-languages";
+import type { TeamConversationMessages } from "@templ/chat/index";
 import { deviceChatLanguage, entryCopy } from "./crypto-chat-entry";
 import { firstMessageLanguage } from "./crypto-chat-language-match";
 import { CRYPTO_CHAT_STRINGS, type CryptoChatString } from "./crypto-chat-strings";
@@ -35,7 +36,7 @@ const unsafe = (text: string) => [...text].some(character => {
 /** Ordinary visitor sends. Handoffs, leads, checks and encrypted records stay unchanged. */
 const SEND_FIELDS: ReadonlySet<string> = new Set(["text", "clientId", "context", "contextConsent", "newCaseFrom"]);
 
-type Match = Readonly<{ guest: string; code?: CryptoChatLanguage }>;
+type Match = Readonly<{ guest: string; code?: CryptoChatLanguage; reviewOpening?: boolean }>;
 
 /** Two FNV-1a hashes: the match follows one guest without a second copy of its credential. */
 const fingerprint = (credential: string) => [0x811c9dc5, 0x5bd1e995].map(seed => {
@@ -120,15 +121,15 @@ export function createCryptoChatLanguage(workspace: string, apiUrl: string, load
     try {
       const value: unknown = JSON.parse(localStorage.getItem(matchKey) ?? "null");
       const { v, guest, code } = (value ?? {}) as { v?: unknown; guest?: unknown; code?: unknown };
-      if (v === 1 && guest === print && print && (code === null || isCryptoLanguage(code)))
-        return kept = { guest: print, code: cryptoLanguage(code) };
+      if ((v === 1 || v === 2) && guest === print && print && (code === null || isCryptoLanguage(code)))
+        return kept = { guest: print, code: cryptoLanguage(code), reviewOpening: v === 1 && (!code || code === "en") };
     } catch { /* Unreadable storage keeps no match. */ }
   }
   function keep(found: Match) {
     if (pending === found) pending = undefined;
     kept = found;
     if (found.guest) try {
-      localStorage.setItem(matchKey, JSON.stringify({ v: 1, guest: found.guest, code: found.code?.code ?? null }));
+      localStorage.setItem(matchKey, JSON.stringify({ v: 2, guest: found.guest, code: found.code?.code ?? null }));
     } catch { /* The match still applies while this chat is open. */ }
     if (found.guest === guest()) follow(found);
   }
@@ -235,12 +236,25 @@ export function createCryptoChatLanguage(workspace: string, apiUrl: string, load
       Object.keys(parsed).every(field => SEND_FIELDS.has(field))) return parsed as { text: string; newCaseFrom?: unknown };
   }
   /** Notes an earlier conversation from the widget's own reads. */
-  function noteEarlier(path: string, response: Response) {
-    if (!response.ok) return;
-    if (reads.test(path)) returning.add(guest());
+  function noteEarlier(path: string, response: Response, print: string) {
+    if (!response.ok || guest() !== print) return;
+    if (reads.test(path)) {
+      returning.add(print);
+      const savedMatch = match(print);
+      if (!state.enabled || state.chosen || !savedMatch?.reviewOpening) return;
+      void response.clone().json().then((page: TeamConversationMessages) => {
+        const thread = page?.conversation;
+        const opening = page?.messages?.[0];
+        if (!state.enabled || state.chosen || guest() !== print || match(print) !== savedMatch ||
+          thread?.viewer !== "member" || thread.encryption || thread.previousConversation ||
+          path !== `${base}/conversations/${thread.id}/messages` || page.nextBefore !== null ||
+          opening?.id !== "1" || opening.author !== thread.member || typeof opening.text !== "string") return;
+        keep({ guest: print, code: cryptoLanguage(firstMessageLanguage(opening.text)) ?? ENGLISH });
+      }, () => {});
+    }
     else if (path === `${base}/conversations/status`)
       void response.clone().json().then(
-        (status: { mine?: unknown } | null) => { if (typeof status?.mine === "string") returning.add(guest()); },
+        (status: { mine?: unknown } | null) => { if (typeof status?.mine === "string" && guest() === print) returning.add(print); },
         () => {},
       );
   }
@@ -283,8 +297,9 @@ export function createCryptoChatLanguage(workspace: string, apiUrl: string, load
           return response;
         }
         if (init?.method !== "POST" || typeof init.body !== "string") {
+          const print = guest();
           const response = await inner(input, init);
-          if ((init?.method ?? "GET") === "GET") noteEarlier(url.pathname, response);
+          if ((init?.method ?? "GET") === "GET") noteEarlier(url.pathname, response, print);
           return response;
         }
         const send = state.enabled ? ordinary(url.pathname, init.body) : undefined;

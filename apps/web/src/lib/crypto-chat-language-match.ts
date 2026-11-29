@@ -7,11 +7,11 @@ type Match = CryptoLanguageCode | undefined;
  * lists counts twice, a shared cue once for each language. */
 const LATIN: Partial<Record<CryptoLanguageCode, string>> = {
   en: "the and is my i i'm im you your how what why can can't cant cannot please help hello hi hey with have has it this that not don't dont doesn't to of was from got get did does where when still thanks thank there",
-  es: "hola qué que por para no puedo tengo mi mis cómo como está estoy dinero cuenta ayuda gracias pero muy también hay ya es el los las del un una con lo de en quiero hice +ñ +¿ +¡",
-  "pt-BR": "olá ola oi não nao você voce eu meu minha está estou tenho posso consigo para por que como um uma com ajuda obrigado obrigada dinheiro carteira conta já sim isso isto mas também o os do da dos das no de e quero fiz +ã +õ",
-  fr: "bonjour salut je j'ai ne pas mon ma mes est et le la les des du un une avec pour que comment pourquoi merci aide portefeuille argent compte c'est il elle vous nous sur dans mais en de veux +œ",
+  es: "hola qué que por para no puedo tengo mi mis cómo como está estoy dinero cuenta ayuda gracias pero muy también hay ya es el los las del un una con lo de en quiero hice comprar guardar y después despues luego dónde donde cuál cual guardarlo comprarlo guardarlos +ñ +¿ +¡",
+  "pt-BR": "olá ola oi não nao você voce eu meu minha está estou tenho posso consigo para por que como um uma com ajuda obrigado obrigada dinheiro carteira conta já sim isso isto mas também o os do da dos das no de e quero fiz comprar guardar depois onde qual preciso compro numa nele receber sacar faço faco +ã +õ",
+  fr: "bonjour salut je j'ai ne pas mon ma mes est et le la les des du un une avec pour que comment pourquoi merci aide portefeuille argent compte c'est il elle vous nous sur dans mais en de veux y +œ",
   de: "hallo ich nicht mein meine ist und das die der ein eine mit für kann wie warum bitte danke hilfe geld konto habe es auf zu wurde keine +ß +ä +ö +ü",
-  it: "ciao non ho mio mia il è e che perché perche posso grazie aiuto soldi portafoglio sono del della per con una un mi ma ancora",
+  it: "ciao non ho mio mia il è e che perché perche posso grazie aiuto soldi portafoglio sono del della per con una un mi ma ancora poi dove come comprare conservare conservarlo acquistare",
   nl: "hallo hoi ik niet mijn is het een en van met voor kan waarom hoe wat bedankt dank geld portemonnee heb de",
   tr: "merhaba selam ben benim bir ve bu ne için nasıl neden yardım para cüzdan hesap değil yok var mi teşekkürler +ı +ğ +ş +ö +ü",
   pl: "cześć dzień dobry nie jest mam moje mój moja się jak dlaczego czy dziękuję pomoc portfel pieniądze konto to i w z na że ale +ł +ś +ź +ż",
@@ -104,7 +104,7 @@ function prose(text: string) {
     // Scripts written without spaces still part from a Latin name inside them.
     .replace(/(?<=\p{Script=Latin})(?=\p{L})(?!\p{Script=Latin})|(?<=\p{L})(?<!\p{Script=Latin})(?=\p{Script=Latin})/gu, " ")
     .split(/\s+/)
-    .filter(word => !(/\d|[{}()[\]<>=;$_/\\|@#]|:\/\/|^www\./.test(word) || /\p{L}\.\p{L}/u.test(word) ||
+    .filter(word => /\p{L}/u.test(word) && !(/\d|[{}()[\]<>=;$_/\\|@#]|:\/\/|^www\./.test(word) || /\p{L}\.\p{L}/u.test(word) ||
       /^[A-Za-z0-9]{26,}$/u.test(word) || /^\p{Lu}{2,}\p{P}*$/u.test(word) || /^\p{Lu}?\p{Ll}+\p{Lu}/u.test(word)))
     .join(" ")
     .toLowerCase();
