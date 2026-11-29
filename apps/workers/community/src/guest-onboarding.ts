@@ -289,7 +289,8 @@ export async function previewRecord(
 ) {
   let row = await storage.get<StoredTrial>(KEY);
   const now = Date.now();
-  if (!row && body.op === "start") {
+  // Only a newly admitted, server-issued session may create a preview.
+  if (!row && body.op === "start" && body.resumeOnly !== true) {
     const site = websiteUrl(body.site);
     await refusePhrase(site, "saved");
     const initial: Trial = {
@@ -574,7 +575,24 @@ export async function guestOnboardingRoute(
     )
       throw new HttpError(429, "Too many requests. Try again in a minute.", 60);
   }
-  if (op === "start" && token !== old) {
+  const call = async (session: string, args: Record<string, unknown>) => {
+    const stub = env.AUTH_RECORDS.get(
+      env.AUTH_RECORDS.idFromName("website-preview:" + (await sha256Hex(session))),
+    );
+    return stub.fetch("https://internal/website-preview", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(args),
+    });
+  };
+  if (op === "start") {
+    const start = { op, site: body.site, ...(reports ? { reports: true } : {}) };
+    if (token === old) {
+      const resumed = await call(token, { ...start, resumeOnly: true });
+      if (resumed.status !== 410) return previewCookie(resumed, token);
+      await resumed.body?.cancel();
+      token = randomToken();
+    }
     const ledger = env.AUTH_RECORDS.get(
       env.AUTH_RECORDS.idFromName("website-preview-budget"),
     );
@@ -592,21 +610,13 @@ export async function guestOnboardingRoute(
       },
     );
     if (!allowed.ok) return allowed;
+    return previewCookie(await call(token, start), token);
   }
-  const stub = env.AUTH_RECORDS.get(
-    env.AUTH_RECORDS.idFromName("website-preview:" + (await sha256Hex(token))),
-  );
-  const call = (args: Record<string, unknown>) =>
-    stub.fetch("https://internal/website-preview", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(args),
-    });
   if (op === "claim") {
     const owner = await authenticate();
     if (body.expectedPrincipalId !== owner)
       throw new HttpError(409, "Your account changed. Sign in again.");
-    const claim = await call({ op, owner, previewId: body.previewId, visitorWallets: body.visitorWallets });
+    const claim = await call(token, { op, owner, previewId: body.previewId, visitorWallets: body.visitorWallets });
     if (!claim.ok) return claim;
     const { id, brand, expires, visitorWallets } = await claim.json<Claim>();
     const walletIdentification = { ...DEFAULT_WALLET_IDENTIFICATION, enabled: visitorWallets === true };
@@ -638,7 +648,7 @@ export async function guestOnboardingRoute(
       expires,
     );
     if (!widget.ok) return widget;
-    const finish = await call({
+    const finish = await call(token, {
       op: "finish",
       owner,
       previewId: body.previewId,
@@ -650,7 +660,6 @@ export async function guestOnboardingRoute(
     });
   }
   let args: Record<string, unknown> = { op };
-  if (op === "start") args = { op, site: body.site };
   if (op === "confirm")
     args = { op, name: body.name, accent: body.accent, logo: body.logo, visitorWallets: body.visitorWallets };
   if (op === "ask")
@@ -662,12 +671,14 @@ export async function guestOnboardingRoute(
     };
   if (op === "report")
     args = { op, requestId: body.requestId, reason: body.reason };
-  const result = await call({
+  return call(token, {
     ...args,
     previewId: body.previewId,
     ...(reports ? { reports: true } : {}),
   });
-  if (op !== "start") return result;
+}
+
+function previewCookie(result: Response, token: string): Response {
   const response = new Response(result.body, result);
   response.headers.append(
     "Set-Cookie",

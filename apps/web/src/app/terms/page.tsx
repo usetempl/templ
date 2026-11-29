@@ -6,6 +6,7 @@ import {
   PRODUCT_FREE_START,
   PRODUCT_LIMITS,
   PRODUCT_STARTER_PRICES,
+  PRODUCT_ANNUAL_PRICES,
   PRODUCT_STANDARD_PRICES,
   PRODUCT_RESOLUTION_PRICE,
   PRODUCT_RESOLUTION_RULES,
@@ -35,7 +36,7 @@ export default async function TermsPage() {
       title="Terms"
       description="Templ helps teams answer support cases. Customers pay agreed software fees. Users ask their team for help. Your manager controls team access. You control your wallet. These terms cover payments, data, service limits and disputes."
       active="terms"
-      updated="27 November 2026"
+      updated="29 November 2026"
     >
       <PolicySection title="Report brand impersonation" id="impersonation">
         <p>
@@ -91,8 +92,11 @@ export default async function TermsPage() {
         </p>
         <p>
           Create a workspace and test {PRODUCT_LIMITS.freeSupportTickets}{" "}
-          tickets free. The free demo includes no Templ AI answers or drafts.
-          After that, new tickets stop. Your team can finish existing tickets.
+          visitor tickets free. Your team answers these tickets. Each ticket allows up
+          to {PRODUCT_LIMITS.freeTeamRepliesPerTicket} staff replies. When the ticket allowance
+          runs out, new tickets stop and existing tickets keep their remaining replies.
+          You can also ask up to {PRODUCT_LIMITS.freeAiPracticeQuestions} private AI
+          practice questions across your website preview and saved workspace.
           Do not create more workspaces or accounts to bypass the free limit.
         </p>
         <p>
@@ -118,7 +122,7 @@ export default async function TermsPage() {
           availability follows workspace settings and release checks.
         </p>
         <p>
-          A case counts once when its first answer reaches the user. Follow-ups
+          A case counts once when its first substantive answer is saved for the visitor to read. Follow-ups
           about the same issue add no case fee. Opens, greetings, handoff
           notices, spam, tests and duplicates do not count. Drafts, retries and
           failed sends do not count as answered cases. An answer can come from
@@ -153,9 +157,12 @@ export default async function TermsPage() {
         <p>
           New self-serve customers pay upfront. The Plan page shows available
           payment networks and the exact amount before payment. Qualified
-          checkout accepts direct USDC transfers on Ethereum, Base and Solana. A
-          verified payment starts one calendar month of access. Access starts
-          after server verification, rather than a wallet or checkout redirect.
+          checkout accepts direct USDC transfers on Ethereum, Base and Solana.
+          A verified payment covers one calendar month or twelve calendar months, as selected at checkout. Annual access costs{" "}
+          {formatUsdCents(PRODUCT_ANNUAL_PRICES.starter)} for Starter or{" "}
+          {formatUsdCents(PRODUCT_ANNUAL_PRICES.standard)} for Plus.
+          Included cases and AI credit reset each month on either term.
+          Access starts after Templ verifies the payment.
           There is no automatic renewal. Stripe payments remain unavailable.
           Templ can record a custom billing arrangement or approved first month.
           An approved free month never records a payment received.

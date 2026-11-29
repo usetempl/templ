@@ -2,7 +2,7 @@
 
 Share a private support link and reply to visitors from one inbox. Add the widget if you want the same chat inside your app. Visitors can ask as guests. If your team enables wallet verification, visitors can also prove they control an address.
 
-[Create your chat on Templ Hosted](https://usetempl.com/create) · [Self-host this source](docs/self-host.md)
+[Create your chat on Templ Hosted](https://usetempl.com/create) · [Run the source locally](docs/self-host.md)
 
 This example shows what the team receives when a visitor chooses to include app details.
 
@@ -20,7 +20,7 @@ Run the chat simulations locally with `pnpm test:simulation`. If one fails, reru
 | **Embedded widget** | In **Settings → Chat**, copy the install prompt for your workspace or follow the manual guide. Connect the widget to a Help button on your HTTPS site. Your app can offer the visitor a choice of details to share. |
 | **Both** | Enable the support page and install the widget for the same workspace. Both reach the same team inbox. A visitor who follows the standalone link can describe the problem there. App context is available through the integration on the page where the problem happened. |
 
-Try each entry point you plan to offer in a test workspace. Send a question, reply from the inbox, and reopen the original chat to read the reply. Use a private test destination for any staff alerts. [Hosted setup](https://docs.usetempl.com/install/) · [Manual widget guide](https://docs.usetempl.com/developers/widget/) · [Setup troubleshooting](https://docs.usetempl.com/install/troubleshooting/)
+Try each entry point you plan to offer in a test workspace. Send a question, reply from the inbox, and reopen the original chat to read the reply. Use a private test destination for any staff alerts. [Hosted setup](https://docs.usetempl.com/install) · [Manual widget guide](https://docs.usetempl.com/developers/widget) · [Setup troubleshooting](https://docs.usetempl.com/install/troubleshooting)
 
 ## What the visitor can share
 
@@ -60,11 +60,9 @@ The check runs the support worker locally in Workerd with temporary test account
 
 ## Run it yourself or ask Templ to host it
 
-**Self-host.** The [MIT license](LICENSE) covers Templ's code. You supply the runtime, storage, secrets, and domains. For customer-managed encryption, you also operate the key services. This source includes the [web app](apps/web), [support worker](apps/workers/community), and encryption code.
+**Self-host.** The [MIT license](LICENSE) covers Templ’s code. This repository includes the [web app](apps/web), [support worker](apps/workers/community) and [encryption code](packages/e2ee). You can build the app and run a guest conversation locally without a Templ subscription.
 
-Run `pnpm build` to build the web app. For your deployment, set `NEXT_PUBLIC_TEMPL_SITE_ORIGIN` to your web origin and `NEXT_PUBLIC_TEMPL_API_ORIGIN` to your support worker. Set these values at build time. Your deployment also needs the worker's storage bindings and its own secrets. The public build starts with hosted features off. [Configure web origins, worker storage and chat access](docs/self-host.md)
-
-Supply your deployment configuration and add your web domain to the worker’s `APP_ORIGINS` list before using a visitor link on that domain.
+For a public installation on your own domain, you supply the hosting, persistent storage, secrets and operations. The published worker accepts only Templ’s configured app origins. Changing the web build settings alone leaves the worker returning HTTP 503. This repository includes a local binding example. You’ll need your own deployment configuration and an exact-origin integration for the features you use. [Self-host requirements and checks](docs/self-host.md#configure-your-installation)
 
 **Templ Hosted.** Enter your website and select **Preview your chat**. You can change the name, icon and color. Ask up to 25 free practice questions in this preview. If the scanner can’t read your site, try a public docs page.
 
@@ -80,7 +78,7 @@ The trial includes a working link, an inbox and 10 test tickets. To claim an ava
 | Each additional case | $0.20 | $0.19 |
 | Monthly AI credit | $5 | $20 |
 
-Choose Starter or Plus at checkout. Pay the USDC amount shown on one of the offered networks. Pay monthly or cover 12 months in one payment. Included cases and AI credit reset monthly. Renew manually. Templ AI uses your included credit first. To spend more on Starter, add USDC and set a monthly spending limit. You can also connect your own AI provider. [Pricing](https://docs.usetempl.com/pricing/) · [Stablecoin payments](https://docs.usetempl.com/pricing/stablecoin-payments/)
+Choose Starter or Plus at checkout. Pay the USDC amount shown on one of the offered networks. Pay monthly or cover 12 months in one payment. Included cases and AI credit reset monthly. Renew manually. Templ AI uses your included credit first. To spend more on Starter, add USDC and set a monthly spending limit. You can also connect your own AI provider. [Pricing](https://docs.usetempl.com/pricing) · [Stablecoin payments](https://docs.usetempl.com/pricing/stablecoin-payments)
 
 [Connect your own knowledge sources and AI](docs/support-delivery.md#connect-ai)
 

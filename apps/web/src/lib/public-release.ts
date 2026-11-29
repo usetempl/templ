@@ -1,5 +1,8 @@
 import {
   PRODUCT_OFFER_VERSION,
+  PRODUCT_STARTER_PRICES,
+  PRODUCT_ANNUAL_PRICES,
+  PRODUCT_TERRA_AI_RATES,
   PRODUCT_STANDARD_PRICES,
   PRODUCT_RESOLUTION_RULES,
   PRODUCT_LIMITS,
@@ -122,6 +125,28 @@ export function publicReleaseStatus(RELEASE: PublicRelease = BUILD_RELEASE) {
     },
     productOffer: {
       version: PRODUCT_OFFER_VERSION,
+      selfServe: {
+        payment: "USDC",
+        renewal: "manual",
+        allowancesReset: "monthly",
+        caseUnit: "first-substantive-answer",
+        aiRateCard: PRODUCT_TERRA_AI_RATES.version,
+        aiModel: PRODUCT_TERRA_AI_RATES.model,
+        plans: [
+          { id: "starter", label: "Starter", prices: PRODUCT_STARTER_PRICES, annualUsdCents: PRODUCT_ANNUAL_PRICES.starter },
+          { id: "standard", label: "Plus", prices: PRODUCT_STANDARD_PRICES, annualUsdCents: PRODUCT_ANNUAL_PRICES.standard },
+        ].map(({ id, label, prices, annualUsdCents }) => ({
+          id,
+          label,
+          monthlyUsdCents: prices.workspaceMonthlyUsdCents,
+          annualUsdCents,
+          includedAnsweredCasesPerMonth: prices.includedAnsweredCasesPerMonth,
+          includedAiCreditUsdCents: prices.includedAiCreditUsdCents,
+          additionalAnsweredCaseUsdCents: prices.additionalAnsweredCaseUsdCents,
+          aiRateBasisPoints: prices.aiRateBasisPoints,
+        })),
+        pricingUrl: `${SITE.docs}/pricing`,
+      },
       standardPricing: {
         ...PRODUCT_STANDARD_PRICES,
         signedAgreementRequired: true,

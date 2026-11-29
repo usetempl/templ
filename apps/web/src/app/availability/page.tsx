@@ -151,8 +151,8 @@ export default async function AvailabilityPage() {
           month. Each month includes{" "}
           {PRODUCT_STANDARD_PRICES.includedAnsweredCasesPerMonth} answered cases
           and {formatUsd(PRODUCT_STANDARD_PRICES.includedAiCreditUsdCents)} in
-          AI credit. New workspaces can choose Starter. Select a verified payment network in Plan &amp; usage. Each
-          payment starts one month; renewal needs another payment.{" "}
+          AI credit. New workspaces can also choose Starter. Pay for a month or
+          a year in Plan &amp; usage. Allowances reset each month. Renew manually.{" "}
           <a href={`${SITE.docs}/pricing`}>Read pricing</a>.
         </p>
         <ul className={styles.purchase}>
