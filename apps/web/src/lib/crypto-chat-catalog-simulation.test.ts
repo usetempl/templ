@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { fileURLToPath, URL } from "node:url";
 import { resolve } from "node:path";
-import { expect } from "vitest";
+import { expect, it } from "vitest";
 import { simulate } from "@templ/chat/simulation.test.helpers";
 import { CRYPTO_LANGUAGES, cryptoLanguage } from "@templ/chat/crypto-languages";
 import { CRYPTO_CHAT_STRINGS } from "./crypto-chat-strings";
@@ -19,12 +19,27 @@ const digest = (file: string) => createHash("sha256").update(readFileSync(file))
 const emergency = "Emergency help for a scam or hack";
 const fields = (text: string) => (text.match(/\{[a-zA-Z][\w]*\}/g) ?? []).sort();
 
+it("retains the previously verified English and translated service replies with the new receipt fallback", () => {
+  const { filipinoNetworkQuestion } = novemberUpdate;
+  // The November 29 receipt fallback adds one fixed reply to each locale.
+  // Removing that one entry reproduces the entire reviewed November 28 catalog.
+  const receiptFallback = "I couldn’t verify this transaction. Open it from your wallet in the explorer for the sending network. Check the status, any confirmations shown and the network fee.";
+  const priorReplies = Object.fromEntries(Object.entries(serviceReplies).map(([locale, replies]) => {
+    expect(replies[receiptFallback]?.trim(), locale).toBeTruthy();
+    return [locale, Object.fromEntries(Object.entries(replies).filter(([prompt]) => prompt !== receiptFallback))];
+  }));
+  const priorBytes = JSON.stringify(priorReplies, null, 2) + "\n";
+  expect(createHash("sha256").update(priorBytes).digest("hex")).toBe(filipinoNetworkQuestion.afterSha256);
+  expect(digest(resolve(directory, "../../../workers/community/src/managed-agent/crypto-service-translations.json"))).toBe(
+    "0a30452838c8b8bdbdd512ec3260eb70c46dfad92dde8573078dfb4fe0611381",
+  );
+});
+
 simulate("every language offered by the crypto desk can render its full interface offline", draw => {
   execFileSync(process.execPath, [resolve(directory, "../../scripts/crypto-language-profiles.mjs"), "--check"]);
   const { sixNetworkPrompts, filipinoNetworkQuestion } = novemberUpdate;
   expect(sixNetworkPrompts.beforeSha256).toBe(sourceReview.fixedRepliesSha256);
   expect(filipinoNetworkQuestion.beforeSha256).toBe(sixNetworkPrompts.afterSha256);
-  expect(digest(resolve(directory, "../../../workers/community/src/managed-agent/crypto-service-translations.json"))).toBe(filipinoNetworkQuestion.afterSha256);
   expect(serviceReplies[filipinoNetworkQuestion.locale][filipinoNetworkQuestion.prompt]).toBe(filipinoNetworkQuestion.after);
   expect(Object.keys(serviceReplies)).toHaveLength(novemberUpdate.translatedLocales);
   for (const replies of Object.values(serviceReplies)) {

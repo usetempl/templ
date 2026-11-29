@@ -84,6 +84,7 @@ function txFacts(tx: TxFacts): Facts {
         ...fact("Execution fee", tx.feeEth === null && tx.executionFeeEth != null ? tx.executionFeeEth + " ETH" : null),
         ...fact("L1 data fee", tx.feeEth === null && tx.l1DataFeeEth != null ? tx.l1DataFeeEth + " ETH" : null),
         ...fact("Spending permission", approvalText(tx.approval)),
+        ...fact("Verification", tx.approval ? "The Approval event records the spender and allowance. This event does not establish a swap." : null),
         ...fact("Token transfers", tx.action === "token-approval" || tx.action === "token-approval-request"
           ? tx.tokenTransferCount ? `${tx.tokenTransferCount} recorded` : "none recorded" : null),
       ],
@@ -102,7 +103,7 @@ function txFacts(tx: TxFacts): Facts {
       ...fact("Error", solanaError(tx.error)),
       ...fact("Funds moved", tx.onlyFeeCharged === null ? null : tx.onlyFeeCharged
         ? "none; the failed transaction was reverted and only the network fee left the fee payer"
-        : "balance changes other than the fee were recorded; see the changes below"),
+        : "the balance data does not establish that the fee was the only change"),
     ],
     items: [
       ...tx.solChanges.slice(0, 3).flatMap((change) => fact("SOL change", `${change.changeSol} SOL for ${change.account}`)),
@@ -205,7 +206,14 @@ export function cryptoChainReader(deps: Omit<CryptoChainReadDeps, "deadlineMs"> 
           )
         : null;
     if (!read || read.kind === "refused") return { ok: false, reason: "refused" };
-    if (!read.result) return { ok: false, reason: "unavailable" };
+    if (!read.result) {
+      // Offer the wallet check only for an attempted receipt read that had no answer.
+      // Conflicting records, invalid data and an unverified network stay separate.
+      const unavailable = read.agreement === "unavailable" &&
+        read.sources.some(source => source.requests > 0 && source.outcome !== "skipped") &&
+        read.sources.every(source => ["http-error", "rpc-error", "rate-limited", "cooling-down", "timeout", "skipped"].includes(source.outcome));
+      return { ok: false, reason: unavailable ? "receipt-unavailable" : "unavailable" };
+    }
     if (!read.result.found) return { ok: false, reason: "not-found" };
     return reading(read, txFacts(read.result.tx));
   };

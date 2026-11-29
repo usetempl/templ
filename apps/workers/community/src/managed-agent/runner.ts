@@ -7,6 +7,7 @@ import {
   CRYPTO_SCAM_REPLY,
   CRYPTO_TRIAGE_SYSTEM,
   INVESTMENT_REFUSAL,
+  cryptoServiceReplies,
   cryptoTopic,
   type CryptoTopic,
 } from "./crypto-triage";
@@ -789,8 +790,10 @@ async function runGroundedAnswer(input: {
   writeAs: "reply" | "suggestion" | "ask-ai";
   toPerson(reason: ManagedHandoffReason, decline: string): Promise<JobOutcome>;
   storeSummary(): Promise<boolean>;
-  reviseFromSources?(hits: KnowledgeHitRow[], verifierNote?: string): Promise<ManagedAnswer | null>;
+  reviseFromSources?(hits: KnowledgeHitRow[], verifierNote?: string, scamReply?: boolean): Promise<ManagedAnswer | null>;
   pages(): Promise<boolean>;
+  /** Only the desk’s bounded receipt reader can declare its own failure. */
+  receiptUnavailable?: boolean;
   /** Network facts the model read for this turn, and the target they describe. */
   chain?: { facts: GroundedChainFacts; target: string } | null;
 }): Promise<JobOutcome> {
@@ -806,6 +809,8 @@ async function runGroundedAnswer(input: {
   const chain = !scopeRefusal && input.chain && answer.sources.includes(input.chain.facts.sourceId)
     ? input.chain.facts
     : null;
+  if (scopeRefusal && !input.receiptUnavailable && cryptoServiceReplies.isReceiptUnavailable(answer.text))
+    return input.toPerson("unsure", "unavailable");
   const hits = scopeRefusal
     ? []
     : groundedSources(
@@ -819,23 +824,29 @@ async function runGroundedAnswer(input: {
     return unanswered();
 
   let triedRevision = false;
-  const revise = async (citedFaqs: KnowledgeHitRow[], verifierNote?: string) => {
+  const revise = async (citedFaqs: KnowledgeHitRow[], verifierNote?: string, scamReply = false) => {
     if (triedRevision) return null;
     triedRevision = true;
-    const revised = await input.reviseFromSources?.(citedFaqs, verifierNote);
+    const revised = await input.reviseFromSources?.(citedFaqs, verifierNote, scamReply);
     return revised ? runGroundedAnswer({
       ...input, answer: revised, reviseFromSources: undefined,
     }) : null;
   };
   if (!answer.text.trim() || (input.chain && !chain && !scopeRefusal)) return (await revise([])) ?? unanswered();
+  const isFixed = (english: string) => input.answer.text === english ||
+    (language && answer.text === CRYPTO_REPLY_TRANSLATIONS.get(language.code)?.get(english));
   if (answer.action === "clarify" && !answer.sources.length &&
-      (!scopeRefusal || input.answer.text === CRYPTO_CLARIFY_REPLY ||
-       (language && answer.text === CRYPTO_REPLY_TRANSLATIONS.get(language.code)?.get(CRYPTO_CLARIFY_REPLY)))) {
-    const revised = await revise([]);
+      (!scopeRefusal || isFixed(CRYPTO_CLARIFY_REPLY) || isFixed(CRYPTO_SCAM_REPLY))) {
+    const revised = await revise([], undefined, Boolean(scopeRefusal && isFixed(CRYPTO_SCAM_REPLY)));
     if (revised) return revised;
   }
   const tryCitedFaq = async (verifierNote?: string): Promise<JobOutcome> => {
-    const faqs = answer.action === "reply" || answer.action === "resolve" ? hits.filter((hit) => hit.kind === "faq") : [];
+    // Recovery decisions stay with the team. A rejected partial answer can
+    // still cite current FAQs for a verified explanation of the public steps.
+    const faqs = hits.filter((hit) => hit.kind === "faq" && (
+      answer.action === "reply" || answer.action === "resolve" ||
+      (answer.action === "handoff" && answer.handoffReason === "recovery" && !groundedSensitive(input.memberText))
+    ));
     return (await revise(faqs, verifierNote)) ?? unanswered();
   };
   if (state.sponsoredResearch && [...answer.text].length > CRYPTO_REPLY_LIMIT) return tryCitedFaq("The draft was too long.");
@@ -876,7 +887,7 @@ async function runGroundedAnswer(input: {
   if (chain && (deps.now() - Date.parse(chain.observedAt) > CRYPTO_CHAIN_LIMITS.freshMs ||
       deps.now() - job.at >= MANAGED_AGENT_LIMITS.handoffDeadlineMs)) return unanswered();
   const highWater = Math.max(0, ...(state.evidence ?? []).map((row) => row.n));
-  const built = groundedFigures(answer.text, hits, highWater, chain);
+  const built = groundedFigures(answer.text, hits, highWater, chain, cryptoDesk);
   if (!built) return tryCitedFaq("A number in the draft was absent from the cited passages. Omit unsupported numbers, including version numbers quoted only by the visitor.");
   // The crypto desk lists the reviewed pages behind an answer, never a saved address.
   const text = cryptoDesk && answer.action !== "clarify" ? withCryptoSources(built.text, hits, language?.code, chain?.providerPages) : built.text;
@@ -1322,7 +1333,7 @@ export async function runJob(
       answer: {
         action: "clarify",
         text:
-          topic === "scam"
+          (topic === "scam" || topic === "exposed_phrase")
             ? CRYPTO_SCAM_REPLY
             : topic === "investing"
               ? INVESTMENT_REFUSAL
@@ -1439,6 +1450,7 @@ export async function runJob(
       deps: callDeps, client, job, state, latest: latest!,
       answer: { action: "clarify", text, confidence: "high", sources: [], facts: [], claims: [], comparisons: [], handoffReason: null, summary: "" },
       context: paidContext!, memberText, writeAs: "reply",
+      receiptUnavailable: text === CRYPTO_LOOKUP_REPLIES["receipt-unavailable"],
       // A fixed desk reply never pages anyone, even when it cannot be sent.
       toPerson: async () => "skipped", storeSummary: async () => false, pages: async () => false,
     });
@@ -1541,9 +1553,9 @@ export async function runJob(
       pages,
       chain,
       reviseFromSources: canRevise
-        ? async (citedFaqs, verifierNote) => {
+        ? async (citedFaqs, verifierNote, scamReply) => {
             const expired = () => deps.now() - job.at >= MANAGED_AGENT_LIMITS.handoffDeadlineMs;
-            if (expired()) return null;
+            if (expired() || (scamReply && chain)) return null;
             if (chain) {
               // A rejected network draft can be retried once from the same masked
               // observation. It must pass the ordinary verifier and receipt checks.
@@ -1552,7 +1564,7 @@ export async function runJob(
               if (!fresh()) return null;
               const response = await meteredCall(callDeps,
                 CRYPTO_GROUNDED_SYSTEM + CRYPTO_NETWORK_FACTS_RULE +
-                  "\nRevise only from these network facts. State the observed result and the most relevant limitation in two or three sentences. Attribute a single observation to one provider. Describe the recorded action, its effect and any fee the visitor asked about. If a transaction link is present, point to the relevant detail in that link without repeating the URL. If part of the answer is unsupported, leave it out. Use the verifier note only to identify the claim to check. Return reply with only the network source ID." +
+                  "\nRevise only from these network facts. State the observed result and the most relevant limitation in two or three sentences. Attribute a single observation to one provider. Describe the recorded action, its effect and any fee the visitor asked about. Name the specific field to check in the transaction details. Leave links out. If part of the answer is unsupported, leave it out. Use the verifier note only to identify the claim to check. Return reply with only the network source ID." +
                   (language ? cryptoReplyLanguageRule(language) : ""),
                 JSON.stringify({ question: memberText, networkFacts: [{ sourceId: facts.sourceId, title: facts.title, text: facts.text }], verifierNote }),
                 state.sharedHashes, "answer");
@@ -1568,16 +1580,23 @@ export async function runJob(
             const technical = await pages();
             if (expired()) return null;
             const explain = !currentTurn?.sensitive && (topic === "purchase" || topic === "howto");
+            const exposedPhrase = topic === "exposed_phrase" && caseMessages().some(message =>
+              message.role === "member" && /\bphantom\b/i.test(message.text));
+            if (scamReply && !exposedPhrase) return null;
             const operation = topic === "operation";
             if (operation && language?.code === "en") return {
               action: "reply", text: CRYPTO_READ_ONLY_REPLY, confidence: "high", sources: [],
               facts: [], claims: [], comparisons: [], handoffReason: null, summary: "",
             };
-            const passages = explain
+            const passages = exposedPhrase
+              ? hits.filter(hit => hit.kind === "faq" && /\bReference: https:\/\/help\.phantom\.com\/hc\/en-us\/articles\/5487893286291(?=\s|$)/.test(hit.excerpt))
+              : explain
               ? hits.filter(hit => hit.kind === "faq" || hit.kind === "doc")
               : technical ? citedFaqs : [];
             if (!passages.length && !operation) return null;
-            const instruction = operation
+            const instruction = exposedPhrase
+              ? "Use only the supplied Phantom recovery FAQ. Copy its sentences about stopping contact, exposed accounts and creating a fresh wallet on a trusted device, translating closely if needed. Preserve “a fresh wallet”: the guide does not prescribe a particular wallet app. Include Emergency help for a scam or hack in the chat menu for Security Alliance. Cite the FAQ so Templ lists the official sources. End the safety steps there. Keep links and asset handling out of the answer body. Never ask for words or suggest sharing anything with the contact."
+              : operation
               ? `Decline the requested wallet operation by translating only this exact reply into the visitor’s language: "${CRYPTO_READ_ONLY_REPLY}". No extra explanation, description of the requested action or sources.`
               : explain
               ? "Answer the current how-to question directly from the supplied passages in the visitor's language. Give the answer or the first useful check in one or two short sentences. Use the conversation to resolve a follow-up. For a purchase, explain what they can check before paying, using the payment method they named. Use the source’s own UI labels and eligibility conditions. Do not introduce a preview screen the source does not name. Use the verifier’s note only to identify what needs checking; passages alone support claims. Cite the relevant passage IDs. If none answer the question, use clarify with just one specific question about the missing public information. Leave out factual claims, URLs, product versions and promises. Do not ask for a wallet or an error when those are unrelated."
@@ -1593,6 +1612,7 @@ export async function runJob(
               const revised = checkedManagedAnswer(response.value, {
                 sourceIds: new Set(passages.map((hit) => hit.sourceId)),
               });
+              if (exposedPhrase && (revised.action !== "reply" || revised.confidence !== "high" || !revised.sources.length)) return null;
               if (operation && (revised.action !== "reply" || revised.confidence !== "high" || revised.sources.length)) return null;
               if (explain) {
                 const question = revised.text.trim();

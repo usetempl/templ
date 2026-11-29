@@ -684,16 +684,18 @@ export function agree<T>(
 }
 
 /** One report per provider, in the order given. A provider that failed a
- * later request in the lookup (a detail read) reports that failure. */
+ * later detail read normally reports that failure. For an independently valid
+ * observation, the caller may instead report the outcome it actually used. */
 export function sourceReports<T>(
   ctx: ReadContext,
   observed: readonly Observed<T>[],
   found: (value: T) => boolean,
+  scope: "all-requests" | "observation" = "all-requests",
 ): CryptoSourceReport[] {
   return observed.map((item): CryptoSourceReport => {
     const entry = ctx.tallies.get(item.provider);
     const requests = entry?.requests ?? 0;
-    const reported = item.ok ? (entry?.failure ?? null) : item.failure;
+    const reported = !item.ok ? item.failure : scope === "all-requests" && entry?.failure;
     if (!reported)
       return {
         provider: item.provider,

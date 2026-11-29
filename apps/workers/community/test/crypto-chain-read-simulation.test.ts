@@ -1150,7 +1150,122 @@ simulate("reads the benchmark confirmed Solana v1 failure as fee paid and transf
     .toMatchObject({ agreement: "unavailable", result: null });
 });
 
+simulate("keeps a verified Solana receipt when the archival status transport is unavailable", async (draw) => {
+  const fx = solanaFixture(draw);
+  const route = solanaRoute(fx, { "solana-foundation": "ok", "publicnode-solana": "ok" },
+    { "solana-foundation": "finalized", "publicnode-solana": "finalized" },
+    { "solana-foundation": 0, "publicnode-solana": 0 });
+  const query = { chain: "solana", signature: fx.signature } as const;
+  const receiptOnly = network((call) => {
+    if (call.provider === "solana-foundation" || call.rpc!.method === "getSignatureStatuses")
+      return new Response(null, { status: 403 });
+    return route(call);
+  });
+  const observed = await readCryptoTransaction(query, deps(receiptOnly.fetch));
+  expect(observed).toMatchObject({
+    agreement: "single", result: { found: true, tx: solanaFacts(fx, "confirmed") },
+    sources: [{ provider: "solana-foundation", outcome: "http-error", requests: 3 },
+      { provider: "publicnode-solana", outcome: "answered", requests: 3 }],
+    notes: expect.arrayContaining(["single-source"]),
+  });
+  expectEgress(receiptOnly.calls, [fx.signature]);
+  const facts = await cryptoChainReader(deps(receiptOnly.fetch))(
+    { chain: "solana", subject: "transaction", value: fx.signature }, readerOptions());
+  expect(facts).toMatchObject({ ok: true, answeredProviders: ["publicnode-solana"] });
+
+  // A missing primary receipt cannot distinguish pending from absent without status.
+  // No fallback accepts a mismatched signature (including a secondary signer),
+  // an unverified network, missing execution status, or a future version.
+  for (const invalidReceipt of [null, { ...fx.txJson, version: 2 },
+    { ...fx.txJson, meta: { ...fx.txJson.meta, err: undefined } },
+    { ...fx.txJson, transaction: { ...fx.txJson.transaction, signatures: [fx.otherSignature, fx.signature] } }]) {
+    const net = network((call) => call.rpc!.method === "getTransaction" ? rpcReply(call, invalidReceipt)
+      : call.rpc!.method === "getSignatureStatuses" ? new Response(null, { status: 403 }) : route(call));
+    expect(await readCryptoTransaction(query, deps(net.fetch))).toMatchObject({ agreement: "unavailable", result: null });
+  }
+  const wrongNetwork = network((call) => call.rpc!.method === "getGenesisHash" ? rpcReply(call, "wrong-genesis")
+    : call.rpc!.method === "getSignatureStatuses" ? new Response(null, { status: 403 }) : route(call));
+  expect(await readCryptoTransaction(query, deps(wrongNetwork.fetch))).toMatchObject({ agreement: "unavailable", result: null });
+
+  // With two usable but different receipts, a missing supplemental status
+  // must not hide the conflict or silently pick the finalized source.
+  const disagreement = network((call) => {
+    if (call.provider === "publicnode-solana") {
+      if (call.rpc!.method === "getSignatureStatuses") return new Response(null, { status: 403 });
+      if (call.rpc!.method === "getTransaction") return rpcReply(call, { ...fx.txJson, slot: fx.slot + 1 });
+    }
+    return route(call);
+  });
+  expect(await readCryptoTransaction(query, deps(disagreement.fetch))).toMatchObject({
+    agreement: "conflict", result: null,
+    sources: [{ outcome: "answered" }, { outcome: "answered" }],
+    observations: [{ result: { tx: { slot: fx.slot } } }, { result: { tx: { slot: fx.slot + 1 } } }],
+  });
+
+  // A status reply, when present, must parse and match the receipt.
+  for (const entry of [{}, { slot: fx.slot + 1, err: fx.err }, { slot: fx.slot, err: fx.failed ? null : "AccountNotFound" }]) {
+    const net = network((call) => call.rpc!.method === "getSignatureStatuses"
+      ? rpcReply(call, { value: [{ confirmationStatus: "finalized", ...entry }] }) : route(call));
+    expect(await readCryptoTransaction(query, deps(net.fetch))).toMatchObject({
+      agreement: "unavailable", result: null, sources: [{ outcome: "invalid-response" }, { outcome: "invalid-response" }],
+    });
+  }
+
+  const state = createCryptoProviderState();
+  const limited = network((call) => call.rpc!.method === "getSignatureStatuses"
+    ? new Response(null, { status: 429, headers: { "retry-after": "30" } }) : route(call));
+  expect(await readCryptoTransaction(query, deps(limited.fetch, state))).toMatchObject({
+    agreement: "unavailable", result: null, sources: Array(2).fill({ outcome: "rate-limited", retryAfterSeconds: 30 }),
+  });
+  const requests = limited.calls.length;
+  expect(await readCryptoTransaction(query, deps(limited.fetch, state))).toMatchObject({
+    agreement: "unavailable", result: null, sources: Array(2).fill({ outcome: "cooling-down", requests: 0 }),
+  });
+  expect(limited.calls).toHaveLength(requests);
+});
+
 describe("public chain reads", () => {
+  simulate("offers manual receipt checks only after a known network's read fails", async draw => {
+    const hash = "0x" + hex(draw, 32);
+    const targets = [
+      ...[...L2_READ_PATHS, { chain: "ethereum" as const, explorer: "etherscan.io" }].map(path =>
+        ({ chain: path.chain, subject: "transaction" as const, value: hash, permalink: `https://${path.explorer}/tx/${hash}` })),
+      { chain: "bitcoin" as const, subject: "transaction" as const, value: hash.slice(2), permalink: `https://mempool.space/tx/${hash.slice(2)}` },
+      { chain: "solana" as const, subject: "transaction" as const, value: solanaFixture(draw).signature },
+    ];
+    for (const target of draw.shuffle(targets)) {
+      const down = network(() => new Response(null, { status: 429, headers: { "retry-after": "60" } }));
+      const reader = cryptoChainReader(deps(down.fetch));
+      expect(await reader(target, readerOptions())).toEqual({ ok: false, reason: "receipt-unavailable" });
+      const calls = down.calls.length;
+      expect(calls).toBeGreaterThan(0);
+      expect(await reader(target, readerOptions())).toEqual({ ok: false, reason: "unavailable" });
+      expect(down.calls).toHaveLength(calls);
+      expectEgress(down.calls, [target.value]);
+    }
+
+    const txid = hash.slice(2);
+    const bitcoin = { chain: "bitcoin" as const, subject: "transaction" as const, value: txid, permalink: `https://mempool.space/tx/${txid}` };
+    const absent = network(() => new Response(null, { status: 404 }));
+    expect(await cryptoChainReader(deps(absent.fetch))(bitcoin, readerOptions())).toEqual({ ok: false, reason: "not-found" });
+    const denied = network(() => new Response(null, { status: 403 }));
+    expect(await cryptoChainReader(deps(denied.fetch))(bitcoin, readerOptions())).toEqual({ ok: false, reason: "receipt-unavailable" });
+
+    const fx = ethereumFixture(draw, "succeeded");
+    const path = L2_READ_PATHS[0];
+    const target = { chain: path.chain, subject: "transaction" as const, value: fx.hash, permalink: `https://${path.explorer}/tx/${fx.hash}` };
+    const conflict = layerTwoNetwork(path, fx, [], "contradiction");
+    expect(await cryptoChainReader(deps(conflict.fetch))(target, readerOptions())).toEqual({ ok: false, reason: "unavailable" });
+
+    const wrongNetwork = network(call => rpcReply(call, "0x89"));
+    const reader = cryptoChainReader(deps(wrongNetwork.fetch));
+    expect(await reader(target, readerOptions())).toEqual({ ok: false, reason: "unavailable" });
+    expect(wrongNetwork.calls.map(call => call.rpc?.method)).toEqual(["eth_chainId", "eth_chainId"]);
+    const calls = wrongNetwork.calls.length;
+    expect(await reader({ ...target, permalink: `https://etherscan.io/tx/${fx.hash}` }, readerOptions())).toEqual({ ok: false, reason: "refused" });
+    expect(wrongNetwork.calls).toHaveLength(calls);
+  }, { runs: 1 });
+
   simulate("reads a Bitcoin transaction from two Esplora operators and reports each one as it answered", async (draw) => {
     for (let round = 0; round < 10; round++) {
       const tx = bitcoinTx(draw, hex(draw, 32), draw.chance(0.7));
@@ -1885,6 +2000,28 @@ describe("public chain reads", () => {
     now = T0 + 10 * 60_000 + 1;
     await readCryptoTransaction(query, deps(net.fetch, state, () => now));
     expect(chainIds()).toBe(4);
+  });
+
+  it("keeps the confirmed Solana receipt when only its status times out", async () => {
+    const fx = solanaFixture(rng(240));
+    const route = network(solanaRoute(fx, { "solana-foundation": "ok", "publicnode-solana": "ok" },
+      { "solana-foundation": "finalized", "publicnode-solana": "finalized" },
+      { "solana-foundation": 0, "publicnode-solana": 0 }));
+    let abortedStatusReads = 0;
+    const fetch = (url: string, init: RequestInit) => {
+      if (JSON.parse(String(init.body)).method !== "getSignatureStatuses") return route.fetch(url, init);
+      return new Promise<Response>((_, reject) => init.signal!.addEventListener("abort", () => {
+        abortedStatusReads++;
+        reject(new Error("aborted"));
+      }));
+    };
+    const read = await readCryptoTransaction({ chain: "solana", signature: fx.signature },
+      { ...deps(fetch), deadlineMs: 25 });
+    expect(abortedStatusReads).toBe(2);
+    expect(read).toMatchObject({
+      agreement: "agreed", result: { found: true, tx: solanaFacts(fx, "confirmed") },
+      sources: [{ outcome: "answered", requests: 3 }, { outcome: "answered", requests: 3 }],
+    });
   });
 
   it("stops a silent provider at the deadline and does not try again", async () => {

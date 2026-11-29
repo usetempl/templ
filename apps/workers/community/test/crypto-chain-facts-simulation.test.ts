@@ -51,8 +51,8 @@ type Chain = keyof typeof UNIT;
 const SCENARIOS = [
   "verified-address", "pasted-address", "pasted-transaction", "follow-up",
   "choose-wallet", "need-address", "need-explorer",
-  "unavailable", "not-found", "refused", "timeout", "busy",
-  "unlinked", "revoked", "newer", "edited", "repeats-target", "unsupported-figure",
+  "unavailable", "receipt-unavailable", "receipt-localized", "receipt-timeout", "before-read", "unknown-network", "not-found", "refused", "timeout", "busy",
+  "unlinked", "revoked", "imitated-outage", "newer", "edited", "repeats-target", "unsupported-figure",
   "flag-off", "other-room", "revised", "latest-follow-up",
 ] as const;
 type Scenario = (typeof SCENARIOS)[number];
@@ -120,7 +120,7 @@ async function runDesk(draw: Rng, scenario: Scenario) {
   if (scenario === "pasted-address" || scenario === "repeats-target") {
     target = address(draw, chain);
     messages.push(ask(1, `What arrived at ${target}? It is on ${NAME[chain]}.`));
-  } else if (scenario === "pasted-transaction") {
+  } else if (scenario === "pasted-transaction" || scenario === "receipt-unavailable" || scenario === "receipt-localized" || scenario === "receipt-timeout" || scenario === "before-read") {
     const link = permalink(draw, chain);
     target = link.value;
     messages.push(ask(1, draw.pick([`Did this go through? ${link.url}`, `${link.url} still shows nothing in my wallet.`])));
@@ -140,6 +140,8 @@ async function runDesk(draw: Rng, scenario: Scenario) {
   } else if (scenario === "choose-wallet") {
     verified = draw.shuffle(["bitcoin", "ethereum", "solana"] as const).slice(0, 2).map((item) => ({ chain: item, address: address(draw, item) }));
     messages.push(ask(1, "Can you check my wallet activity?"));
+  } else if (scenario === "unknown-network") {
+    messages.push(ask(1, `Can you check this Polygon transaction? ${permalink(draw, "ethereum").url}`));
   } else if (scenario === "need-address") {
     messages.push(ask(1, draw.pick(["Can you check my wallet activity?", "Check my wallet balance please."])));
   } else if (scenario === "need-explorer") {
@@ -185,6 +187,7 @@ async function runDesk(draw: Rng, scenario: Scenario) {
           prepaid: true, prepaidModel: DEFAULT_SUPPORT_MODEL, sponsoredResearch: desk, readinessPolicy: "grounded_v1",
           enabled: true, onTeam: true, grant: true, thread, member, state: "open", mode: "answers",
           caseSeq: 1, caseOpenedAt: T, caseMemberMessages: memberMessages(), evidence: [], memberEvidence: [], storageGrant: null,
+          ...(scenario === "receipt-localized" ? { cryptoLanguage: { latest: { id: "1", revision: 1 }, code: "pt-BR" } } : {}),
           ...(lookup ? { cryptoLookup: lookup } : forged ? { cryptoLookup: forged } : {}),
         }) };
       }
@@ -244,6 +247,8 @@ async function runDesk(draw: Rng, scenario: Scenario) {
         sources: (JSON.parse(user).passages as { sourceId: string }[]).map((passage) => passage.sourceId),
       }), model);
     const facts = (JSON.parse(user).networkFacts as { sourceId: string }[] | undefined)?.[0];
+    if (facts && scenario === "imitated-outage")
+      return answer(value(CRYPTO_LOOKUP_REPLIES["receipt-unavailable"], { action: "clarify" }), model);
     if (!facts) return answer(value("Share the public address and the network you used.", { sources: [`kb:${faq.id}-1`] }), model);
     const text = scenario === "repeats-target" ? `${target} received ${figure} ${UNIT[chain]}.`
       : scenario === "unsupported-figure" ? "The read shows 7.5 ETH moved."
@@ -270,7 +275,8 @@ async function runDesk(draw: Rng, scenario: Scenario) {
       delete record.sharedVerifiedWallets;
       delete record.sharedVerifiedBitcoinWallets;
     }
-    if (scenario === "timeout") return new Promise<CryptoChainReading>(() => {});
+    if (scenario === "receipt-unavailable" || scenario === "receipt-localized") return { ok: false, reason: "receipt-unavailable" };
+    if (scenario === "timeout" || scenario === "receipt-timeout") return new Promise<CryptoChainReading>(() => {});
     if (scenario === "unavailable" || scenario === "not-found" || scenario === "refused")
       return { ok: false, reason: scenario };
     return {
@@ -287,6 +293,7 @@ async function runDesk(draw: Rng, scenario: Scenario) {
   const features = Object.fromEntries(WORKSPACE_FLAG_KEYS.map((key) => [key, false])) as WorkspaceFeatures;
   features.managedAgent = true;
   features.cryptoDeskChainFacts = flagOn;
+  features.cryptoChatLanguage = scenario === "receipt-localized";
   const deps: RunnerDeps = {
     db, room, principal: bot,
     env: workspaceFeatureEnvFromValues({
@@ -304,10 +311,10 @@ async function runDesk(draw: Rng, scenario: Scenario) {
     now: () => now,
     templMeter: { reserve: async () => true, settle: async () => {}, release: async () => {} },
   };
-  const timeout = scenario === "timeout";
+  const timeout = scenario === "timeout" || scenario === "receipt-timeout";
   addJobs(db, [{
     id: crypto.randomUUID(), kind: "member-message", thread, request: null, manager: bot,
-    at: now - (timeout ? 90_000 - CRYPTO_CHAIN_LIMITS.answerReserveMs - 30 : 500), due: now, attempts: 0,
+    at: now - (scenario === "before-read" ? 90_000 - CRYPTO_CHAIN_LIMITS.answerReserveMs : timeout ? 90_000 - CRYPTO_CHAIN_LIMITS.answerReserveMs - 30 : 500), due: now, attempts: 0,
   }]);
   const started = Date.now();
   const first: JobOutcome[] = await runManagedJobs(deps);
@@ -338,6 +345,11 @@ describe("crypto desk network facts", () => {
           "need-address": CRYPTO_LOOKUP_REPLIES["need-address"],
           "need-explorer": CRYPTO_LOOKUP_REPLIES["need-explorer"],
           unavailable: CRYPTO_LOOKUP_REPLIES.unavailable,
+          "receipt-unavailable": CRYPTO_LOOKUP_REPLIES["receipt-unavailable"],
+          "receipt-timeout": CRYPTO_LOOKUP_REPLIES["receipt-unavailable"],
+          "before-read": CRYPTO_LOOKUP_REPLIES.unavailable,
+          "receipt-localized": "Não consegui verificar essa transação. Pela sua carteira, abra a transação no explorador da rede usada no envio. Confira o status, o número de confirmações, se aparecer, e a taxa de rede.",
+          "unknown-network": CRYPTO_LOOKUP_REPLIES["choose-network"],
           "not-found": CRYPTO_LOOKUP_REPLIES["not-found"],
           refused: CRYPTO_LOOKUP_REPLIES[run.verified.length ? "need-address" : "need-explorer"],
           timeout: CRYPTO_LOOKUP_REPLIES.unavailable,
@@ -345,7 +357,7 @@ describe("crypto desk network facts", () => {
         };
 
         // The reader receives the selected identifier and nothing about the case.
-        const readsExpected = answered || ["unavailable", "not-found", "refused", "timeout", "unlinked", "revoked", "repeats-target", "unsupported-figure"].includes(scenario);
+        const readsExpected = answered || ["unavailable", "receipt-unavailable", "receipt-localized", "receipt-timeout", "not-found", "refused", "timeout", "unlinked", "revoked", "imitated-outage", "repeats-target", "unsupported-figure"].includes(scenario);
         expect(run.reads.length, label).toBe(readsExpected ? 1 : 0);
         for (const { target, options } of run.reads) {
           expect(Object.keys(target).sort(), label).toEqual(
@@ -364,7 +376,7 @@ describe("crypto desk network facts", () => {
           expect(call.user, label).not.toContain(run.counterparty);
         }
         const withFacts = run.calls.filter((call) => call.kind === "answer" && call.user.includes("networkFacts"));
-        expect(withFacts.length, label).toBe(answered || ["unlinked", "revoked", "repeats-target", "unsupported-figure"].includes(scenario) ? 1 : 0);
+        expect(withFacts.length, label).toBe(answered || ["unlinked", "revoked", "imitated-outage", "repeats-target", "unsupported-figure"].includes(scenario) ? 1 : 0);
 
         if (scenario === "revised") {
           const revision = run.calls.filter(call => call.kind === "network-revision");
@@ -396,12 +408,15 @@ describe("crypto desk network facts", () => {
           expect(run.replies, label).toEqual([fixed[scenario]]);
           // Clarifications and honest failures use no model call.
           expect(run.calls, label).toEqual([]);
-          if (scenario === "timeout") expect(run.elapsed, label).toBeLessThan(2_000);
+          expect(run.evidence, label).toEqual([]);
+          if (run.target) expect(run.replies[0], label).not.toContain(run.target);
+          expect(run.replies[0], label).not.toMatch(/https?:|\[ev:/);
+          if (scenario === "timeout" || scenario === "receipt-timeout") expect(run.elapsed, label).toBeLessThan(2_000);
         } else if (scenario === "unlinked" || scenario === "revoked") {
           // The wallet left the case or the flag ended before the reply: the room refuses it.
           expect(run.refused, label).toHaveLength(1);
           expect(run.replies, label).toEqual([CRYPTO_CLARIFY_REPLY]);
-        } else if (scenario === "repeats-target" || scenario === "unsupported-figure") {
+        } else if (scenario === "imitated-outage" || scenario === "repeats-target" || scenario === "unsupported-figure") {
           expect(run.refused, label).toEqual([]);
           expect(run.replies, label).toEqual([CRYPTO_CLARIFY_REPLY]);
           expect(run.evidence, label).toEqual([]);

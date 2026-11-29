@@ -210,6 +210,7 @@ function solanaTx(raw: unknown): Parsed {
   if (!isRecord(raw) || !isRecord(raw.meta) || !isRecord(raw.transaction))
     return invalid("transaction");
   const meta = raw.meta;
+  if (!Object.hasOwn(meta, "err")) return invalid("transaction error");
   const transaction = raw.transaction;
   const signatures = transaction.signatures;
   if (!Array.isArray(signatures) || !signatures.length || !signatures.every(isSolanaSignature))
@@ -340,13 +341,13 @@ function commitmentOf(entry: Record<string, unknown>): Commitment {
   return entry.confirmations === null ? "finalized" : "processed";
 }
 
-function statusOf(result: unknown): { slot: number; commitment: Commitment } | null {
+function statusOf(result: unknown): { slot: number; commitment: Commitment; error: SolanaTxError | null } | null {
   if (!isRecord(result) || !Array.isArray(result.value) || result.value.length !== 1)
     return invalid("status");
   const entry = result.value[0];
   if (entry === null) return null;
-  if (!isRecord(entry)) return invalid("status entry");
-  return { slot: integer(entry.slot), commitment: commitmentOf(entry) };
+  if (!isRecord(entry) || !Object.hasOwn(entry, "err")) return invalid("status entry");
+  return { slot: integer(entry.slot), commitment: commitmentOf(entry), error: errorOf(entry.err) };
 }
 
 const voided = <T>(ctx: ReadContext, provider: SolanaRpcProvider): Observed<T> => ({
@@ -360,14 +361,22 @@ async function observeTx(
   provider: SolanaRpcProvider,
   signature: string,
 ): Promise<Observed<TxResult<SolanaTxFacts>>> {
-  const [identity, statusReply, txReply] = await Promise.all([
+  // Start the confirmed receipt first. An archival status lookup must not add
+  // a second request timeout to the receipt's latency.
+  const [identity, txReply, statusReply] = await Promise.all([
     checkIdentity(ctx, provider),
-    rpc(ctx, provider, { method: "getSignatureStatuses", signature }),
     rpc(ctx, provider, { method: "getTransaction", signature }),
+    rpc(ctx, provider, { method: "getSignatureStatuses", signature }),
   ]);
-  if (identity || !statusReply.ok || !txReply.ok) return voided(ctx, provider);
+  if (identity || !txReply.ok) return voided(ctx, provider);
+  // A confirmed receipt establishes execution. Only missing transport for the
+  // optional finality check can be ignored; an invalid answer or a rate limit
+  // is still a provider failure. Without a receipt the status is required.
+  if (!statusReply.ok && (txReply.result === null ||
+      (statusReply.failure.outcome !== "http-error" && statusReply.failure.outcome !== "timeout")))
+    return { provider, ok: false, failure: statusReply.failure };
   try {
-    const status = statusOf(statusReply.result);
+    const status = statusReply.ok ? statusOf(statusReply.result) : null;
     if (txReply.result === null) {
       if (!status) return { provider, ok: true, value: { found: false } };
       // A confirmed transaction this provider cannot return is no answer.
@@ -398,8 +407,9 @@ async function observeTx(
       };
     }
     const parsed = solanaTx(txReply.result);
-    if (!parsed.signatures.includes(signature)) invalid("signature");
-    if (status && status.slot !== parsed.slot) invalid("slot");
+    if (parsed.signatures[0] !== signature) invalid("transaction signature");
+    if (status && (status.slot !== parsed.slot || !sameFacts(status.error, parsed.error)))
+      invalid("status differs from receipt");
     const commitment = status?.commitment === "finalized" ? "finalized" : "confirmed";
     return { provider, ok: true, value: { found: true, tx: txFacts(parsed, signature, commitment) } };
   } catch (error) {
@@ -426,7 +436,7 @@ export async function readSolanaTransaction(
         ? { found: true, tx: { ...a.tx, commitment: lower(a.tx.commitment, b.tx.commitment) } }
         : a,
   );
-  const sources = sourceReports(ctx, observed, (result) => result.found);
+  const sources = sourceReports(ctx, observed, (result) => result.found, "observation");
   const notes = txReadNotes(agreement, sources, value);
   if (value?.found) {
     if (value.tx.state === "failed") notes.add("failed-fee-charged");

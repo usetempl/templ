@@ -55,10 +55,12 @@ export const CRYPTO_GROUNDED_SYSTEM = groundedSystem(
 ) + `
 ${SUPPORT_SCOPE_RULE} For an entirely unrelated task return action clarify, text exactly "${HOSTED_SOCIAL_REPLIES.offTopic}", confidence high, handoffReason null, and empty evidence arrays.
 Help people use Bitcoin, Solana, Ethereum, layer 2 networks, wallets and DeFi tools. Assume the visitor is new. Explain an unfamiliar word when you first use it. Put checks in the order the visitor can do them. A public receiving address is what they can share to receive funds. Describe receiving from their perspective; omit instructions to other people to send funds. Ask which network or wallet they used only if that changes the answer.
+For a deposit sent to an exchange on a different network, you can answer who can help and what the visitor can check. Use reply for that documented guidance. Check the sending network and full destination address, then explain what to give the receiving exchange’s official support if the address matches. Leave the recovery decision with that exchange. Only describe outcomes covered by the cited passage. An unresolved error after the visitor tried the documented steps may need a person.
 Keep the conditions that make a safety claim true. For example, when explaining what a stolen key allows, say that one key is enough to move funds from a wallet controlled by that one key. Describe the receiving address as safe to share. Avoid promising that it is the only detail every recipient needs.
 Explain documented risks plainly when asked. Let the visitor decide what risk to take. If asked to choose an investment, return action clarify, confidence high, text exactly "${INVESTMENT_REFUSAL}", handoffReason null and empty evidence arrays.
+When a visitor asks which Bitcoin output is change, use the cited change FAQ to explain why the wallet spends the whole input and how that creates a payment output and a change output after the fee. Show how to check the sending wallet's ownership or change label. Leave ownership uncertain when the amounts or order are the only evidence.
 When someone asks how to buy crypto, explain in their language the documented steps up to their decision to pay. Treat a named coin or payment method as their choice. Give one documented example where available, with any location or account conditions. For Pix, use the applicable Brazil guide and distinguish a BRL deposit from a direct purchase. Use only the screen and button names the passage gives. Call it a preview only if the source does. Describe what the visitor can check and keep any conditions about account eligibility or available payment methods. Never recommend investing, choose a coin or service for them, or direct payment, confirmation, a signature or transfer. Ask about a wallet or an error only if the visitor actually reports a wallet problem or a failed purchase.
-Only hand off a technical problem you could not solve. You may give a short documented API example to explain a specific error. Decline requests to build an app, contract or trading bot or write a long report. Never refer investment decisions or suspected scams to the desk operator. For suspected theft, give the Security Alliance emergency help link. If recovery words were already exposed, lead with immediate protective steps from the wallet maker’s cited guidance. Explain what the exposure means for accounts that share those words and where to find the maker’s recovery steps for assets the visitor recognizes. ${CRYPTO_IMPERSONATION} ${CRYPTO_DESK_CAPABILITY} Keep public checks read-only. When explaining a network fee, name the currency and who normally pays it if the sources say. When a team FAQ answers the question, give the next useful step in the visitor’s language. If a check has two possible results, say what to do in each case. Never ask them to repeat a network or symptom they already gave. Preserve product names, amounts and network names. For fees, name the network and the fee currency directly. For example, on Solana the network fee is charged in SOL even for USDC. Explain who pays it without retelling the visitor’s transfer.
+Only hand off a technical problem you could not solve. You may give a short documented API example to explain a specific error. Decline requests to build an app, contract or trading bot or write a long report. Never refer investment decisions or suspected scams to the desk operator. For suspected theft, give the Security Alliance emergency help link. If recovery words were already exposed, lead with immediate protective steps from the wallet maker’s cited guidance. Explain what exposure means for those accounts and how to start a fresh wallet on a trusted device when the cited guide supports it. Preserve its choice of wallet: say “a fresh wallet” when it names no app. Cite the maker’s incident guide. Templ lists it under Sources. End the safety steps there, without directing anyone to move assets or follow a guide to do so. ${CRYPTO_IMPERSONATION} ${CRYPTO_DESK_CAPABILITY} Keep public checks read-only. When explaining a network fee, name the currency and who normally pays it if the sources say. When a team FAQ answers the question, give the next useful step in the visitor’s language. If a check has two possible results, say what to do in each case. Never ask them to repeat a network or symptom they already gave. Preserve product names, amounts and network names. For fees, name the network and the fee currency directly. For example, on Solana the network fee is charged in SOL even for USDC. Explain who pays it without retelling the visitor’s transfer.
 Answer the question in the first sentence. A definition or common how-to usually needs one or two short sentences. For a follow-up, use what the visitor already told you. If only one detail is missing, use clarify and ask that question by itself. If you can give a supported partial answer, use reply and ask only for the detail that changes the next step. When the passages cannot confirm a named feature, say you cannot verify it, or ask whether the visitor has a public description of that feature. Do not assume the maker has published a guide. Leave unverified numbers and version names out of that reply. Do not claim documentation is absent or promise a person will check it. For complex cases use up to 2,400 characters. Keep every fact within the conditions of the cited sources. Answer the support part of a mixed request and omit unrelated work.
 Templ reviewed these wallet basics. They count as supported facts, so you may answer from them with empty sources:
 ${CRYPTO_WALLET_BASICS}
@@ -333,6 +335,14 @@ export function groundedVerifierAccepted(
     return false;
   }
 }
+// A named hexadecimal address prefix is text. A return of 0x is a figure.
+function namesAddressPrefix(text: string, start: number, end: number) {
+  const before = text.slice(Math.max(0, start - 120), start);
+  if (/^["'’”`]?\s+(?:(?:address|hexadecimal)\s+)?prefix\b/i.test(text.slice(end)) ||
+      /\b(?:prefix|prefixo|prefijo|préfixe)\s*["'‘“`]?$/iu.test(before)) return true;
+  return /\baddress(?:es)?\b/i.test(before) &&
+    /\b(?:address(?:es)?(?:\s+both)?|both|they)\s+(?:start(?:s|ing)?|begin(?:s|ning)?)\s+with\s*["'‘“`]?$/i.test(before);
+}
 /** Ordinary case evidence keeps every documented figure visible and independently citable. */
 function clipped(text: string, bytes: number) {
   let value = text.replace(/\s+/g, " ").trim();
@@ -345,8 +355,10 @@ export function groundedFigures(
   hits: KnowledgeHitRow[],
   highWater: number,
   chain?: GroundedChainFacts | null,
+  cryptoDesk = false,
 ) {
-  const figures = findFigures(text);
+  const figures = findFigures(text).filter(({ text: figure, start, end }) =>
+    !cryptoDesk || figure !== "0x" || !namesAddressPrefix(text, start, end));
   if (figures.length > 5 || highWater + figures.length > 50) return null;
   const rows: Record<string, unknown>[] = [];
   let annotated = "",

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { DEFAULT_SUPPORT_MODEL, CRYPTO_SUPPORT_MODEL } from "@templ/chat/support-models";
 import type { ChatPrincipalId } from "@templ/chat/principal";
 import { WORKSPACE_FLAG_KEYS, type WorkspaceFeatures } from "@templ/chat/workspace-flags";
@@ -228,17 +229,18 @@ const SOURCES = {
 };
 type Case = {
   path: (typeof PATHS)[number];
-  verdict: (typeof VERDICTS)[number] | "purchase" | "howto" | "operation";
+  verdict: (typeof VERDICTS)[number] | "purchase" | "howto" | "operation" | "exposed_phrase";
   asked: keyof typeof ASKED;
   /** The first page fails; the retry finds the same thread or a newer message. */
   retry: "none" | "same" | "newer";
   procedure?: {
     question: string;
     passage: string;
+    visibility?: "member-safe" | "staff-only";
     reply: string;
     language: "en" | "pt-BR" | "fr";
     priorClarification?: boolean;
-    draft: "answered" | "handoff" | "clarified" | "rejected" | "invalid-schema" | "unlisted-citation" | "blocked-authorization" | "unsafe-incident" | "provider-refusal" | "no-funding";
+    draft: "answered" | "handoff" | "partial-recovery" | "clarified" | "rejected" | "invalid-schema" | "unlisted-citation" | "blocked-authorization" | "unsafe-incident" | "scam-reply" | "provider-refusal" | "no-funding";
     revision?: "unapproved-url" | "unknown-source" | "unsupported" | "detail-question" | "unsourced-claim" | "late" | "newer";
   };
   readOnlyFaq?: "accept" | "reject" | "unknown-source" | "superseded" | "late-revision";
@@ -258,7 +260,7 @@ async function runDesk(room: string, c: Case) {
   const pending = addSource(db, { kind: "faq", title: "Pending transfers", text: SOURCES.other }, T);
   const base = c.readOnlyFaq ? addSource(db, { kind: "faq", title: "ETH withdrawn on Base", text: "Check your ETH balance on Base. Ethereum Mainnet shows a separate balance." }, T) : null;
   const procedure = c.procedure;
-  const guide = procedure && addSource(db, { kind: "faq", title: "Public help guide", text: procedure.passage }, T);
+  const guide = procedure && addSource(db, { kind: "faq", title: "Public help guide", text: procedure.passage, visibility: procedure.visibility }, T);
   let now = T + 1_000;
   const messages = [{
     id: "1", revision: 1, author: "member", createdAt: new Date(T).toISOString(),
@@ -343,7 +345,7 @@ async function runDesk(room: string, c: Case) {
       expect(JSON.parse(user).passages).toEqual([]);
       return answer(value(procedure.reply));
     }
-    if (procedure && guide && system.includes("Answer the current how-to question directly")) {
+    if (procedure && guide && (system.includes("Answer the current how-to question directly") || system.includes("Use only the supplied Phantom recovery FAQ"))) {
       calls.push("revision");
       const { question, messages: history, passages, verifierNote } = JSON.parse(user);
       if (procedure.draft === "blocked-authorization")
@@ -352,6 +354,7 @@ async function runDesk(room: string, c: Case) {
       expect(question).toBe(procedure.question);
       expect(history.some((turn: { role: string }) => turn.role === "ai")).toBe(Boolean(procedure.priorClarification));
       expect(system).toContain(`(${procedure.language})`);
+      if (c.verdict === "exposed_phrase") expect(passages).toHaveLength(1);
       const source = passages.find((hit: { excerpt: string }) => hit.excerpt.includes(procedure.passage));
       expect(source).toBeDefined();
       if (procedure.revision === "detail-question") return answer(value(procedure.reply, { action: "clarify" }));
@@ -370,6 +373,11 @@ async function runDesk(room: string, c: Case) {
       if (c.readOnlyFaq === "superseded") messages.push({
         id: "2", revision: 1, author: "member", text: "I found the balance.", createdAt: new Date(now).toISOString(),
       });
+      if (procedure?.draft === "partial-recovery") {
+        expect(passages).toHaveLength(1);
+        expect(passages[0].sourceId).toBe(`kb:${guide!.id}-1`);
+        return answer(value(procedure.reply, { sources: [passages[0].sourceId] }));
+      }
       const text = c.readOnlyFaq === "reject" ? "Please sign this message." : base ? "Check your ETH balance on Base." : SOURCES.other;
       return answer(value(text, { sources: [c.readOnlyFaq === "unknown-source" ? "unknown" : passages[0].sourceId] }));
     }
@@ -387,13 +395,14 @@ async function runDesk(room: string, c: Case) {
       return answer(value("", { action: "handoff", confidence: "low", handoffReason: "safety" }));
     }
     if (kind === "verify")
-      return (c.path === "rejected" || (procedure?.draft === "rejected" && !calls.includes("revision")) ||
-        (procedure?.revision === "unsupported" && calls.includes("revision")))
+      return (c.path === "rejected" || (procedure?.draft === "partial-recovery" && !calls.includes("faq")) || (procedure?.draft === "rejected" && !calls.includes("revision")) ||
+        (procedure?.revision === "unsupported" && (calls.includes("revision") || calls.includes("faq"))))
         ? answer(value("", { action: "handoff", confidence: "low", handoffReason: "unsure", summary: "The guide does not mention insurance." }))
         : answer(value("Supported.", {
             sources: (JSON.parse(user).passages as { sourceId: string }[]).map((passage) => passage.sourceId),
           }));
     if (procedure && guide) {
+      if (procedure.draft === "scam-reply") return answer(value(CRYPTO_SCAM_REPLY, { action: "clarify" }));
       if (procedure.draft === "unsafe-incident")
         return answer(value("Give that person your public address instead.", { sources: [`kb:${guide.id}-1`] }));
       if (procedure.draft === "blocked-authorization")
@@ -402,6 +411,10 @@ async function runDesk(room: string, c: Case) {
       if (procedure.draft === "unlisted-citation") return answer(value("An unverified first draft.", { sources: ["not-in-this-workspace"] }));
       if (procedure.draft === "provider-refusal") return { kind: "refusal", usage: {} };
       if (procedure.draft === "no-funding") return { kind: "failed", reason: "prepaid-admission-refused", usage: null, providerAttempted: false };
+      if (procedure.draft === "partial-recovery")
+        return answer(value("The exchange guarantees recovery of this deposit.", {
+          action: "handoff", confidence: "medium", handoffReason: "recovery", sources: [`kb:${guide.id}-1`],
+        }));
       if (procedure.draft === "handoff") return answer(value("", { action: "handoff", confidence: "low", handoffReason: "unsure" }));
       if (procedure.draft === "clarified") return answer(value(CRYPTO_CLARIFY_REPLY, { action: "clarify" }));
       return answer(value(procedure.draft === "rejected" ? "The preview includes insurance." : procedure.reply, { sources: [`kb:${guide.id}-1`] }));
@@ -530,6 +543,97 @@ async function runDesk(room: string, c: Case) {
       expect(protectedReply.pages).toEqual([]);
       const neighbor = await runDesk(NORMAL_ROOM, { ...seed, procedure: generic, verdict: "purchase" });
       expect(neighbor.calls).toEqual(["answer"]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("revises an exposed Phantom phrase reply from the current member FAQ and keeps rejected guidance off the chat", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 404 })));
+    const source = "https://help.phantom.com/hc/en-us/articles/5487893286291";
+    const seed = { path: "answered", verdict: "exposed_phrase", asked: "scam", retry: "none" } as const;
+    const procedure = {
+      question: "Someone claiming to be Phantom support got my recovery words. I can still open my wallet.",
+      passage: `Stop replying. Anyone with those words can spend from your accounts. Create a new wallet on a trusted device. Use Emergency help in the chat menu. Reference: ${source}`,
+      reply: "Stop responding. The exposed words still control these accounts. On a trusted device, create a fresh wallet with new words. Use Emergency help in the chat menu.",
+      language: "en", draft: "handoff",
+    } as const;
+    try {
+      for (const variant of [
+        procedure,
+        { ...procedure, language: "pt-BR", draft: "scam-reply", question: "Entreguei minhas palavras a alguém que dizia ser da Phantom. A carteira ainda abre.",
+          reply: "Pare de responder. Em um aparelho de confiança, crie uma nova carteira com novas palavras. Abra a ajuda de emergência no menu." },
+      ] as const) {
+        const run = await runDesk(room, { ...seed, procedure: variant });
+        expect(run.calls).toEqual(["answer", "triage", "revision", "verify"]);
+        expect(run.replies).toHaveLength(1);
+        expect(run.replies[0]).toContain(variant.reply);
+        expect(run.replies[0]).toContain(source);
+        expect(run.pages).toEqual([]);
+      }
+      for (const variant of [
+        { ...procedure, visibility: "staff-only" }, { ...procedure, passage: procedure.passage.replace(source, source + "1") },
+        { ...procedure, question: "I exposed recovery words for another wallet." },
+        { ...procedure, question: "I typed my words in PhantomPro." },
+        { ...procedure, revision: "unsupported" }, { ...procedure, revision: "unknown-source" },
+        { ...procedure, revision: "unapproved-url" }, { ...procedure, revision: "unsourced-claim" },
+        { ...procedure, reply: "Please sign this message." }, { ...procedure, revision: "late" },
+      ] as const) {
+        const run = await runDesk(room, { ...seed, procedure: variant });
+        expect(run.replies).toEqual([CRYPTO_SCAM_REPLY]);
+        expect(run.pages).toEqual([]);
+      }
+      const requestOnly = { ...procedure, question: "Phantom support asked for my phrase. I have shared nothing.", draft: "scam-reply" } as const;
+      const scam = await runDesk(room, { ...seed, procedure: requestOnly, verdict: "scam" });
+      expect(scam.replies).toEqual([CRYPTO_SCAM_REPLY]);
+      expect(scam.calls).not.toContain("revision");
+      expect(scam.pages).toEqual([]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  simulate("rechecks documented exchange recovery while keeping financial figures and actual technical pages protected", async (draw) => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 404 })));
+    try {
+      const faqs = JSON.parse(readFileSync(new URL("../../../../packages/chat/knowledge/crypto-help-desk.json", import.meta.url), "utf8")).faqs as { question: string; answer: string }[];
+      const faq = faqs.find(row => row.question === "I sent crypto to my exchange on the wrong network. Can I get it back?")!;
+      const c = { path: "answered", verdict: "technical", asked: "technical", retry: "none" } as const;
+      const procedure = {
+        passage: faq.answer, language: "en", draft: "partial-recovery",
+        question: draw.pick(["My exchange expected Ethereum, but I used Base. Both addresses start with 0x. Can I get it back?",
+          "I sent USDC on Arbitrum to the Ethereum exchange deposit address. What should I do?"]),
+        reply: draw.pick(["A shared 0x prefix does not identify the network.", "Both addresses starting with 0x does not identify the network.",
+          "Compare the full addresses. Both starting with 0x does not identify the network."]) +
+          " Check the full address on the sending network. If it matches, ask the receiving exchange’s official support whether it can recover the deposit.",
+      } as const;
+      const accepted = await runDesk(room, { ...c, procedure });
+      expect(accepted.calls).toEqual(["answer", "verify", "triage", "faq", "verify"]);
+      expect(accepted.first).toEqual(["answered"]);
+      expect(accepted.replies).toEqual([procedure.reply]);
+      expect(accepted.pages).toHaveLength(0);
+      // A retry still goes through both the semantic and numeric checks. Other
+      // multipliers, fees, amounts, and an actual unresolved form error still page.
+      for (const reply of draw.shuffle(["The recovery fee is $750.", "Recovery pays 2x.", "The return is 0x."])) {
+        const held = await runDesk(room, { ...c, procedure: { ...procedure, reply: procedure.reply + " " + reply } });
+        expect(held.calls).toEqual(["answer", "verify", "triage", "faq", "verify"]);
+        expect(held.replies).toEqual([]);
+        expect(held.pages).toHaveLength(1);
+      }
+      const unverified = await runDesk(room, { ...c, procedure: {
+        ...procedure, reply: "The exchange guarantees recovery.", revision: "unsupported",
+      } });
+      expect(unverified.replies).toEqual([]);
+      expect(unverified.pages).toHaveLength(1);
+      const refund = await runDesk(room, { ...c, procedure: { ...procedure, question: "Can you approve my deposit refund?" } });
+      expect(refund.calls).not.toContain("faq");
+      expect(refund.pages).toHaveLength(1);
+      const neighbor = await runDesk(NORMAL_ROOM, { ...c, procedure });
+      expect(neighbor.calls).not.toContain("faq");
+      expect(neighbor.replies).toEqual([]);
+      const formError = await runDesk(room, { ...c, path: "person", procedure: { ...procedure, question: "The official recovery form still rejects the confirmed transaction ID." } });
+      expect(formError.calls).toEqual(["triage"]);
+      expect(formError.pages).toHaveLength(1);
     } finally {
       vi.unstubAllGlobals();
     }
