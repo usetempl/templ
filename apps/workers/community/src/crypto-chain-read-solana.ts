@@ -20,6 +20,7 @@ import {
   sameFacts,
   sourceReports,
   recordHistoryPage,
+  SOLANA_MAX_TX_VERSION,
   type CryptoProviderId,
   type Observed,
   type ReadContext,
@@ -91,6 +92,9 @@ export type SolanaTxFacts = {
   accountCount: number;
   /** Changes not listed: past 20, or a balance too large to read exactly. */
   omittedChanges: number;
+  /** Failed only: true when the fee leaving the fee payer is the only
+   * balance change, so the failed instructions moved nothing. Null otherwise. */
+  onlyFeeCharged: boolean | null;
 };
 
 export type SolanaAddressChange = {
@@ -241,6 +245,9 @@ function solanaTx(raw: unknown): Parsed {
       };
     });
   };
+  if (!absent(raw.version) && raw.version !== "legacy" &&
+      !(Number.isSafeInteger(raw.version) && (raw.version as number) >= 0 && (raw.version as number) <= SOLANA_MAX_TX_VERSION))
+    invalid("version");
   return {
     signatures,
     slot: integer(raw.slot),
@@ -299,6 +306,11 @@ function txFacts(parsed: Parsed, signature: string, commitment: Commitment): Sol
       ...tokenChange(entry.mint, entry.decimals, change),
     });
   }
+  const [payerChange] = solChanges;
+  const onlyFeeCharged = parsed.error
+    ? omitted === 0 && tokenChanges.length === 0 && solChanges.length === 1 &&
+      payerChange.account === parsed.accounts[0] && payerChange.changeLamports === String(-parsed.fee)
+    : null;
   return {
     chain: "solana",
     signature,
@@ -314,6 +326,7 @@ function txFacts(parsed: Parsed, signature: string, commitment: Commitment): Sol
     tokenChanges,
     accountCount: parsed.accounts.length,
     omittedChanges: omitted,
+    onlyFeeCharged,
   };
 }
 
@@ -379,6 +392,7 @@ async function observeTx(
             tokenChanges: [],
             accountCount: 0,
             omittedChanges: 0,
+            onlyFeeCharged: null,
           },
         },
       };

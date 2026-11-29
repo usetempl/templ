@@ -1388,7 +1388,7 @@ export async function runJob(
   ].filter((value): value is string => typeof value === "string");
   const purePadding = state.sponsoredResearch && !askAi && requestsTokenPadding(memberText);
   if (paidGrounded) {
-    if (state.sponsoredResearch && !purePadding && !groundedSensitive(memberText) && !askAi) {
+    if (state.sponsoredResearch && !lookup && !purePadding && !groundedSensitive(memberText) && !askAi) {
       try { await researchCryptoDocs(deps.db, deps.room, memberText, deps.now()); }
       catch { /* The saved sources are still available when a website is down. */ }
     }
@@ -1552,7 +1552,7 @@ export async function runJob(
               if (!fresh()) return null;
               const response = await meteredCall(callDeps,
                 CRYPTO_GROUNDED_SYSTEM + CRYPTO_NETWORK_FACTS_RULE +
-                  "\nRevise only from these network facts. State the observed result and the most relevant limitation in two or three sentences. Attribute a single observation to one provider. Describe only the listed action and exact fee components. If part of the answer is unsupported, leave it out. Use the verifier note only to identify the claim to check. Return reply with only the network source ID." +
+                  "\nRevise only from these network facts. State the observed result and the most relevant limitation in two or three sentences. Attribute a single observation to one provider. Describe the recorded action, its effect and any fee the visitor asked about. If a transaction link is present, point to the relevant detail in that link without repeating the URL. If part of the answer is unsupported, leave it out. Use the verifier note only to identify the claim to check. Return reply with only the network source ID." +
                   (language ? cryptoReplyLanguageRule(language) : ""),
                 JSON.stringify({ question: memberText, networkFacts: [{ sourceId: facts.sourceId, title: facts.title, text: facts.text }], verifierNote }),
                 state.sharedHashes, "answer");
@@ -1581,7 +1581,7 @@ export async function runJob(
               ? `Decline the requested wallet operation by translating only this exact reply into the visitor’s language: "${CRYPTO_READ_ONLY_REPLY}". No extra explanation, description of the requested action or sources.`
               : explain
               ? "Answer the current how-to question directly from the supplied passages in the visitor's language. Give the answer or the first useful check in one or two short sentences. Use the conversation to resolve a follow-up. For a purchase, explain what they can check before paying, using the payment method they named. Use the source’s own UI labels and eligibility conditions. Do not introduce a preview screen the source does not name. Use the verifier’s note only to identify what needs checking; passages alone support claims. Cite the relevant passage IDs. If none answer the question, use clarify with just one specific question about the missing public information. Leave out factual claims, URLs, product versions and promises. Do not ask for a wallet or an error when those are unrelated."
-              : "Answer the visitor's current question using only the supplied FAQs. Give the first useful read-only check in one or two short sentences in the visitor's language. Preserve conditions. Leave out unrelated precautions. Never claim you inspected a transaction. Keep the case open. If the FAQs cannot answer the question, hand off.";
+              : "Answer the visitor's current question using only the supplied FAQs. Give the first useful read-only check and what to do with the result, in the visitor's language. If the next step depends on what they see, explain both branches briefly. Preserve conditions. Leave out unrelated precautions. Never claim you inspected a transaction. Keep the case open. If the FAQs cannot answer the question, hand off.";
             const response = await meteredCall(callDeps,
               CRYPTO_GROUNDED_SYSTEM + "\n" + instruction + (language ? cryptoReplyLanguageRule(language) : ""),
               JSON.stringify({ question: memberText, guidance: { ...guidance, text: redactForModel(guidance.text).text }, messages: caseMessages(), passages, ...(explain && verifierNote ? { verifierNote } : {}) }),

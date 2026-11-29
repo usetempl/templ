@@ -53,6 +53,10 @@ const noLookup = /\b(?:do not|don't|don’t|never|please avoid) (?:check|use|ins
 const opaqueHex = /^(?:0x)?[0-9a-f]{64}$/i;
 const ethereumAddress = /^0x[0-9a-f]{40}$/i;
 const selfService = /\b(?:how (?:can|do|would|could) (?:i|we)|how to|how (?:can|do) (?:people|visitors)|como (?:posso|puedo|faço)|comment (?:puis-je|faire)|wie (?:kann|prüfe) ich)\b/iu;
+// A wrong network leaves the lookup network unknown. Asking how to recover the funds asks for steps, not a lookup.
+const wrongNetwork = /\b(?:wrong|incorrect|unsupported|different) (?:network|chain|blockchain)\b|\brede (?:errada|incorreta)\b|\bred (?:equivocada|incorrecta)\b|\bmauvais réseau\b|\bfalsche[nsm]? (?:netzwerk|chain)\b/iu;
+const recoveryRequest = /\b(?:recover|retrieve|refund|get (?:it|them|(?:my|the) [\p{L}\s]{1,20}) back|(?:can|could) (?:i|it|they) be (?:recovered|returned)|what (?:should|can|do) (?:i|we) do|what now|is (?:it|my \p{L}+) lost)\b|\b(?:recuper|reembols|récupér)\p{L}*|\b(?:o que (?:eu )?(?:faço|devo fazer)|qué (?:hago|puedo hacer)|que (?:dois-je )?faire)\b/iu;
+const lookupRequest = /\b(?:check|look (?:at|up)|inspect|show me|find|verifique|consulta|vérifie|veja)\b/iu;
 function bitcoinAddress(value: string): string | null {
   if (!/^(?:[13][1-9A-HJ-NP-Za-km-z]{25,34}|bc1[0-9a-z]{8,86})$/i.test(value)) return null;
   if (/^bc1/i.test(value) && value !== value.toLowerCase() && value !== value.toUpperCase()) return null;
@@ -155,7 +159,9 @@ export function resolveCryptoLookup(text: string, verified: readonly CryptoWalle
   const myLatest = latestTransaction && /\b(?:my|minha|meu|mi|ma|mein(?:e[rm]?)?)\b|我的|私の/iu.test(rest);
   if (!myLatest && !directRequest.test(rest) && (!specificWallet.test(rest) || !activity.test(rest))) return { kind: "none" };
   if (selfService.test(rest)) return { kind: "none" };
-  if (otherNetwork.test(rest) || networks.length > 1) return { kind: "clarify", reason: "choose-network" };
+  const misrouted = wrongNetwork.test(rest) || (networks.length > 1 && /\b(?:exchange|deposit|corretora|depósito)\b/iu.test(rest));
+  if (misrouted && recoveryRequest.test(rest) && !lookupRequest.test(rest)) return { kind: "none" };
+  if (otherNetwork.test(rest) || networks.length > 1 || (misrouted && !networks.length)) return { kind: "clarify", reason: "choose-network" };
   const matches = verified.filter(wallet => !networks.length || networks.includes(wallet.chain) || (evmNetwork && isCryptoEvmNetwork(wallet.chain)));
   if (!matches.length) return { kind: "clarify", reason: "need-address" };
   const addresses = new Set(matches.map(wallet => wallet.address));

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { TemplLogo } from "@/components/brand/templ-mark";
 import { TalkToTempl } from "@/components/talk-to-templ";
-import { SITE } from "@/lib/release-public";
+import { SITE, TEMPL_SOURCE_URL } from "@/lib/site-environment";
 import styles from "./site-frame.module.css";
 
 export function SiteHeader({ brandOnly = false }: { brandOnly?: boolean }) {
@@ -64,6 +64,7 @@ export function SiteFooter() {
         </div>
         <div>
           <p>Developers</p>
+          <a href={TEMPL_SOURCE_URL}>GitHub</a>
           <a href={SITE.docs}>Docs</a>
           <a href={`${SITE.docs}/widget`}>Widget guide</a>
           <a href={`${SITE.docs}/developers/support-agent`}>AI agents</a>

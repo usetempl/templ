@@ -1,3 +1,5 @@
+export const TEMPL_SOURCE_URL = "https://github.com/usetempl/templ";
+
 export type AppEnvironment = "staging" | "production";
 
 const configured = process.env.NEXT_PUBLIC_APP_ENV ?? "staging";

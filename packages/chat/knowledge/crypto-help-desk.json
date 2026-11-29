@@ -228,8 +228,17 @@
       "question": "I restored MetaMask with my recovery phrase but some of my accounts are missing.",
       "answer": "If the first address is correct, use Add account in MetaMask to restore your other addresses in their original order. Accounts imported with a private key or connected from a hardware wallet need to be added separately.",
       "references": [
+        "https://support.metamask.com/configure/accounts/how-to-add-missing-accounts-after-restoring-with-secret-recovery-phrase/"
+      ]
+    },
+    {
+      "topic": "wallets",
+      "question": "I restored MetaMask on a new phone and my USDC on Base is missing.",
+      "answer": "Keep the working phone. Compare the public account addresses on both phones. If they differ, switch accounts on the new phone or restore the missing account. If they match, select Base. If USDC is still hidden, use the official Circle listing for your token on Base to display it.",
+      "references": [
         "https://support.metamask.com/configure/accounts/how-to-add-missing-accounts-after-restoring-with-secret-recovery-phrase/",
-        "https://bitcoin.org/en/secure-your-wallet"
+        "https://support.metamask.com/manage-crypto/tokens/how-to-display-tokens-in-metamask/",
+        "https://developers.circle.com/stablecoins/usdc-contract-addresses"
       ]
     },
     {
@@ -276,6 +285,15 @@
       ]
     },
     {
+      "topic": "exchanges",
+      "question": "I sent crypto to my exchange on the wrong network. Can I get it back?",
+      "answer": "Two networks can use the same address format. Check the transaction on the network you used. If the address belongs to the exchange, only the exchange can credit or recover that deposit. Open its official support page from your account. Give them the transaction ID, asset, amount, network used and network requested. Recovery depends on the exchange. Repeating the payment cannot fix the first one.",
+      "references": [
+        "https://www.binance.com/en/support/faq/4d1347b4d6d44564ba44ea785703a4fd",
+        "https://help.coinbase.com/en/coinbase/getting-started/crypto-education/what-is-a-transaction-hash-hash-id"
+      ]
+    },
+    {
       "topic": "transfers",
       "question": "I sent crypto to an exchange and forgot to include the memo.",
       "answer": "Contact the receiving exchange through its official app or site. Give it the asset, network and transaction ID. A memo tells the exchange whose account to credit at a shared address. Only the exchange can check whether it can credit the deposit.",
@@ -315,6 +333,15 @@
       "answer": "Most wallets catch an invalid Bitcoin address. They can still accept a valid address belonging to someone else. Compare the full address with the one the recipient gave you before sending.",
       "references": [
         "https://bitcoin.org/en/you-need-to-know"
+      ]
+    },
+    {
+      "topic": "transfers",
+      "question": "My Bitcoin payment shows a second output I don’t recognize. Is that change?",
+      "answer": "Your wallet spends whole amounts it received earlier. After paying the recipient and the network fee, it usually returns the rest to an address it controls. Open the payment in the sending wallet and compare the recipient’s amount and address with your original payment. Look for an output your wallet identifies as its own. Size or position alone cannot tell you who owns it. The fee is the difference between the inputs and all outputs.",
+      "references": [
+        "https://developer.bitcoin.org/devguide/transactions.html",
+        "https://trezor.io/learn/supported-assets/bitcoin/what-is-a-change-address"
       ]
     },
     {
@@ -530,6 +557,16 @@
       "references": [
         "https://securityalliance.org/sos",
         "https://safety.chainabuse.com/article/i-may-have-been-hacked"
+      ]
+    },
+    {
+      "topic": "safety",
+      "question": "My Phantom recovery phrase was exposed. How do I protect what’s left?",
+      "answer": "Stop responding to that person. Anyone with the words can spend from every account made with them, even if your wallet still opens. On a trusted device, create a fresh wallet with new recovery words. Phantom’s official recovery guide covers moving the assets you recognize into your new wallet. Leave unknown tokens alone. If theft is ongoing, use Emergency help in the chat menu.",
+      "references": [
+        "https://help.phantom.com/hc/en-us/articles/5487893286291",
+        "https://help.phantom.com/hc/en-us/articles/47679918675475",
+        "https://help.phantom.com/hc/en-us/articles/45465816962579"
       ]
     },
     {

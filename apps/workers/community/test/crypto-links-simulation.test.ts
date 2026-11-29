@@ -127,6 +127,7 @@ describe("crypto desk links", () => {
       for (const faq of draw.shuffle(pack.faqs)) {
         expect(faq.question.length).toBeLessThanOrEqual(120);
         expect(faq.references.length).toBeGreaterThan(0);
+        expect(faq.references.length, faq.question).toBeLessThanOrEqual(CRYPTO_LINK_LIMITS.sources);
         const excerpt = [faq.answer, ...faq.references.map(url => "Reference: " + url)].join(" ");
         addSource(db, { kind: "faq", title: faq.question, text: excerpt, era: "current", visibility: "member-safe" }, T);
         const shown = withCryptoSources(faq.answer, [{ kind: "faq", visibility: "member-safe", excerpt }]);

@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { IconCopy } from "@tabler/icons-react";
 import Link from "next/link";
+import { TEMPL_SOURCE_URL } from "@/lib/site-environment";
 import { trackEvent } from "@/lib/analytics";
 import { startInstallPrompt } from "@/lib/support-integration-prompt";
 import styles from "./landing-install.module.css";
 
 export const CREATE_CHAT_URL = "/create";
-export const TEMPL_SOURCE_URL = "https://github.com/usetempl/templ";
 
 export function InstallPromptButton({ className }: { className?: string }) {
   const [status, setStatus] = useState<

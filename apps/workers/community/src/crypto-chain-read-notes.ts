@@ -20,6 +20,8 @@ export const CRYPTO_READ_NOTES = Object.freeze({
     "Some tokens are not on Templ's reviewed list. Their names are not shown. On Ethereum their amounts are in raw units. A token can copy a real token's name.",
   "zero-value-token-transfer":
     "A token transfer of zero is often spam that plants a look-alike address. Never copy an address from history.",
+  "approval-not-transfer":
+    "An approval lets the spender move up to the approved amount later. It moves no tokens by itself. It stays until it is used, changed or revoked.",
   "failed-fee-charged":
     "A failed transaction moves no funds, but its network fee is still paid.",
   "pending-no-fee-yet":

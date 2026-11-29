@@ -1,6 +1,6 @@
 import { cryptoEvmChainIds, type CryptoEvmNetwork } from "@templ/chat/crypto-lookup-networks";
 import { EVENT_TOPICS } from "@templ/chat/diagnosis/evm-abi";
-import { knownEvmToken } from "@templ/chat/diagnosis/known-addresses";
+import { evmInfrastructureLabel, knownEvmToken } from "@templ/chat/diagnosis/known-addresses";
 import { formatUnits, isAddress } from "viem";
 import {
   agree,
@@ -56,7 +56,25 @@ export type EthereumTokenTransfer = {
   amount: string | null;
 };
 
+/** An ERC-20 allowance the token itself recorded. */
+export type EthereumApproval = {
+  token: Hex;
+  /** From Templ's reviewed list, never from the contract. */
+  tokenLabel: string | null;
+  owner: Hex;
+  spender: Hex;
+  /** From Templ's reviewed infrastructure list, never from the contract. */
+  spenderLabel: string | null;
+  amountRaw: string;
+  /** Only for a reviewed token. */
+  amount: string | null;
+  /** The largest possible allowance. */
+  unlimited: boolean;
+};
+
 type EvmAction =
+  /** A successful approve call whose token emitted the matching Approval. */
+  | "token-approval"
   | "token-approval-request"
   | "contract-creation"
   | "token-transfer-log"
@@ -89,6 +107,9 @@ export type EthereumTxFacts = {
   confirmations: number | null;
   /** The called function's 4-byte selector; null for a plain ETH send. */
   selector: Hex | null;
+  /** Set only when the approve calldata and the token's Approval event
+   * agree on owner, spender and amount in a successful transaction. */
+  approval: EthereumApproval | null;
   /** ERC-20 Transfer logs, the first 20. Empty when the transaction failed. */
   tokenTransfers: EthereumTokenTransfer[];
   tokenTransferCount: number;
@@ -252,9 +273,37 @@ function token(chain: CryptoEvmNetwork, tokenAddress: Hex, raw: bigint, from: He
   };
 }
 
-function action(to: Hex | null, input: Hex | null, value: bigint, transfers = 0): EvmAction {
+const APPROVE_CALL = /^0x095ea7b30{24}[0-9a-f]{104}$/;
+const MAX_ALLOWANCE = 2n ** 256n - 1n;
+
+/** The allowance proven by approve(spender, amount) calldata sent straight to
+ * the token and exactly one Approval(owner, spender, amount) from that token. */
+function provenApproval(chain: CryptoEvmNetwork, tx: RpcTx, receipt: RpcReceipt | null): EthereumApproval | null {
+  if (!receipt?.succeeded || tx.to === null || !APPROVE_CALL.test(tx.input)) return null;
+  const spender = `0x${tx.input.slice(34, 74)}` as Hex;
+  const amount = BigInt(`0x${tx.input.slice(74)}`);
+  const events = receipt.logs.filter((log) =>
+    log.address === tx.to && log.topics[0] === EVENT_TOPICS.approval && log.topics.length === 3 &&
+    ADDRESS_TOPIC.test(log.topics[1]) && ADDRESS_TOPIC.test(log.topics[2]) &&
+    topicAddress(log.topics[1]) === tx.from && topicAddress(log.topics[2]) === spender);
+  if (events.length !== 1 || events[0].data.length !== 66 || BigInt(events[0].data) !== amount) return null;
+  const known = knownEvmToken(`eip155:${cryptoEvmChainIds[chain]}`, tx.to);
+  return {
+    token: tx.to,
+    tokenLabel: known?.label ?? null,
+    owner: tx.from,
+    spender,
+    spenderLabel: evmInfrastructureLabel(`eip155:${cryptoEvmChainIds[chain]}`, spender),
+    amountRaw: amount.toString(),
+    amount: known ? formatUnits(amount, known.decimals) : null,
+    unlimited: amount === MAX_ALLOWANCE,
+  };
+}
+
+function action(to: Hex | null, input: Hex | null, value: bigint, transfers = 0, approved = false): EvmAction {
   if (to === null) return "contract-creation";
-  if (input && /^0x095ea7b30{24}[0-9a-f]{104}$/.test(input)) return "token-approval-request";
+  if (approved) return "token-approval";
+  if (input && APPROVE_CALL.test(input)) return "token-approval-request";
   if (transfers > 0) return "token-transfer-log";
   if (input === "0x" && value > 0n) return "native-value";
   return input && input.length >= 10 ? "contract-call" : "unknown";
@@ -292,9 +341,10 @@ function txFacts(
   // expose the L1 fee but do not consistently include every operator charge.
   const fee = gasFee !== null && receipt && !opFees ? gasFee + (chain === "ethereum" ? receipt.blobFee : 0n) : null;
   const state = receipt ? (receipt.succeeded ? "succeeded" : "failed") : "pending";
+  const approval = provenApproval(chain, tx, receipt);
   return {
     chain,
-    action: action(tx.to, tx.input, tx.value, tokenTransferCount),
+    action: action(tx.to, tx.input, tx.value, tokenTransferCount, approval !== null),
     executionFeeEth: opFees && gasFee !== null ? eth(gasFee) : null,
     l1DataFeeEth: opFees && receipt?.l1DataFee != null ? eth(receipt.l1DataFee) : null,
     hash: tx.hash,
@@ -314,6 +364,7 @@ function txFacts(
     blockTime: blockTime === null ? null : isoSeconds(blockTime),
     confirmations: tip === null || tx.blockNumber === null ? null : safe(tip - tx.blockNumber + 1n),
     selector: tx.input.length >= 10 ? (tx.input.slice(0, 10) as Hex) : null,
+    approval,
     tokenTransfers: transfers,
     tokenTransferCount,
     otherLogCount,
@@ -411,6 +462,7 @@ export async function readEthereumTransaction(
     if (tx.state === "failed" && (chain === "ethereum" || paid)) notes.add("failed-fee-charged");
     if (tx.state !== "pending" && tx.feeEth === null) notes.add("l2-fee-unavailable");
     if (tx.state === "pending") notes.add("pending-no-fee-yet");
+    if (tx.approval) notes.add("approval-not-transfer");
     if (tx.selector !== null) notes.add("internal-transfers-not-shown");
     transferNotes(tx.tokenTransfers, notes);
     if (tx.tokenTransferCount > tx.tokenTransfers.length) notes.add("items-capped");

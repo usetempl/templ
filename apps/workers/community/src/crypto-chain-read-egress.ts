@@ -65,6 +65,8 @@ export type SolanaRpcProvider = "solana-foundation" | "publicnode-solana";
 
 export const SOLANA_MAINNET_GENESIS =
   "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
+/** The newest Solana transaction version the parser reads: legacy, v0 and v1. */
+export const SOLANA_MAX_TX_VERSION = 1;
 const REQUEST_TIMEOUT_MS = 4_000;
 const DEFAULT_DEADLINE_MS = 8_000;
 const MAX_DEADLINE_MS = 10_000;
@@ -506,9 +508,10 @@ function rpcParams(chain: CryptoChain, call: RpcCall): unknown[] {
       return [[call.signature], { searchTransactionHistory: true }];
     case "getTransaction":
       if (!isSolanaSignature(call.signature)) throw new CryptoEgressRefused("signature");
+      // A lower cap makes the provider refuse newer confirmed transactions outright.
       return [
         call.signature,
-        { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "confirmed" },
+        { encoding: "jsonParsed", maxSupportedTransactionVersion: SOLANA_MAX_TX_VERSION, commitment: "confirmed" },
       ];
     case "getSignaturesForAddress":
       if (

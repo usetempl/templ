@@ -52,6 +52,7 @@ export type {
   EthereumActivity,
   EthereumActivityTransfer,
   EthereumActivityTx,
+  EthereumApproval,
   EthereumTokenTransfer,
   EthereumTxFacts,
 } from "./crypto-chain-read-ethereum";

@@ -54,6 +54,40 @@ simulate("uses the public address in the message or a current proof shared in th
   expect(resolveCryptoLookup("https://mempool.space/tx/" + id, [])).toMatchObject({ subject:"transaction", value:id, chain:"bitcoin" });
 });
 
+simulate("answers how to recover a wrong-network transfer and asks which network before checking one", random => {
+  const address = "0x" + random.text("0123456789abcdef", 40);
+  const saved = cryptoCaseWallets({
+    room: "room:" + CRYPTO_SUPPORT_WORKSPACE,
+    sharedVerifiedWallets: [{ network: "evm", chainId: 1, address }],
+  } as TeamConversationRecord);
+  const instructions = [
+    "I sent USDC from my wallet to an exchange using Base. The deposit page said Ethereum. Both addresses start with 0x. Can I get it back?",
+    "My withdrawal from Kraken went to the wrong network. Can I get it back?",
+    "My deposit to Binance went to the wrong network. What should I do?",
+    "I withdrew USDC from Coinbase on the wrong network. How do I recover it?",
+    "My transfer used the wrong network, is my USDC lost?",
+    "Enviei USDC pela rede errada para a corretora. Como recupero meu depósito?",
+    "Mi depósito llegó por la red equivocada, ¿qué hago con mi transferencia?",
+  ];
+  const lookups = [
+    "Check my deposit on the wrong network",
+    "My withdrawal from Kraken went to the wrong network. Can you check it?",
+    "Minha retirada foi pela rede errada. Verifique minha carteira",
+  ];
+  for (const wallets of [[], saved]) {
+    for (const text of random.shuffle(instructions)) expect(resolveCryptoLookup(text, wallets), text).toEqual({ kind: "none" });
+    // The proof's network is not the one the visitor says was wrong.
+    for (const text of random.shuffle(lookups))
+      expect(resolveCryptoLookup(text, wallets), text).toEqual({ kind: "clarify", reason: "choose-network" });
+  }
+  const network = random.pick([["Base", "base"], ["Arbitrum One", "arbitrum"], ["OP Mainnet", "op-mainnet"]] as const);
+  const verified = { kind: "lookup", from: "verified", subject: "address", chain: network[1], value: address };
+  expect(resolveCryptoLookup(network[0], saved, random.pick(lookups))).toEqual(verified);
+  expect(resolveCryptoLookup(`I sent it on the wrong network, check my latest transaction on ${network[0]}`, saved))
+    .toEqual({ ...verified, newestTransaction: true });
+  expect(resolveCryptoLookup(`Check my wallet transactions on ${network[0]}`, saved)).toEqual(verified);
+});
+
 simulate("binds an L2 investigation to the explorer, the visitor's network and this case's public wallet", random => {
   const hash = "0x" + random.text("0123456789abcdef", 64);
   const address = "0x" + random.text("0123456789abcdef", 40);

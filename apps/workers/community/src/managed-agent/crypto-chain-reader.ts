@@ -6,6 +6,8 @@ import {
   type CryptoAddressRead,
   type CryptoChainReadDeps,
   type CryptoTxRead,
+  type EthereumTxFacts,
+  type SolanaTxFacts,
 } from "../crypto-chain-read";
 import type { CryptoChainReader, CryptoChainReading } from "./crypto-chain-facts";
 
@@ -29,8 +31,11 @@ function btc(sats: string) {
   const fraction = digits.slice(-8).replace(/0+$/, "");
   return `${sats.startsWith("-") ? "-" : ""}${digits.slice(0, -8).replace(/^0+(?=\d)/, "")}${fraction ? "." + fraction : ""} BTC`;
 }
+const grouped = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+const sats = (value: string) => `${grouped(value)} sats`;
 
 const evmActions = {
+  "token-approval": "gave a spender permission to use tokens; no tokens moved from the permission itself",
   "token-approval-request": "asked a token contract to give spending permission",
   "contract-creation": "requested creation of a contract",
   "token-transfer-log": "contract emitted a token transfer event",
@@ -39,13 +44,32 @@ const evmActions = {
   unknown: "no specific action identified",
 } as const;
 
+function approvalText(approval: EthereumTxFacts["approval"]) {
+  if (!approval) return null;
+  const amount = approval.unlimited
+    ? `unlimited ${approval.tokenLabel ?? "amount of an unreviewed token"}`
+    : token(approval.amount, approval.amountRaw, approval.tokenLabel);
+  const spender = approval.spenderLabel
+    ? `${approval.spenderLabel}, a contract on Templ's reviewed list`
+    : `the address ${reference(approval.spender)} (identity unverified)`;
+  return `${amount} for ${spender}; the approve call and the token's Approval event match`;
+}
+
+function solanaError(error: SolanaTxFacts["error"]) {
+  if (!error) return null;
+  if (error.instruction === undefined) return error.kind;
+  const step = `instruction ${error.instruction + 1} failed`;
+  return error.code !== undefined ? `${step} with program error ${error.code}` : error.detail ? `${step}: ${error.detail}` : step;
+}
+
 function txFacts(tx: TxFacts): Facts {
   if (tx.chain === "bitcoin")
     return {
       core: [
         ...fact("Status", tx.state), ...fact("Confirmations", tx.confirmations),
         ...fact("Block", tx.blockHeight), ...fact("Block time", tx.blockTime),
-        ...fact("Fee", `${tx.feeBtc} BTC`), ...fact("Total output", `${tx.totalOutBtc} BTC`),
+        ...fact("Fee", `${tx.feeBtc} BTC (${sats(tx.feeSats)}, ${tx.feeRateSatVb} sat/vB)`),
+        ...fact("Total output", `${tx.totalOutBtc} BTC`),
       ],
       items: tx.outputs.slice(0, 4).flatMap((output) =>
         fact("Output", `${btc(output.valueSats)} to ${output.address ?? "no address"}`)),
@@ -59,6 +83,9 @@ function txFacts(tx: TxFacts): Facts {
         ...fact("Fee", tx.feeEth === null ? null : `${tx.feeEth} ETH`),
         ...fact("Execution fee", tx.feeEth === null && tx.executionFeeEth != null ? tx.executionFeeEth + " ETH" : null),
         ...fact("L1 data fee", tx.feeEth === null && tx.l1DataFeeEth != null ? tx.l1DataFeeEth + " ETH" : null),
+        ...fact("Spending permission", approvalText(tx.approval)),
+        ...fact("Token transfers", tx.action === "token-approval" || tx.action === "token-approval-request"
+          ? tx.tokenTransferCount ? `${tx.tokenTransferCount} recorded` : "none recorded" : null),
       ],
       items: [
         ...tx.tokenTransfers.slice(0, 4).flatMap((transfer) =>
@@ -71,7 +98,11 @@ function txFacts(tx: TxFacts): Facts {
     core: [
       ...fact("Status", tx.state), ...fact("Commitment", tx.commitment),
       ...fact("Slot", tx.slot), ...fact("Block time", tx.blockTime),
-      ...fact("Fee", tx.feeSol === null ? null : `${tx.feeSol} SOL`), ...fact("Error", tx.error?.kind),
+      ...fact("Fee", tx.feeSol === null ? null : `${tx.feeSol} SOL (${grouped(tx.feeLamports!)} lamports)`),
+      ...fact("Error", solanaError(tx.error)),
+      ...fact("Funds moved", tx.onlyFeeCharged === null ? null : tx.onlyFeeCharged
+        ? "none; the failed transaction was reverted and only the network fee left the fee payer"
+        : "balance changes other than the fee were recorded; see the changes below"),
     ],
     items: [
       ...tx.solChanges.slice(0, 3).flatMap((change) => fact("SOL change", `${change.changeSol} SOL for ${change.account}`)),
@@ -87,7 +118,7 @@ function activityFacts(activity: Activity): Facts {
       core: fact("History shown", shown(activity.history)),
       items: activity.items.slice(0, 5).flatMap((item) =>
         fact("Transaction", item.agreement === "conflict" ? "providers disagree about this entry" :
-          `${reference(item.txid)}, ${item.state}, ${item.blockTime ?? "no block yet"}, net ${item.netBtc} BTC for this address; whole transaction fee ${btc(item.feeSats)}`)),
+          `${reference(item.txid)}, ${item.state}, ${item.blockTime ?? "no block yet"}, net ${item.netBtc} BTC for this address; whole transaction fee ${btc(item.feeSats)} (${sats(item.feeSats)})`)),
     };
   if (activity.chain !== "solana")
     return {
