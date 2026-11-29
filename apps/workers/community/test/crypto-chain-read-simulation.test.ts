@@ -1035,6 +1035,7 @@ simulate("proves the benchmark Base approval only from matching calldata and App
       ? `${scenario === "unlimited" ? "unlimited USDC" : "105 USDC"} for Permit2, a contract on Templ's reviewed list; the approve call and the token's Approval event match`
       : undefined);
     expect(factValue(facts, "Token transfers")).toBe("none recorded");
+    expect(!!factValue(facts, "Verification")?.includes("event logs")).toBe(proven);
     expect(factValue(facts, "ETH sent directly")).toBe("none recorded");
     expect(factValue(facts, "Action")).toMatch(proven ? /^gave a spender permission.*no tokens moved/ : /^asked a token contract/);
     // The permission names the spender by its reviewed label only.
@@ -1164,7 +1165,7 @@ simulate("keeps a verified Solana receipt when the archival status transport is 
   const observed = await readCryptoTransaction(query, deps(receiptOnly.fetch));
   expect(observed).toMatchObject({
     agreement: "single", result: { found: true, tx: solanaFacts(fx, "confirmed") },
-    sources: [{ provider: "solana-foundation", outcome: "http-error", requests: 3 },
+    sources: [{ provider: "solana-foundation", outcome: "http-error", requests: 1 },
       { provider: "publicnode-solana", outcome: "answered", requests: 3 }],
     notes: expect.arrayContaining(["single-source"]),
   });
@@ -1180,18 +1181,18 @@ simulate("keeps a verified Solana receipt when the archival status transport is 
     { ...fx.txJson, meta: { ...fx.txJson.meta, err: undefined } },
     { ...fx.txJson, transaction: { ...fx.txJson.transaction, signatures: [fx.otherSignature, fx.signature] } }]) {
     const net = network((call) => call.rpc!.method === "getTransaction" ? rpcReply(call, invalidReceipt)
-      : call.rpc!.method === "getSignatureStatuses" ? new Response(null, { status: 403 }) : route(call));
+      : call.rpc!.method === "getSignatureStatuses" ? new Response(null, { status: 429 }) : route(call));
     expect(await readCryptoTransaction(query, deps(net.fetch))).toMatchObject({ agreement: "unavailable", result: null });
   }
   const wrongNetwork = network((call) => call.rpc!.method === "getGenesisHash" ? rpcReply(call, "wrong-genesis")
-    : call.rpc!.method === "getSignatureStatuses" ? new Response(null, { status: 403 }) : route(call));
+    : call.rpc!.method === "getSignatureStatuses" ? new Response(null, { status: 429 }) : route(call));
   expect(await readCryptoTransaction(query, deps(wrongNetwork.fetch))).toMatchObject({ agreement: "unavailable", result: null });
 
   // With two usable but different receipts, a missing supplemental status
   // must not hide the conflict or silently pick the finalized source.
   const disagreement = network((call) => {
     if (call.provider === "publicnode-solana") {
-      if (call.rpc!.method === "getSignatureStatuses") return new Response(null, { status: 403 });
+      if (call.rpc!.method === "getSignatureStatuses") return new Response(null, { status: 429 });
       if (call.rpc!.method === "getTransaction") return rpcReply(call, { ...fx.txJson, slot: fx.slot + 1 });
     }
     return route(call);
@@ -1211,17 +1212,56 @@ simulate("keeps a verified Solana receipt when the archival status transport is 
     });
   }
 
-  const state = createCryptoProviderState();
-  const limited = network((call) => call.rpc!.method === "getSignatureStatuses"
-    ? new Response(null, { status: 429, headers: { "retry-after": "30" } }) : route(call));
-  expect(await readCryptoTransaction(query, deps(limited.fetch, state))).toMatchObject({
-    agreement: "unavailable", result: null, sources: Array(2).fill({ outcome: "rate-limited", retryAfterSeconds: 30 }),
+  // Even when only the optional method was throttled, the next lookup cannot
+  // call that provider until its cooldown expires. No status means no finalized claim.
+  for (const rate of ["http", "rpc"] as const) {
+    const state = createCryptoProviderState();
+    const seconds = rate === "http" ? 30 : 60;
+    const limited = network(call => {
+      if (call.rpc!.method !== "getSignatureStatuses") return route(call);
+      return rate === "http"
+        ? new Response(null, { status: 429, headers: { "retry-after": String(seconds) } })
+        : json({ jsonrpc: "2.0", id: call.rpc!.id, error: { code: -32005, message: "request limit" } });
+    });
+    expect(await readCryptoTransaction(query, deps(limited.fetch, state))).toMatchObject({
+      agreement: "agreed", result: { found: true, tx: solanaFacts(fx, "confirmed") },
+      sources: SOLANA_RPC.map(provider => ({ provider, outcome: "answered", retryAfterSeconds: seconds, requests: 3 })),
+      notes: expect.arrayContaining(["provider-wait"]),
+    });
+    const requests = limited.calls.length;
+    expect(await readCryptoTransaction(query, deps(limited.fetch, state, () => T0 + seconds * 1000 - 1))).toMatchObject({
+      agreement: "unavailable", result: null, sources: Array(2).fill({ outcome: "cooling-down", retryAfterSeconds: 1, requests: 0 }),
+    });
+    expect(limited.calls).toHaveLength(requests);
+    expect(await readCryptoTransaction(query, deps(limited.fetch, state, () => T0 + seconds * 1000 + 1))).toMatchObject({
+      agreement: "agreed", result: { tx: { commitment: "confirmed" } },
+    });
+    expect(limited.calls.length).toBeGreaterThan(requests);
+  }
+
+  for (const unavailable of ["getGenesisHash", "getTransaction"] as const) {
+    const limited = network(call => call.rpc!.method === unavailable
+      ? new Response(null, { status: 429, headers: { "retry-after": "30" } })
+      : route(call));
+    expect(await readCryptoTransaction(query, deps(limited.fetch))).toMatchObject({
+      agreement: "unavailable", result: null, sources: Array(2).fill({ outcome: "rate-limited", retryAfterSeconds: 30 }),
+    });
+    for (const provider of SOLANA_RPC)
+      expect(limited.calls.filter(call => call.provider === provider).map(call => call.rpc!.method))
+        .toEqual(unavailable === "getGenesisHash" ? ["getGenesisHash"] : ["getGenesisHash", "getTransaction"]);
+  }
+
+  const overlapState = createCryptoProviderState();
+  const overlapping = network(call => {
+    if (call.rpc!.method === "getTransaction")
+      overlapState.cooldownUntil.set(call.provider, T0 + 20_000);
+    return route(call);
   });
-  const requests = limited.calls.length;
-  expect(await readCryptoTransaction(query, deps(limited.fetch, state))).toMatchObject({
-    agreement: "unavailable", result: null, sources: Array(2).fill({ outcome: "cooling-down", requests: 0 }),
+  expect(await readCryptoTransaction(query, deps(overlapping.fetch, overlapState))).toMatchObject({
+    agreement: "agreed", result: { tx: solanaFacts(fx, "confirmed") },
+    sources: SOLANA_RPC.map(provider => ({ provider, outcome: "answered", retryAfterSeconds: 20, requests: 2 })),
   });
-  expect(limited.calls).toHaveLength(requests);
+  expect(overlapping.calls.some(call => call.rpc!.method === "getSignatureStatuses")).toBe(false);
 });
 
 describe("public chain reads", () => {
@@ -1438,6 +1478,13 @@ describe("public chain reads", () => {
               }
             : a,
       );
+      const identity = ["getGenesisHash"];
+      const primary = [...identity, "getTransaction"];
+      const withStatus = [...primary, "getSignatureStatuses"];
+      const expectedMethods: Record<RpcBehavior, string[]> = {
+        ok: withStatus, processing: withStatus, "not-found": withStatus, invalid: primary,
+        "wrong-network": identity, "wrong-id": identity, "rpc-error": identity, "rate-limited": identity,
+      };
       expect(read).toMatchObject({ kind: "read", chain: "solana", id: fx.signature, checkedAt: CHECKED_AT });
       expect(outcomeOf(read)).toEqual(expected);
       expect((read as { sources: unknown }).sources).toEqual(
@@ -1445,9 +1492,12 @@ describe("public chain reads", () => {
           provider,
           outcome: RPC_OUTCOME[behaviors[provider]],
           ...(behaviors[provider] === "rate-limited" ? { retryAfterSeconds: waits[provider] } : {}),
-          requests: 3,
+          requests: expectedMethods[behaviors[provider]].length,
         })),
       );
+      for (const provider of SOLANA_RPC)
+        expect(net.calls.filter(call => call.provider === provider).map(call => call.rpc!.method))
+          .toEqual(expectedMethods[behaviors[provider]]);
       const notes = sourceNotes(expected.agreement, behaviors);
       const result = expected.result as Found<Facts> | null;
       if (result && !result.found) notes.add("not-found-meaning");

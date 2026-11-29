@@ -69,7 +69,7 @@ function sourceNotes(agreement: CryptoAgreement, sources: readonly CryptoSourceR
   const notes = new Set<CryptoReadNote>();
   if (agreement === "single") notes.add("single-source");
   if (agreement === "conflict") notes.add("providers-conflict");
-  if (sources.some((source) => source.outcome === "rate-limited" || source.outcome === "cooling-down"))
+  if (sources.some((source) => source.outcome === "rate-limited" || source.outcome === "cooling-down" || source.retryAfterSeconds !== undefined))
     notes.add("provider-wait");
   return notes;
 }

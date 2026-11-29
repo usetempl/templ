@@ -84,7 +84,7 @@ function txFacts(tx: TxFacts): Facts {
         ...fact("Execution fee", tx.feeEth === null && tx.executionFeeEth != null ? tx.executionFeeEth + " ETH" : null),
         ...fact("L1 data fee", tx.feeEth === null && tx.l1DataFeeEth != null ? tx.l1DataFeeEth + " ETH" : null),
         ...fact("Spending permission", approvalText(tx.approval)),
-        ...fact("Verification", tx.approval ? "The Approval event records the spender and allowance. This event does not establish a swap." : null),
+        ...fact("Verification", tx.approval ? "In the block explorer, open the transaction's event logs. Find Approval to check the spender and allowance. This event alone does not establish a swap." : null),
         ...fact("Token transfers", tx.action === "token-approval" || tx.action === "token-approval-request"
           ? tx.tokenTransferCount ? `${tx.tokenTransferCount} recorded` : "none recorded" : null),
       ],

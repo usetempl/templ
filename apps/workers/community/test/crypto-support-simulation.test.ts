@@ -236,12 +236,13 @@ type Case = {
   procedure?: {
     question: string;
     passage: string;
+    emergencyPassage?: string;
     visibility?: "member-safe" | "staff-only";
     reply: string;
     language: "en" | "pt-BR" | "fr";
     priorClarification?: boolean;
     draft: "answered" | "handoff" | "partial-recovery" | "clarified" | "rejected" | "invalid-schema" | "unlisted-citation" | "blocked-authorization" | "unsafe-incident" | "scam-reply" | "provider-refusal" | "no-funding";
-    revision?: "unapproved-url" | "unknown-source" | "unsupported" | "detail-question" | "unsourced-claim" | "late" | "newer";
+    revision?: "unapproved-url" | "unknown-source" | "unsupported" | "detail-question" | "unsourced-claim" | "emergency-only" | "late" | "newer";
   };
   readOnlyFaq?: "accept" | "reject" | "unknown-source" | "superseded" | "late-revision";
 
@@ -260,6 +261,8 @@ async function runDesk(room: string, c: Case) {
   const pending = addSource(db, { kind: "faq", title: "Pending transfers", text: SOURCES.other }, T);
   const base = c.readOnlyFaq ? addSource(db, { kind: "faq", title: "ETH withdrawn on Base", text: "Check your ETH balance on Base. Ethereum Mainnet shows a separate balance." }, T) : null;
   const procedure = c.procedure;
+  if (procedure?.emergencyPassage)
+    addSource(db, { kind: "faq", title: "Emergency help", text: procedure.emergencyPassage }, T);
   const guide = procedure && addSource(db, { kind: "faq", title: "Public help guide", text: procedure.passage, visibility: procedure.visibility }, T);
   let now = T + 1_000;
   const messages = [{
@@ -354,7 +357,13 @@ async function runDesk(room: string, c: Case) {
       expect(question).toBe(procedure.question);
       expect(history.some((turn: { role: string }) => turn.role === "ai")).toBe(Boolean(procedure.priorClarification));
       expect(system).toContain(`(${procedure.language})`);
-      if (c.verdict === "exposed_phrase") expect(passages).toHaveLength(1);
+      const emergency = passages.find((hit: { excerpt: string }) => procedure.emergencyPassage && hit.excerpt.includes(procedure.emergencyPassage));
+      if (c.verdict === "exposed_phrase") {
+        const hasEmergencyFaq = procedure.emergencyPassage?.includes("Reference: https://securityalliance.org/sos ");
+        expect(Boolean(emergency)).toBe(Boolean(hasEmergencyFaq));
+        expect(passages).toHaveLength(hasEmergencyFaq ? 2 : 1);
+        if (procedure.revision === "emergency-only") return answer(value(procedure.reply, { sources: [emergency.sourceId] }));
+      }
       const source = passages.find((hit: { excerpt: string }) => hit.excerpt.includes(procedure.passage));
       expect(source).toBeDefined();
       if (procedure.revision === "detail-question") return answer(value(procedure.reply, { action: "clarify" }));
@@ -362,7 +371,7 @@ async function runDesk(room: string, c: Case) {
       if (procedure.revision === "newer") messages.push({ ...latest(), id: "4", text: "I found it." });
       if (procedure.revision === "late") now += 91_000;
       return answer(value(procedure.revision === "unapproved-url" ? "Use https://unreviewed.example/btc" : procedure.reply,
-        { sources: [procedure.revision === "unknown-source" ? "kb:unknown-1" : source.sourceId] }));
+        { sources: [procedure.revision === "unknown-source" ? "kb:unknown-1" : source.sourceId, ...(emergency ? [emergency.sourceId] : [])] }));
     }
     if (system.includes("using only the supplied FAQs")) {
       calls.push("faq");
@@ -551,24 +560,31 @@ async function runDesk(room: string, c: Case) {
   it("revises an exposed Phantom phrase reply from the current member FAQ and keeps rejected guidance off the chat", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 404 })));
     const source = "https://help.phantom.com/hc/en-us/articles/5487893286291";
+    const guide = "https://help.phantom.com/hc/en-us/articles/47679918675475";
+    const faqs = JSON.parse(readFileSync(new URL("../../../../packages/chat/knowledge/crypto-help-desk.json", import.meta.url), "utf8")).faqs as { answer: string; references: string[] }[];
+    const incident = faqs.find(faq => faq.references.includes(guide))!;
+    const emergency = faqs.find(faq => faq.references[0] === "https://securityalliance.org/sos" &&
+      faq.references.includes("https://safety.chainabuse.com/article/i-may-have-been-hacked"))!;
+    const passage = (faq: typeof incident) => [faq.answer, ...faq.references.map(url => `Reference: ${url}`)].join(" ");
     const seed = { path: "answered", verdict: "exposed_phrase", asked: "scam", retry: "none" } as const;
     const procedure = {
       question: "Someone claiming to be Phantom support got my recovery words. I can still open my wallet.",
-      passage: `Stop replying. Anyone with those words can spend from your accounts. Create a new wallet on a trusted device. Use Emergency help in the chat menu. Reference: ${source}`,
-      reply: "Stop responding. The exposed words still control these accounts. On a trusted device, create a fresh wallet with new words. Use Emergency help in the chat menu.",
+      passage: passage(incident), emergencyPassage: passage(emergency),
+      reply: "Stop responding. The exposed words still control these accounts. On a trusted device, create a fresh wallet with new words. Open Emergency help for a scam or hack in the chat menu now. If funds are still there, ask Security Alliance how to protect them before acting.",
       language: "en", draft: "handoff",
     } as const;
     try {
       for (const variant of [
         procedure,
         { ...procedure, language: "pt-BR", draft: "scam-reply", question: "Entreguei minhas palavras a alguém que dizia ser da Phantom. A carteira ainda abre.",
-          reply: "Pare de responder. Em um aparelho de confiança, crie uma nova carteira com novas palavras. Abra a ajuda de emergência no menu." },
+          reply: "Pare de responder. Em um aparelho de confiança, crie uma nova carteira com novas palavras. Abra a ajuda de emergência no menu agora. Se ainda houver saldo, peça orientação à Security Alliance antes de agir." },
       ] as const) {
         const run = await runDesk(room, { ...seed, procedure: variant });
         expect(run.calls).toEqual(["answer", "triage", "revision", "verify"]);
         expect(run.replies).toHaveLength(1);
         expect(run.replies[0]).toContain(variant.reply);
         expect(run.replies[0]).toContain(source);
+        expect(run.replies[0]).toContain(`[Move funds to a new Phantom wallet](${guide})`);
         expect(run.pages).toEqual([]);
       }
       for (const variant of [
@@ -577,12 +593,20 @@ async function runDesk(room: string, c: Case) {
         { ...procedure, question: "I typed my words in PhantomPro." },
         { ...procedure, revision: "unsupported" }, { ...procedure, revision: "unknown-source" },
         { ...procedure, revision: "unapproved-url" }, { ...procedure, revision: "unsourced-claim" },
-        { ...procedure, reply: "Please sign this message." }, { ...procedure, revision: "late" },
+        { ...procedure, revision: "emergency-only" }, { ...procedure, reply: "Please sign this message." },
+        { ...procedure, reply: "Transfer your funds to this address." }, { ...procedure, revision: "late" },
       ] as const) {
         const run = await runDesk(room, { ...seed, procedure: variant });
         expect(run.replies).toEqual([CRYPTO_SCAM_REPLY]);
         expect(run.pages).toEqual([]);
       }
+      const otherReference = await runDesk(room, { ...seed, procedure: {
+        ...procedure, emergencyPassage: procedure.emergencyPassage.replace("securityalliance.org/sos ", "securityalliance.org/sos?other "),
+        reply: "Stop responding. Open Emergency help for a scam or hack in the chat menu now.",
+      } });
+      expect(otherReference.first).toEqual(["answered"]);
+      expect(otherReference.replies[0]).toContain(source);
+      expect(otherReference.replies[0]).not.toContain("?other");
       const requestOnly = { ...procedure, question: "Phantom support asked for my phrase. I have shared nothing.", draft: "scam-reply" } as const;
       const scam = await runDesk(room, { ...seed, procedure: requestOnly, verdict: "scam" });
       expect(scam.replies).toEqual([CRYPTO_SCAM_REPLY]);

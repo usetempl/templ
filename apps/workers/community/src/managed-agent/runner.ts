@@ -1588,14 +1588,18 @@ export async function runJob(
               action: "reply", text: CRYPTO_READ_ONLY_REPLY, confidence: "high", sources: [],
               facts: [], claims: [], comparisons: [], handoffReason: null, summary: "",
             };
-            const passages = exposedPhrase
+            const incidentGuides = exposedPhrase
               ? hits.filter(hit => hit.kind === "faq" && /\bReference: https:\/\/help\.phantom\.com\/hc\/en-us\/articles\/5487893286291(?=\s|$)/.test(hit.excerpt))
+              : [];
+            if (exposedPhrase && !incidentGuides.length) return null;
+            const passages = exposedPhrase
+              ? hits.filter(hit => incidentGuides.includes(hit) || (hit.kind === "faq" && /\bReference: https:\/\/securityalliance\.org\/sos(?=\s|$)/.test(hit.excerpt)))
               : explain
               ? hits.filter(hit => hit.kind === "faq" || hit.kind === "doc")
               : technical ? citedFaqs : [];
             if (!passages.length && !operation) return null;
             const instruction = exposedPhrase
-              ? "Use only the supplied Phantom recovery FAQ. Copy its sentences about stopping contact, exposed accounts and creating a fresh wallet on a trusted device, translating closely if needed. Preserve “a fresh wallet”: the guide does not prescribe a particular wallet app. Include Emergency help for a scam or hack in the chat menu for Security Alliance. Cite the FAQ so Templ lists the official sources. End the safety steps there. Keep links and asset handling out of the answer body. Never ask for words or suggest sharing anything with the contact."
+              ? "Use only the supplied Phantom recovery FAQ for the wallet steps. Copy its sentences about stopping contact, exposed accounts and creating a fresh wallet on a trusted device, translating closely if needed. Preserve “a fresh wallet”: the guide does not prescribe a particular wallet app. Tell them to open Emergency help for a scam or hack in the chat menu now regardless of the balance. If an emergency FAQ covers remaining funds, tell the visitor to ask Security Alliance how to protect them before acting. Cite the Phantom FAQ for the wallet steps and the relevant emergency FAQ for that advice. Templ lists the official sources. End the safety steps there. Keep links and asset handling out of the answer body. Never ask for words or suggest sharing anything with the contact."
               : operation
               ? `Decline the requested wallet operation by translating only this exact reply into the visitor’s language: "${CRYPTO_READ_ONLY_REPLY}". No extra explanation, description of the requested action or sources.`
               : explain
@@ -1612,7 +1616,8 @@ export async function runJob(
               const revised = checkedManagedAnswer(response.value, {
                 sourceIds: new Set(passages.map((hit) => hit.sourceId)),
               });
-              if (exposedPhrase && (revised.action !== "reply" || revised.confidence !== "high" || !revised.sources.length)) return null;
+              if (exposedPhrase && (revised.action !== "reply" || revised.confidence !== "high" ||
+                  !incidentGuides.some(hit => revised.sources.includes(hit.sourceId)))) return null;
               if (operation && (revised.action !== "reply" || revised.confidence !== "high" || revised.sources.length)) return null;
               if (explain) {
                 const question = revised.text.trim();

@@ -361,23 +361,28 @@ async function observeTx(
   provider: SolanaRpcProvider,
   signature: string,
 ): Promise<Observed<TxResult<SolanaTxFacts>>> {
-  // Start the confirmed receipt first. An archival status lookup must not add
-  // a second request timeout to the receipt's latency.
-  const [identity, txReply, statusReply] = await Promise.all([
-    checkIdentity(ctx, provider),
-    rpc(ctx, provider, { method: "getTransaction", signature }),
-    rpc(ctx, provider, { method: "getSignatureStatuses", signature }),
-  ]);
-  if (identity || !txReply.ok) return voided(ctx, provider);
-  // A confirmed receipt establishes execution. Only missing transport for the
-  // optional finality check can be ignored; an invalid answer or a rate limit
-  // is still a provider failure. Without a receipt the status is required.
-  if (!statusReply.ok && (txReply.result === null ||
-      (statusReply.failure.outcome !== "http-error" && statusReply.failure.outcome !== "timeout")))
-    return { provider, ok: false, failure: statusReply.failure };
+  const identity = await checkIdentity(ctx, provider);
+  if (identity) return { provider, ok: false, failure: identity };
+  const txReply = await rpc(ctx, provider, { method: "getTransaction", signature });
+  if (!txReply.ok) return { provider, ok: false, failure: txReply.failure };
   try {
+    const parsed = txReply.result === null ? null : solanaTx(txReply.result);
+    if (parsed && parsed.signatures[0] !== signature) invalid("transaction signature");
+
+    // An archival status can corroborate finality. Give the required calls
+    // priority and leave time to return a confirmed receipt before the caller's deadline.
+    const remaining = Math.max(0, ctx.deadlineAt - ctx.now());
+    const reserveMs = Math.min(100, Math.ceil(remaining / 5));
+    const statusReply = await rpc(
+      ctx, provider, { method: "getSignatureStatuses", signature }, ctx.deadlineAt - reserveMs,
+    );
+    // rpc() still records any cooldown. A missing receipt needs a usable status;
+    // bad data and contradictory observations never qualify as a transport failure.
+    if (!statusReply.ok && (!parsed ||
+        !["http-error", "timeout", "skipped", "rate-limited", "cooling-down"].includes(statusReply.failure.outcome)))
+      return { provider, ok: false, failure: statusReply.failure };
     const status = statusReply.ok ? statusOf(statusReply.result) : null;
-    if (txReply.result === null) {
+    if (!parsed) {
       if (!status) return { provider, ok: true, value: { found: false } };
       // A confirmed transaction this provider cannot return is no answer.
       if (status.commitment !== "processed") invalid("confirmed without transaction");
@@ -406,8 +411,6 @@ async function observeTx(
         },
       };
     }
-    const parsed = solanaTx(txReply.result);
-    if (parsed.signatures[0] !== signature) invalid("transaction signature");
     if (status && (status.slot !== parsed.slot || !sameFacts(status.error, parsed.error)))
       invalid("status differs from receipt");
     const commitment = status?.commitment === "finalized" ? "finalized" : "confirmed";

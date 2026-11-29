@@ -186,7 +186,7 @@ function tally(ctx: ReadContext, provider: CryptoProviderId) {
 }
 
 /** Records a provider's failure for this lookup. A provider that failed once
- * gets no further request in the same lookup: its observation is void. */
+ * receives no further requests in the same lookup. */
 export function fail(
   ctx: ReadContext,
   provider: CryptoProviderId,
@@ -220,6 +220,7 @@ async function send(
   body: string | null,
   maxBytes: number,
   notFound: boolean,
+  deadlineAt = ctx.deadlineAt,
 ): Promise<Sent> {
   const entry = tally(ctx, provider);
   if (entry.failure) return { ok: false, failure: entry.failure };
@@ -230,7 +231,7 @@ async function send(
       outcome: "cooling-down",
       retryAfterSeconds: Math.ceil((until - now) / 1000),
     });
-  const remaining = ctx.deadlineAt - now;
+  const remaining = Math.min(ctx.deadlineAt, deadlineAt) - now;
   if (remaining <= 0) return fail(ctx, provider, { outcome: "skipped" });
   const controller = new AbortController();
   const timer = setTimeout(
@@ -533,6 +534,7 @@ export async function rpc(
   ctx: ReadContext,
   provider: EthereumRpcProvider | SolanaRpcProvider,
   call: RpcCall,
+  deadlineAt = ctx.deadlineAt,
 ): Promise<{ ok: true; result: unknown } | { ok: false; failure: Failure }> {
   const { base, api, chain } = CRYPTO_PROVIDERS[provider];
   if (api !== "rpc") throw new CryptoEgressRefused("provider");
@@ -545,6 +547,7 @@ export async function rpc(
     JSON.stringify({ jsonrpc: "2.0", id, method: call.method, params }),
     RPC_MAX_BYTES[call.method],
     false,
+    deadlineAt,
   );
   if (!reply.ok) return reply;
   const body = parseJson(reply.text);
@@ -700,6 +703,7 @@ export function sourceReports<T>(
       return {
         provider: item.provider,
         outcome: item.ok && found(item.value) ? "answered" : "not-found",
+        ...(entry?.failure && "retryAfterSeconds" in entry.failure ? { retryAfterSeconds: entry.failure.retryAfterSeconds } : {}),
         requests,
       };
     return {
