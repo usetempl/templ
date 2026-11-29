@@ -103,6 +103,15 @@
       ]
     },
     {
+      "topic": "basics",
+      "question": "Como comprar bitcoin e depois guardar com segurança?",
+      "answer": "Para comprar, escolha Bitcoin (BTC) em uma corretora disponível no seu país e informe o valor. Antes de decidir, confira as taxas, o total a pagar e quanto BTC vai receber. Se deixar o bitcoin na corretora, ela guarda as chaves. Em uma carteira própria, você controla as chaves. Se a carteira mostrar palavras de recuperação, anote-as em papel, guarde a cópia offline e nunca compartilhe essas palavras.",
+      "references": [
+        "https://help.coinbase.com/en/coinbase/trading-and-funding/buying-selling-or-converting-crypto/how-do-i-buy-digital-currency",
+        "https://bitcoin.org/en/secure-your-wallet"
+      ]
+    },
+    {
       "topic": "exchanges",
       "question": "Como comprar bitcoin com Pix na Binance no Brasil?",
       "answer": "Na Binance Brasil, em Comprar Cripto, escolha Bitcoin (BTC) e informe o valor em reais. Se Pix aparecer nas formas de pagamento, pode pagar a compra diretamente, sem um depósito separado. Confira o valor e as taxas antes de decidir. O código Pix aparece no app. O pagamento sai de conta no seu CPF.",

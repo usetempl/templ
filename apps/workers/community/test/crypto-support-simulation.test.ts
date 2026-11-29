@@ -619,6 +619,36 @@ async function runDesk(room: string, c: Case) {
     }
   });
 
+  simulate("answers both parts of a beginner Bitcoin question from the reviewed FAQ", async draw => {
+    const faqs = JSON.parse(readFileSync(new URL("../../../../packages/chat/knowledge/crypto-help-desk.json", import.meta.url), "utf8")).faqs as { question: string; answer: string; references: string[] }[];
+    const faq = faqs.find(row => row.question === "Como comprar bitcoin e depois guardar com segurança?")!;
+    expect(faq.answer).toMatch(/taxas.*BTC vai receber/);
+    expect(faq.answer).toMatch(/corretora.*chaves.*carteira própria.*offline.*nunca compartilhe/);
+    const passage = [faq.answer, ...faq.references.map(url => "Reference: " + url)].join(" ");
+    const selected = { path: "answered", verdict: "purchase", asked: "other", retry: "none" } as const;
+    const procedure = {
+      question: "como comprar bitcoin e depois como guardar", language: "pt-BR", passage,
+      reply: faq.answer, draft: "answered",
+    } as const;
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 404 })));
+    try {
+      for (const draft of draw.shuffle(["answered", "clarified"] as const)) {
+        const result = await runDesk("room:" + CRYPTO_SUPPORT_WORKSPACE, { ...selected, procedure: { ...procedure, draft } });
+        expect(result.first).toEqual(["answered"]);
+        expect(result.replies).toHaveLength(1);
+        expect(result.replies[0]).toContain(faq.answer + "\n\nFontes:");
+        for (const url of faq.references) expect(result.replies[0]).toContain("(" + url + ")");
+        expect(result.calls).toEqual(draft === "answered" ? ["answer", "verify"] : ["answer", "triage", "revision", "verify"]);
+        expect(result.reserved).toBe(result.calls.length);
+        expect(result.pages).toHaveLength(0);
+      }
+      const refused = await runDesk("room:" + CRYPTO_SUPPORT_WORKSPACE, { ...selected, procedure: { ...procedure, draft: "no-funding" } });
+      expect(refused.replies.join("")).not.toContain(faq.answer);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("revises an exposed Phantom phrase reply from the current member FAQ and keeps rejected guidance off the chat", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 404 })));
     const source = "https://help.phantom.com/hc/en-us/articles/5487893286291";
