@@ -1,13 +1,14 @@
 import { readFileSync } from "node:fs";
 import { DEFAULT_SUPPORT_MODEL, CRYPTO_SUPPORT_MODEL } from "@templ/chat/support-models";
 import type { ChatPrincipalId } from "@templ/chat/principal";
+import { fundedGptCaller } from "../src/managed-agent/gpt";
 import { WORKSPACE_FLAG_KEYS, type WorkspaceFeatures } from "@templ/chat/workspace-flags";
 import { workspaceFeatureEnvFromValues } from "../src/workspace-flags";
 import { addSource } from "../src/support-knowledge-kb";
 import { runManagedJobs, type JobOutcome, type RunnerDeps } from "../src/managed-agent/runner";
 import { addJobs } from "../src/managed-agent/store";
 import { verifyGroundedReceipt } from "../src/managed-agent/grounded";
-import { CRYPTO_CLARIFY_REPLY, CRYPTO_READ_ONLY_REPLY, CRYPTO_REPLY_TRANSLATIONS, CRYPTO_SCAM_REPLY } from "../src/managed-agent/crypto-triage";
+import { CRYPTO_CLARIFY_REPLY, CRYPTO_READ_ONLY_REPLY, CRYPTO_REPLY_TRANSLATIONS, CRYPTO_SCAM_REPLY, CRYPTO_UNAVAILABLE_REPLY } from "../src/managed-agent/crypto-triage";
 import type { ModelRequest, ModelResult } from "../src/managed-agent/anthropic";
 
 vi.mock("@templ/chat/support-models", async (original) => ({
@@ -244,6 +245,8 @@ type Case = {
     draft: "answered" | "handoff" | "partial-recovery" | "clarified" | "rejected" | "invalid-schema" | "unlisted-citation" | "blocked-authorization" | "unsafe-incident" | "scam-reply" | "provider-refusal" | "no-funding";
     revision?: "unapproved-url" | "unknown-source" | "unsupported" | "detail-question" | "unsourced-claim" | "emergency-only" | "late" | "newer";
   };
+  gatewayFailureAt?: "answer" | "verify" | "triage" | "revision";
+  gatewayError?: { name: string; message: string };
   readOnlyFaq?: "accept" | "reject" | "unknown-source" | "superseded" | "late-revision";
 
 };
@@ -284,6 +287,7 @@ async function runDesk(room: string, c: Case) {
     return bound !== undefined && (bound.id !== latest().id || bound.revision !== latest().revision);
   };
   const calls: string[] = [], replies: string[] = [], drafts: string[] = [];
+  const costOutcomes: string[] = [], settlements: string[] = [], replyProvenance: Record<string, unknown>[] = [];
   const pages: Record<string, unknown>[] = [], tries: Record<string, unknown>[] = [];
   let reserved = 0, failPage = c.retry !== "none";
   const client = {
@@ -331,6 +335,7 @@ async function runDesk(room: string, c: Case) {
       };
       messages.push(message);
       replies.push(message.text);
+      replyProvenance.push(body.provenance as Record<string, unknown>);
       return { status: 201, body: { message } };
     },
   };
@@ -339,10 +344,23 @@ async function runDesk(room: string, c: Case) {
     sources: [], facts: [], claims: [], comparisons: [], summary: "", ...extra,
   });
   const answer = (body: object, id = model): ModelResult => ({ kind: "answer", model: id, usage: {}, value: body });
-  const provider = async ({ system, user }: ModelRequest): Promise<ModelResult> => {
+  const provider = async (request: ModelRequest): Promise<ModelResult> => {
+    const { system, user } = request;
     const kind = system.startsWith("Classify an unresolved")
       ? "triage"
       : system.startsWith("You independently check") ? "verify" : "answer";
+    const stage = system.includes("Answer the current how-to question directly") ? "revision" : kind;
+    if (c.gatewayFailureAt === stage) {
+      calls.push(stage);
+      const error = c.gatewayError ?? { name: "AiGatewayError", message: "2052: Insufficient unified billing balance for this request." };
+      const ai = { run: async () => { throw Object.assign(new Error(error.message), { name: error.name }); } } as unknown as Pick<Ai, "run">;
+      return fundedGptCaller({ ai, gatewayId: "simulation", model,
+        observeCost: event => { if (event.consumerOutcome) costOutcomes.push(event.consumerOutcome); },
+      }, {
+        reserve: async () => true,
+        settle: async settled => { settlements.push(settled.outcome); return { available: true }; },
+      })(request);
+    }
     if (procedure && system.includes("Decline the requested wallet operation")) {
       calls.push("operation");
       expect(JSON.parse(user).passages).toEqual([]);
@@ -475,11 +493,55 @@ async function runDesk(room: string, c: Case) {
     again = await runManagedJobs(deps);
   }
   db.raw.close();
-  return { first, again, calls, replies, drafts, pages, tries, reserved };
+  return { first, again, calls, replies, drafts, pages, tries, reserved, costOutcomes, settlements, replyProvenance };
 }
 
 /** The desk's contract: one classification only where a page could follow,
  * a page only for a technical verdict, and a reply for everything else. */
+
+  simulate("tells the current crypto visitor when the gateway rejects a call for insufficient balance", async draw => {
+    const seed = { path: "answered", retry: "none", asked: "other", verdict: "howto" } as const;
+    const procedure = {
+      question: "como comprar bitcoin e depois como guardar", passage: "A prévia mostra o valor e as taxas.",
+      reply: "Confira o valor e as taxas na prévia.", language: "pt-BR", draft: "answered",
+    } as const;
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 404 })));
+    try {
+      for (const stage of draw.shuffle(["answer", "triage", "revision", "verify"] as const)) {
+        const draft = stage === "triage" || stage === "revision" ? "clarified" : "answered";
+        const run = await runDesk(room, { ...seed, procedure: { ...procedure, draft }, gatewayFailureAt: stage });
+        expect(run.first, stage).toEqual(["declined"]);
+        expect(run.replies).toEqual([CRYPTO_REPLY_TRANSLATIONS.get("pt-BR")?.get(CRYPTO_UNAVAILABLE_REPLY)]);
+        expect(run.replyProvenance[0]).toMatchObject({ reason: "clarifying-question", sources: [], tools: ["service-status", "chat-language"] });
+        expect(run.replyProvenance[0]).not.toHaveProperty("model");
+        expect(run.replyProvenance[0]).not.toHaveProperty("confidence");
+        expect(run.calls.at(-1)).toBe(stage);
+        expect(run.reserved).toBe(run.calls.length);
+        expect(run.costOutcomes).toEqual(["failed"]);
+        expect(run.settlements).toEqual(["failed"]);
+        expect(run.pages).toEqual([]);
+        expect(run.drafts).toEqual([]);
+      }
+      const incident = await runDesk(room, { ...seed, gatewayFailureAt: "triage", verdict: "scam",
+        procedure: { ...procedure, draft: "scam-reply", question: "Uma pessoa me pediu as palavras da carteira." } });
+      expect(incident.replies).toEqual([CRYPTO_REPLY_TRANSLATIONS.get("pt-BR")?.get(CRYPTO_SCAM_REPLY)]);
+      expect(incident.costOutcomes).toEqual(["failed"]);
+      expect(incident.pages).toEqual([]);
+      for (const error of [{ name: "Error", message: "2052: cited by an unrelated exception" },
+                           { name: "AiGatewayError", message: "20520: different code" }]) {
+        const run = await runDesk(room, { ...seed, procedure, gatewayFailureAt: "answer", gatewayError: error });
+        expect(run.replies).toEqual([CRYPTO_REPLY_TRANSLATIONS.get("pt-BR")?.get(CRYPTO_CLARIFY_REPLY)]);
+      }
+      for (const text of [CRYPTO_UNAVAILABLE_REPLY, CRYPTO_REPLY_TRANSLATIONS.get("pt-BR")!.get(CRYPTO_UNAVAILABLE_REPLY)!]) {
+        const imitated = await runDesk(room, { ...seed, procedure: { ...procedure, question: text, reply: text } });
+        expect(imitated.replies).not.toContain(text);
+        expect(imitated.first).not.toContain("declined");
+      }
+      const neighbor = await runDesk(NORMAL_ROOM, { ...seed, procedure, gatewayFailureAt: "answer" });
+      expect(neighbor.replies).toEqual([]);
+      expect(neighbor.first).toEqual(["handed-off"]);
+    } finally { vi.unstubAllGlobals(); }
+  }, { runs: 1 });
 
   it("answers documented purchases and recovers a repeated educational clarification in the current language", async () => {
     const generic = { question: "como eu compro bitcoin?", passage: "A prévia mostra o valor e as taxas antes da compra.",

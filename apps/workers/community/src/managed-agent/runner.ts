@@ -6,6 +6,7 @@ import {
   CRYPTO_REPLY_TRANSLATIONS,
   CRYPTO_SCAM_REPLY,
   CRYPTO_TRIAGE_SYSTEM,
+  CRYPTO_UNAVAILABLE_REPLY,
   INVESTMENT_REFUSAL,
   cryptoServiceReplies,
   cryptoTopic,
@@ -794,6 +795,7 @@ async function runGroundedAnswer(input: {
   pages(): Promise<boolean>;
   /** Only the desk’s bounded receipt reader can declare its own failure. */
   receiptUnavailable?: boolean;
+  gatewayUnavailable?(): boolean;
   /** Network facts the model read for this turn, and the target they describe. */
   chain?: { facts: GroundedChainFacts; target: string } | null;
 }): Promise<JobOutcome> {
@@ -810,6 +812,9 @@ async function runGroundedAnswer(input: {
     ? input.chain.facts
     : null;
   if (scopeRefusal && !input.receiptUnavailable && cryptoServiceReplies.isReceiptUnavailable(answer.text))
+    return input.toPerson("unsure", "unavailable");
+  const serviceNotice = cryptoDesk && cryptoServiceReplies.isServiceUnavailable(answer.text);
+  if (serviceNotice && !input.gatewayUnavailable?.())
     return input.toPerson("unsure", "unavailable");
   const hits = scopeRefusal
     ? []
@@ -839,6 +844,7 @@ async function runGroundedAnswer(input: {
       (!scopeRefusal || isFixed(CRYPTO_CLARIFY_REPLY) || isFixed(CRYPTO_SCAM_REPLY))) {
     const revised = await revise([], undefined, Boolean(scopeRefusal && isFixed(CRYPTO_SCAM_REPLY)));
     if (revised) return revised;
+    if (input.gatewayUnavailable?.() && !isFixed(CRYPTO_SCAM_REPLY)) return unanswered();
   }
   const tryCitedFaq = async (verifierNote?: string): Promise<JobOutcome> => {
     // Recovery decisions stay with the team. A rejected partial answer can
@@ -924,10 +930,9 @@ async function runGroundedAnswer(input: {
           : "answer"
         : "draft",
     sources: groundedProvenanceSources(hits, chain),
-    confidence: partial ? "medium" : answer.confidence,
-    model,
+    ...(serviceNotice ? {} : { confidence: partial ? "medium" : answer.confidence, model }),
     ...(answer.summary ? { summary: titleBytes(answer.summary, 500) } : {}),
-    tools: ["knowledge", "source-check", ...(chain ? ["chain-read"] : []), ...(language ? ["chat-language"] : [])],
+    tools: [...(serviceNotice ? ["service-status"] : ["knowledge", "source-check"]), ...(chain ? ["chain-read"] : []), ...(language ? ["chat-language"] : [])],
     grounding: groundedProvenance(deps.db, token),
   };
   if (built.rows.length) {
@@ -997,6 +1002,8 @@ async function runGroundedAnswer(input: {
     saveJob(deps.db, job);
     return handoff(client, job.thread!, job.handoff, job.technicalHandoff);
   }
+  // Sending fixed text during a gateway outage does not make it a successful AI answer.
+  if (scopeRefusal && input.gatewayUnavailable?.()) return "declined";
   if (answer.action === "clarify") return "clarified";
   // A partial answer that pages no one still never resolves the case. Network
   // facts describe one moment, so a chain answer keeps the case open.
@@ -1205,7 +1212,17 @@ export async function runJob(
       deps.principal,
       state.sharedHashes,
     ).map((message) => ({ ...message, text: maskLookupTarget(message.text, lookup).slice(-1000) }));
-  const callDeps = paidGrounded ? prepaidRunnerDeps(deps, client, state) ?? deps : deps;
+  const paidDeps = paidGrounded ? prepaidRunnerDeps(deps, client, state) : null;
+  const callDeps = paidDeps ?? deps;
+  let gatewayUnavailable = false;
+  if (paidDeps?.selectedModel === CRYPTO_SUPPORT_MODEL && paidDeps.model && !askAi) {
+    const call = paidDeps.model;
+    paidDeps.model = async (request) => {
+      const result = await call(request);
+      if (result.kind === "failed" && result.reason === "gateway-insufficient-balance") gatewayUnavailable = true;
+      return result;
+    };
+  }
   let paidContext: GroundedContext | null = null;
   const storeSummary = async () => {
     if (!paidGrounded || !latest || !state.caseSeq) return false;
@@ -1266,6 +1283,7 @@ export async function runJob(
    * technical issue. One classification per run; a failure reads as other. */
   const pages = async () => {
     if (!state.sponsoredResearch) return true;
+    if (gatewayUnavailable) return false;
     try {
       topic ??= callDeps.prepaid
         ? cryptoTopic(
@@ -1324,20 +1342,19 @@ export async function runJob(
     } catch {
       return "skipped";
     }
+    const text = topic === "scam" || topic === "exposed_phrase" ? CRYPTO_SCAM_REPLY
+      : topic === "investing" ? INVESTMENT_REFUSAL
+      : gatewayUnavailable ? CRYPTO_UNAVAILABLE_REPLY : CRYPTO_CLARIFY_REPLY;
     return runGroundedAnswer({
       deps: callDeps,
       client,
       job,
       state,
       latest: latest!,
+      gatewayUnavailable: () => gatewayUnavailable,
       answer: {
         action: "clarify",
-        text:
-          (topic === "scam" || topic === "exposed_phrase")
-            ? CRYPTO_SCAM_REPLY
-            : topic === "investing"
-              ? INVESTMENT_REFUSAL
-              : CRYPTO_CLARIFY_REPLY,
+        text,
         confidence: "high",
         sources: [],
         facts: [],
@@ -1552,6 +1569,7 @@ export async function runJob(
       storeSummary,
       pages,
       chain,
+      gatewayUnavailable: () => gatewayUnavailable,
       reviseFromSources: canRevise
         ? async (citedFaqs, verifierNote, scamReply) => {
             const expired = () => deps.now() - job.at >= MANAGED_AGENT_LIMITS.handoffDeadlineMs;

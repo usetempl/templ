@@ -35,6 +35,7 @@ import {
   CRYPTO_REPLY_TRANSLATIONS,
   CRYPTO_SCAM_REPLY,
   CRYPTO_TRIAGE_SYSTEM,
+  CRYPTO_UNAVAILABLE_REPLY,
   INVESTMENT_REFUSAL,
   cryptoServiceReplies,
 } from "../src/managed-agent/crypto-triage";
@@ -58,7 +59,7 @@ const RECEIPT = "managed.grounded.receipt:";
 const LANGUAGE_RULE = "The reply language for this chat is";
 const bot = ("0x" + "4".repeat(40)) as ChatPrincipalId;
 const operator = ("0x" + "5".repeat(40)) as ChatPrincipalId;
-const FIXED = [CRYPTO_SCAM_REPLY, CRYPTO_CLARIFY_REPLY, INVESTMENT_REFUSAL, ...Object.values(CRYPTO_LOOKUP_REPLIES)];
+const FIXED = [CRYPTO_SCAM_REPLY, CRYPTO_CLARIFY_REPLY, CRYPTO_UNAVAILABLE_REPLY, INVESTMENT_REFUSAL, ...Object.values(CRYPTO_LOOKUP_REPLIES)];
 const SOURCES = [...FIXED, HOSTED_SOCIAL_REPLIES.offTopic];
 const TRANSLATED = CRYPTO_LANGUAGES.filter((language) => language.code !== "en");
 const INVALID: unknown[] = ["EN", "Fr", "fr-FR", "zh-hans", "pt", "xx", "", " fr", "fr\n", "en-US", 42, null, true, ["fr"], { code: "fr" }];

@@ -328,7 +328,8 @@ export function fundedGptCaller(input: GptOptions, funding: GptFunding): ModelCa
       /* Cost reporting is optional. */
     }
     let result: Record<string, unknown> = {},
-      outcome: "completed" | "failed" = "failed";
+      outcome: "completed" | "failed" = "failed",
+      insufficientBalance = false;
     const signal = AbortSignal.timeout(MANAGED_AGENT_LIMITS.callTimeoutMs);
     try {
       result = record(
@@ -353,14 +354,16 @@ export function fundedGptCaller(input: GptOptions, funding: GptFunding): ModelCa
       usage = gptUsage(result.usage);
       if (result.status === "completed" && model === expectedModel)
         outcome = "completed";
-    } catch {
-      /* Terminal failure releases this hold and records absorbed exposure. */
+    } catch (error) {
+      // Only the native gateway's billing rejection has this code. Keep its message private.
+      const { name, message } = record(error);
+      insufficientBalance = name === "AiGatewayError" && typeof message === "string" && message.startsWith("2052:");
     }
     const providerCompleted = result.status === "completed";
     const standardTier =
       result.service_tier === undefined || result.service_tier === "default";
     let parsed: unknown = null,
-      failure = signal.aborted ? "timeout" : "provider",
+      failure = signal.aborted ? "timeout" : insufficientBalance ? "gateway-insufficient-balance" : "provider",
       refused = false;
     if (outcome === "completed" && standardTier) {
       const blocks = Array.isArray(result.output)

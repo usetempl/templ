@@ -19,19 +19,21 @@ const digest = (file: string) => createHash("sha256").update(readFileSync(file))
 const emergency = "Emergency help for a scam or hack";
 const fields = (text: string) => (text.match(/\{[a-zA-Z][\w]*\}/g) ?? []).sort();
 
-it("retains the previously verified English and translated service replies with the new receipt fallback", () => {
+it("retains each reviewed service reply catalog when the crypto desk adds a reply", () => {
   const { filipinoNetworkQuestion } = novemberUpdate;
-  // The November 29 receipt fallback adds one fixed reply to each locale.
-  // Removing that one entry reproduces the entire reviewed November 28 catalog.
   const receiptFallback = "I couldn’t verify this transaction. Open it from your wallet in the explorer for the sending network. Check the status, any confirmations shown and the network fee.";
-  const priorReplies = Object.fromEntries(Object.entries(serviceReplies).map(([locale, replies]) => {
-    expect(replies[receiptFallback]?.trim(), locale).toBeTruthy();
-    return [locale, Object.fromEntries(Object.entries(replies).filter(([prompt]) => prompt !== receiptFallback))];
-  }));
-  const priorBytes = JSON.stringify(priorReplies, null, 2) + "\n";
-  expect(createHash("sha256").update(priorBytes).digest("hex")).toBe(filipinoNetworkQuestion.afterSha256);
+  const withoutReply = (catalog: typeof serviceReplies, prompt: string) =>
+    Object.fromEntries(Object.entries(catalog).map(([locale, replies]) => {
+      expect(replies[prompt]?.trim(), locale).toBeTruthy();
+      return [locale, Object.fromEntries(Object.entries(replies).filter(([key]) => key !== prompt))];
+    }));
+  const catalogDigest = (catalog: typeof serviceReplies) =>
+    createHash("sha256").update(JSON.stringify(catalog, null, 2) + "\n").digest("hex");
+  const beforeOutageNotice = withoutReply(serviceReplies, "Support is unavailable. Try again.");
+  expect(catalogDigest(beforeOutageNotice)).toBe("0a30452838c8b8bdbdd512ec3260eb70c46dfad92dde8573078dfb4fe0611381");
+  expect(catalogDigest(withoutReply(beforeOutageNotice, receiptFallback))).toBe(filipinoNetworkQuestion.afterSha256);
   expect(digest(resolve(directory, "../../../workers/community/src/managed-agent/crypto-service-translations.json"))).toBe(
-    "0a30452838c8b8bdbdd512ec3260eb70c46dfad92dde8573078dfb4fe0611381",
+    "b5e2fe073417063140549033d88390ffd2a57fadd371f5af5021d956f6a09bf2",
   );
 });
 

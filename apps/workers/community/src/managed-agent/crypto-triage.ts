@@ -25,8 +25,9 @@ export function cryptoTopic(result: ModelResult | { kind: "stopped" }): CryptoTo
 export const CRYPTO_READ_ONLY_REPLY = "I don’t have access to your wallet. I can help you read its public activity.";
 export const CRYPTO_SCAM_REPLY = "Open the chat menu and choose “Emergency help for a scam or hack” to contact Security Alliance. Keep your recovery phrase and private keys to yourself.";
 export const CRYPTO_CLARIFY_REPLY = "What were you trying to do, and what happened? Include the wallet or network and any error you saw.";
+export const CRYPTO_UNAVAILABLE_REPLY = "Support is unavailable. Try again.";
 export const INVESTMENT_REFUSAL = "I can explain how the tools work and what risks to consider. You decide whether to invest.";
-const fixedReplies = [CRYPTO_SCAM_REPLY, CRYPTO_CLARIFY_REPLY, INVESTMENT_REFUSAL, ...Object.values(CRYPTO_LOOKUP_REPLIES)];
+const fixedReplies = [CRYPTO_SCAM_REPLY, CRYPTO_CLARIFY_REPLY, CRYPTO_UNAVAILABLE_REPLY, INVESTMENT_REFUSAL, ...Object.values(CRYPTO_LOOKUP_REPLIES)];
 let translations: ServiceReplyTable | undefined;
 let replies: ReadonlyMap<string, string> | undefined;
 const checkedTranslations = () =>
@@ -50,5 +51,6 @@ function serviceReplySource(text: string) {
 
 export const cryptoServiceReplies = {
   has: (text: string) => serviceReplySource(text) !== undefined,
+  isServiceUnavailable: (text: string) => serviceReplySource(text) === CRYPTO_UNAVAILABLE_REPLY,
   isReceiptUnavailable: (text: string) => serviceReplySource(text) === CRYPTO_LOOKUP_REPLIES["receipt-unavailable"],
 };
