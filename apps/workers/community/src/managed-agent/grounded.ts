@@ -79,7 +79,7 @@ Reviewed links:
 ${CRYPTO_OFFERED_LINKS}`;
 /** The language comes from Templ's allowlist; no conversation text reaches this prompt. */
 const verifierLanguageRule = (language: CryptoChatLanguage) => `
-The visitor chose ${language.english} (${language.code}) in Templ's language menu, so the answer is written in ${language.english}. Passages in another language can support the same facts. Refuse an answer written in another language, apart from product names, network names, amounts, quoted error text, code and reviewed link labels.`;
+The reply language for this chat is ${language.english} (${language.code}). Passages in another language can support the same facts. Refuse an answer written in another language, apart from product names, network names, amounts, quoted error text, code and reviewed link labels.`;
 /** The verifier prompt that a receipt for this model and chosen chat language binds. */
 export function groundedVerifierSystem(model?: string, language?: string) {
   if (model !== CRYPTO_SUPPORT_MODEL) return GROUNDED_VERIFIER_SYSTEM;

@@ -20,7 +20,6 @@
 .messages li { box-sizing: border-box; width: fit-content; max-width: 100%; padding: 10px 14px; border: 1px solid transparent; font-size: 16px; line-height: 1.4; color: var(--example-ink); }
 .messages small { display: block; font-size: 12px; line-height: 1.4; font-weight: 600; margin-bottom: 3px; }
 .guest { justify-self: start; background: var(--example-guest); border-radius: 14px 14px 14px 4px; }
-.guest:not(:first-child) { margin-top: 12px; }
 .fromDocs, .fromTeam { justify-self: end; border-radius: 14px 14px 4px 14px; }
 .fromDocs { background: var(--example-ai); }
 .messages .fromTeam { background: var(--surface-0); border-color: var(--border); }

@@ -25,7 +25,7 @@ Try each entry point you plan to offer in a test workspace. Send a question, rep
 ## What the visitor can share
 
 - **Message.** A workspace can accept guests, ask for a wallet address, or require wallet sign-in. Guest support needs only a message.
-- **Wallet proof.** The visitor signs a sign-in message to prove control of the wallet. The team sees that wallet as verified.
+- **Wallet proof.** A guest can sign a message for this case to show the team they control an address. Account sign-in uses a separate message.
 - **Reported address.** Your app can report the connected address without a signature. The visitor ticks a box to share it. A workspace that asks for an address shows it before Send. The team sees it as not verified.
 - **Transaction and app details.** If your integration enables transaction details, the visitor can share up to five transaction hashes, the network, and details your app supplies, such as the action and error. The widget sends only the rows the visitor ticks.
 
@@ -66,9 +66,9 @@ Run `pnpm build` to build the web app. For your deployment, set `NEXT_PUBLIC_TEM
 
 Supply your deployment configuration and add your web domain to the worker’s `APP_ORIGINS` list before using a visitor link on that domain.
 
-**Templ Hosted.** Enter your website and select **Preview your chat**. You can change the name, icon and color. Ask up to 25 free questions in the same chat your visitors will use. If the scanner can’t read your site, try a public docs page.
+**Templ Hosted.** Enter your website and select **Preview your chat**. You can change the name, icon and color. Ask up to 25 free practice questions in this preview. If the scanner can’t read your site, try a public docs page.
 
-Practice questions go to Templ’s AI service. The conversation stays in the tab and your inbox stays empty. Select **Sign in to keep your workspace** when you’re ready. You can also choose **Set up without a website**. [Try it with your website](https://usetempl.com/create) · [Practice privacy](https://docs.usetempl.com/ai#practice-privacy)
+Practice questions go to Templ’s AI service. The preview conversation stays in this tab and your inbox stays empty. Select **Sign in to keep your workspace** when you’re ready. You can also choose **Set up without a website**. After you save your workspace, open **AI → Test your AI → Ask AI** to practice privately with your saved sources when practice is available. [Try it with your website](https://usetempl.com/create) · [Practice privacy](https://docs.usetempl.com/ai#practice-privacy)
 
 The trial includes a working link, an inbox and 10 test tickets. To claim an available hosted name, enter the name under **Choose a hosted name** and select **Reserve name and choose a plan**. Both plans cover all seats. A case counts once when the visitor gets its first substantive answer. The trial limit and the prices below mirror [`plans.ts`](packages/chat/src/plans.ts) in this source.
 

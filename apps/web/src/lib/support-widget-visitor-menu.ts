@@ -25,13 +25,18 @@ export function addOwnChatMenu(host: TailHost, actions: HTMLElement) {
 const walletLabels = ["Bitcoin wallet", "Ethereum wallet", "Solana wallet"] as const;
 
 export function addCryptoChatMenu(host: TailHost, actions: HTMLElement, translate?: (label: typeof walletLabels[number]) => string) {
-  const { menu, drawer, refresh } = visitorMenu(host, actions, host.lifetime!);
+  const { menu, panel, drawer, refresh } = visitorMenu(host, actions, host.lifetime!);
   menu.classList.add("crypto-menu");
   const notices = menu.querySelector<HTMLElement>(".drawer-notices")!;
   notices.querySelector("h3")!.replaceChildren("Get emailed when answered");
   notices.querySelector('button[type="submit"]')!.textContent = "Email me";
   const settings = host.el("section", undefined, "drawer-section crypto-settings");
   settings.append(host.el("h3", "Chat settings"));
+  const theme = panel.querySelector<HTMLButtonElement>(".visitor-theme");
+  if (theme) {
+    theme.prepend(host.el("span", "Dark mode"));
+    settings.append(theme);
+  }
   const people = menu.querySelector<HTMLElement>(".drawer-people");
   if (people) {
     const who = host.el("details", undefined, "crypto-people");
@@ -60,7 +65,7 @@ export function addCryptoChatMenu(host: TailHost, actions: HTMLElement, translat
   help.href = "https://securityalliance.org/sos";
   help.target = "_blank";
   help.rel = "noopener noreferrer";
-  menu.append(help);
+  menu.prepend(help);
   const create = host.el("a", "Get this chat for your site", "drawer-create");
   create.href = "/create";
   create.target = "_blank";
@@ -85,6 +90,8 @@ export function addCryptoChatMenu(host: TailHost, actions: HTMLElement, translat
 .shared-chat .crypto-menu .wallet-families button{flex:1 1 5.5em;width:auto;min-width:0;padding:6px;border:1px solid var(--b2);background:var(--bg);color:var(--t);font-weight:500;line-height:1.2}
 .shared-chat .crypto-menu .wallet-families button:hover:enabled{background:var(--s);color:var(--t)}
 .shared-chat .crypto-settings{gap:0}
+.shared-chat .head:has(.crypto-menu)>.titles{margin-inline-end:auto}
+.shared-chat .crypto-settings button.visitor-theme{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:0;padding-inline-end:12px;border:0;border-radius:4px;background:transparent;color:var(--t);font-size:14px;font-weight:500;text-align:start;cursor:pointer}
 .shared-chat .crypto-settings .crypto-language-section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);align-items:center;gap:0 8px;padding:0}
 .shared-chat .crypto-settings .crypto-language-section :is(.drawer-section-body,.crypto-language){display:contents}
 .shared-chat .crypto-settings .crypto-language-section h3{font-size:14px;font-weight:500}

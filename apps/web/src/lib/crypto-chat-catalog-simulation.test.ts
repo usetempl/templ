@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { fileURLToPath, URL } from "node:url";
@@ -19,6 +20,7 @@ const emergency = "Emergency help for a scam or hack";
 const fields = (text: string) => (text.match(/\{[a-zA-Z][\w]*\}/g) ?? []).sort();
 
 simulate("every language offered by the crypto desk can render its full interface offline", draw => {
+  execFileSync(process.execPath, [resolve(directory, "../../scripts/crypto-language-profiles.mjs"), "--check"]);
   const { sixNetworkPrompts, filipinoNetworkQuestion } = novemberUpdate;
   expect(sixNetworkPrompts.beforeSha256).toBe(sourceReview.fixedRepliesSha256);
   expect(filipinoNetworkQuestion.beforeSha256).toBe(sixNetworkPrompts.afterSha256);

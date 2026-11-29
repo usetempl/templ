@@ -30,6 +30,7 @@ const ATTRIBUTES = ["aria-label", "aria-description", "placeholder", "title", "d
 const REFERENCE: Record<Labelled, string> = { "aria-label": "aria-labelledby", "aria-description": "aria-describedby" };
 const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const LOCAL_STYLE = `
+:host(:not([lang])) .panel:has(.chat-empty:not([hidden])) .composer textarea:not(.crypto-entry-hint)::placeholder{opacity:0}
 @media (max-width:340px){.panel.shared-chat .head{gap:3px;padding-inline:8px}}
 :host([lang]) .shared-chat .flex-brand>.drawer-create{max-inline-size:100%;min-inline-size:0;white-space:normal;overflow-wrap:anywhere;text-align:start}
 :host([lang]) .flag:is(:hover,:focus-visible)::after{max-inline-size:min(16rem,65vw);width:max-content;white-space:normal;overflow-wrap:anywhere;text-align:start}
@@ -85,7 +86,7 @@ export function localizeCryptoChat(root: ShadowRoot, store: CryptoChatLanguageSt
       alerts.delete(alert);
     }
   });
-  let observing = false;
+  let observed: ShadowRoot | Element | null = null;
   let shown = ENGLISH;
   let enabled = false;
   let translated = false;
@@ -110,6 +111,11 @@ export function localizeCryptoChat(root: ShadowRoot, store: CryptoChatLanguageSt
   /** The shown form of an English interface string, or undefined for any other text. */
   function render(text: string, element: Element | null) {
     const { strings } = store.state;
+    if (store.state.enabled && text === "This could be a private key. If it is, delete it. If it's a transaction hash, share it as a transaction." &&
+        element?.matches("form > [role=status] > p") && element.nextElementSibling?.matches("button[hidden]")) {
+      const draft = element.closest("form")?.querySelector("textarea");
+      if (draft && /^(?:0x)?[a-f\d]{64}$/i.test(draft.value.trim())) return store.entryCopy().transactionHint;
+    }
     if (INTERFACE.has(text)) return strings.get(text) ?? text;
     if (element?.classList.contains("chat-day") && calendar) {
       const next = element.nextElementSibling;
@@ -253,7 +259,12 @@ export function localizeCryptoChat(root: ShadowRoot, store: CryptoChatLanguageSt
     else if (anchor?.isConnected)
       body.scrollTop += anchor.getBoundingClientRect().top - body.getBoundingClientRect().top - offset;
   }
+  function updateWarning() {
+    const warning = root.querySelector("form > [role=status]:not([hidden]) > p")?.firstChild;
+    if (warning instanceof Text) applyText(warning);
+  }
   function update() {
+    updateWarning();
     const state = store.state;
     if (state.enabled === enabled && state.shown === shown) return;
     enabled = state.enabled;
@@ -271,21 +282,24 @@ export function localizeCryptoChat(root: ShadowRoot, store: CryptoChatLanguageSt
       widget.removeAttribute("dir");
     }
     if (translated) keepPlace(() => applyTree(root));
-    // Once a bundle has loaded, later widget lines may copy a translated label.
-    const watch = enabled && translated;
-    if (watch && !observing)
-      observer.observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRIBUTES });
-    else if (!watch && observing) observer.disconnect();
-    observing = watch;
+    const target = translated ? root : root.querySelector(".composer textarea")?.closest("form") ?? null;
+    const watch = enabled ? target : null;
+    if (watch !== observed) {
+      observer.disconnect();
+      if (watch) observer.observe(watch, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRIBUTES });
+      observed = watch;
+    }
     if (!enabled) {
       style.remove();
       labels.remove();
     }
   }
   const unsubscribe = store.subscribe(update);
+  window.addEventListener("languagechange", updateWarning);
   update();
   return () => {
     unsubscribe();
+    window.removeEventListener("languagechange", updateWarning);
     observer.disconnect();
     for (const alert of alerts) Reflect.deleteProperty(alert, "textContent");
     alerts.clear();

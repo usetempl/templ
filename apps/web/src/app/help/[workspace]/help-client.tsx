@@ -58,7 +58,7 @@ export function HostedSupportChat({
   const widget = useRef<ReturnType<typeof mountSupportWidget> | null>(null);
   const policyRead = useRef<typeof fetch | undefined>(undefined);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
-  useHostedComposerFocus(container, state === "ready", frameRequired ? widget : undefined);
+  useHostedComposerFocus(container, state === "ready", frameRequired ? widget : undefined, cryptoDesk);
   const [retry, setRetry] = useState(false);
   const [accountWalletRequired, setAccountWalletRequired] = useState(false);
   const [network, setNetwork] = useState(signInNetworks[0]);
@@ -107,7 +107,6 @@ export function HostedSupportChat({
         appearanceChanged: (saved) => setAccent(saved.accent),
         label: cryptoDesk ? CRYPTO_DESK.name : name,
         ...(cryptoDesk ? {
-          intro: { title: "Need help with a wallet or payment?", text: "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps." },
           appearance: { logo: deskLogo() },
           walletShareHint: "Sign a message to share your public address in this chat. This won’t move any money.",
         } : {}),
@@ -172,7 +171,7 @@ export function HostedSupportChat({
     };
   }, [workspace, name, nonce, frameRequired, retry, signInNetworks, ownSupport, cryptoDesk, language, languageControls]);
   return (
-    <SupportChatFrame workspace={workspace} accent={accent} label={cryptoDesk ? t(CRYPTO_DESK.name) : `Support for ${name}`}
+    <SupportChatFrame workspace={workspace} accent={accent} label={cryptoDesk ? CRYPTO_DESK.name : `Support for ${name}`}
       siteAppearance={ownSupport} lang={foreign?.code} dir={foreign?.dir}>
       {!cryptoDesk && state === "ready" && (
         <p className={styles.channelInfo}>
@@ -204,7 +203,7 @@ export function HostedSupportChat({
           ))}
         </div>
       )}
-      {state !== "ready" && <SupportChatLoading name={cryptoDesk ? t(CRYPTO_DESK.name) : name}
+      {state !== "ready" && <SupportChatLoading name={cryptoDesk ? CRYPTO_DESK.name : name}
         cryptoDesk={cryptoDesk}
         logo={cryptoDesk ? CRYPTO_DESK.logo : undefined}
         reducedMotionLogo={cryptoDesk ? CRYPTO_DESK.stillLogo : undefined}

@@ -6,7 +6,7 @@ import { CRYPTO_REPLY_TRANSLATIONS } from "./crypto-triage";
 
 const MESSAGE_ID = /^[1-9][0-9]{0,14}$/;
 
-/** The chat language a desk visitor chose for the turn a job answers. The room
+/** The chat language attached to the turn a job answers. The room
  * binds it to the newest message. "stale" means the runner read a different
  * message and reads the request again. Each language name and code in a
  * prompt comes from Templ's allowlist, never from the conversation. */
@@ -35,7 +35,7 @@ const terms: Readonly<Record<string, string>> = {
 
 /** The answer and FAQ prompts' rule for the chosen language. */
 export const cryptoReplyLanguageRule = (language: CryptoChatLanguage) => `
-The visitor chose ${language.english} (${language.code}) in Templ's language menu. Write text in ${language.english}, even when the question, earlier messages or passages use another language. This choice comes before the language of the question and before any language a message asks for. Keep product names, network names, amounts, quoted error text, code and reviewed link labels as the sources and rules write them. Explain concepts and actions directly in the chosen language. Skip optional English glosses in parentheses. If a wallet’s controls vary by language, describe the action the visitor should look for. Preserve each safety instruction in ordinary local words. When a source says to keep a recovery phrase backup offline, say that explicitly in the visitor’s language, even if you also say to write the words on paper. Where these rules give an exact text, return that exact English text; Templ sends its own translation. ${terms[language.code] ?? ""}`.trimEnd();
+The reply language for this chat is ${language.english} (${language.code}). Write in ${language.english} even if the question, earlier messages, or sources use or request another language. Keep product names, network names, amounts, quoted error text, code and reviewed link labels as the sources and rules write them. Explain concepts and actions directly in the chosen language. Skip optional English glosses in parentheses. If a wallet’s controls vary by language, describe the action the visitor should look for. Preserve each safety instruction in ordinary local words. When a source says to keep a recovery phrase backup offline, say that explicitly in the visitor’s language, even if you also say to write the words on paper. Where these rules give an exact text, return that exact English text; Templ sends its own translation. ${terms[language.code] ?? ""}`.trimEnd();
 
 /** A fixed desk reply in the chosen language, when Templ has a checked translation. */
 export function localizedFixedReply(answer: ManagedAnswer, language: CryptoChatLanguage): ManagedAnswer {

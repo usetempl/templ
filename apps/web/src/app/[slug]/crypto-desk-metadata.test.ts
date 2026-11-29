@@ -10,7 +10,7 @@ vi.mock("@templ/chat/support-models", async (original) => ({
 
 
 const HEX = [..."0123456789abcdef"];
-const images = [{ url: "https://usetempl.com/art/og/crypto-help.png", width: 1200, height: 630, alt: "Crypto needs a Help button." }];
+const images = [{ url: "https://desk.example.org/art/og/crypto-help.png", width: 1200, height: 630, alt: "Crypto needs a Help button." }];
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
@@ -20,6 +20,7 @@ afterEach(() => {
 /** The route's share decision with the real name lookup, built for one environment. */
 async function build(environment: "production" | "staging") {
   vi.stubEnv("NEXT_PUBLIC_APP_ENV", environment);
+  vi.stubEnv("NEXT_PUBLIC_TEMPL_SITE_ORIGIN", "https://desk.example.org");
   vi.stubEnv("NEXT_PUBLIC_TEMPL_API_ORIGIN", "https://support.example.org");
   vi.resetModules();
   const { cryptoDeskMetadata } = await import("./crypto-desk-metadata");
@@ -44,7 +45,7 @@ simulate(
       draw.pick([name, name.toUpperCase(), name[0].toUpperCase() + name.slice(1)]),
       draw.pick([{}, { tab: "" }, { ref: visitor }, { utm_source: visitor, wallet: visitor }]),
     );
-    const title = "Crypto help desk by Templ";
+    const title = "Crypto Help";
     const description = "Free help with Bitcoin, Ethereum, Solana, layer 2s, DeFi and wallets. Ask in your own language.";
     expect(card).toEqual({
       title: { absolute: title },

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import cryptoDesk from "@/lib/crypto-desk-copy.json";
 import { CRYPTO_SUPPORT_WORKSPACE } from "@templ/chat/support-models";
-import { APP_ENVIRONMENT } from "@/lib/site-environment";
+import { APP_ENVIRONMENT, SITE } from "@/lib/site-environment";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -33,9 +33,9 @@ export async function cryptoDeskMetadata(
     // The page handles the failed lookup.
     return null;
   }
-  const title = "Crypto help desk by Templ";
+  const title = "Crypto Help";
   const { description, headline } = cryptoDesk;
-  const images = [{ url: "https://usetempl.com/art/og/crypto-help.png", width: 1200, height: 630, alt: headline }];
+  const images = [{ url: new URL("/art/og/crypto-help.png", SITE.origin).href, width: 1200, height: 630, alt: headline }];
   return {
     title: { absolute: title },
     description,

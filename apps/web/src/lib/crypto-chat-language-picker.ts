@@ -10,8 +10,7 @@ const SORTED = [...CRYPTO_LANGUAGES].sort((a, b) => collator.compare(a.english, 
 const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 const styled = new WeakSet<TailHost>();
 const STYLE = `
-.crypto-language{display:grid;justify-items:center;gap:8px;margin-top:16px;color:var(--t);font-size:14px}
-.drawer-section .crypto-language{justify-items:stretch;margin:0}
+.crypto-language{display:grid;gap:8px;color:var(--t);font-size:14px}
 .crypto-language-trigger{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:44px;padding:0 14px;border:1px solid var(--b2);border-radius:22px;background:var(--bg);color:var(--t);font-size:14px;font-weight:600}
 .crypto-language-trigger:hover{background:var(--s)}
 .crypto-language-trigger>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -33,8 +32,12 @@ const STYLE = `
 .crypto-language-names small{color:var(--m);font-size:12px;font-weight:400}
 .crypto-language-note{margin:0;color:var(--m);font-size:13px}
 .crypto-language-note:empty{display:none}
-.conversation-chat .body:has(>.chat-empty:not([hidden]) .crypto-language:not([hidden])){display:flex;flex-direction:column}
-.conversation-chat .body>.chat-empty:has(.crypto-language:not([hidden])){margin-block:auto}
+.conversation-chat .body:has(>.chat-empty:not([hidden])>.crypto-welcome){display:flex;flex-direction:column}
+.conversation-chat .body>.chat-empty:has(>.crypto-welcome){margin-block:auto;padding:8px 0}
+.conversation-chat .chat-empty>.crypto-welcome{display:inline-grid;place-items:center;border:0;border-radius:16px;padding:4px;background:transparent;cursor:pointer}
+.crypto-welcome img{display:block;width:clamp(148px,38vw,212px);max-height:30dvh;height:auto;object-fit:contain}
+.crypto-welcome:focus-visible{outline:2px solid var(--m);outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){.crypto-welcome img{transition:transform .15s ease-out}.crypto-welcome:active img{transform:translateY(2px) scale(.98)}}
 @media(hover:hover){.crypto-language-option:hover{background:var(--s2)}}
 `;
 
@@ -242,8 +245,6 @@ function languagePicker(host: TailHost, store: CryptoChatLanguageStore, id: stri
   return { root, render };
 }
 
-/** The crypto desk's language choice in its menu and in the empty chat. Returns the
- * menu's refresh, which keeps the empty-chat control in place across renders. */
 export function cryptoLanguagePickers(host: TailHost, actions: HTMLElement, store: CryptoChatLanguageStore) {
   const signal = host.lifetime!;
   if (!styled.has(host)) {
@@ -259,7 +260,16 @@ export function cryptoLanguagePickers(host: TailHost, actions: HTMLElement, stor
   heading.append(host.icon("chat", WORLD), title);
   const body = host.el("div", undefined, "drawer-section-body");
   const inMenu = languagePicker(host, store, "crypto-language-menu", signal);
-  const inChat = languagePicker(host, store, "crypto-language-chat", signal);
+  const welcome = host.el("button", undefined, "crypto-welcome");
+  welcome.type = "button";
+  welcome.setAttribute("aria-label", "Message to the support team");
+  const image = host.el("img");
+  image.alt = "";
+  image.width = 560;
+  image.height = 374;
+  image.src = "/art/crypto-welcome-key.webp";
+  welcome.append(image);
+  welcome.addEventListener("click", () => host.draft.focus({ preventScroll: true }), { signal });
   body.append(inMenu.root);
   section.append(heading, body);
   const people = menu.querySelector(".crypto-settings > .crypto-people, :scope > .drawer-people");
@@ -269,13 +279,23 @@ export function cryptoLanguagePickers(host: TailHost, actions: HTMLElement, stor
     section.hidden = !store.state.enabled;
     title.textContent = store.t("Language");
     inMenu.render();
-    inChat.render();
   }
-  const unsubscribe = store.subscribe(render);
+  const phone = window.matchMedia?.("(max-width: 767px), (pointer: coarse)");
+  function updateEntry() {
+    const empty = panel.querySelector<HTMLElement>(".chat-empty");
+    if (empty && welcome.parentElement !== empty) empty.replaceChildren(welcome);
+    const active = !!empty && !empty.hidden && !!phone?.matches && store.state.enabled;
+    const hadHint = host.draft.classList.contains("crypto-entry-hint");
+    host.draft.classList.toggle("crypto-entry-hint", active);
+    if (active || hadHint) {
+      const text = active ? store.entryCopy().prompt : store.t("Message");
+      if (host.draft.placeholder !== text) host.draft.placeholder = text;
+    }
+  }
+  const unsubscribe = store.subscribe(() => { render(); updateEntry(); });
+  phone?.addEventListener?.("change", updateEntry, { signal });
+  window.addEventListener("languagechange", updateEntry, { signal });
   signal.addEventListener("abort", unsubscribe, { once: true });
   render();
-  return () => {
-    const empty = panel.querySelector<HTMLElement>(".chat-empty");
-    if (empty && inChat.root.parentElement !== empty) empty.append(inChat.root);
-  };
+  return updateEntry;
 }

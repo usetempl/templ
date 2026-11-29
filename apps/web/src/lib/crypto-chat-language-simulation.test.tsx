@@ -4,6 +4,9 @@ import { CRYPTO_SUPPORT_WORKSPACE } from "@templ/chat/support-models";
 import { afterEach, expect, vi } from "vitest";
 import { CRYPTO_CHAT_STRINGS } from "./crypto-chat-strings";
 import { checkedLanguageBundle, createCryptoChatLanguage, type CryptoChatLanguageStore } from "./crypto-chat-language";
+import { deviceChatLanguage, entryCopy } from "./crypto-chat-entry";
+import { ops } from "./support-widget-ops";
+import { firstMessageLanguage } from "./crypto-chat-language-match";
 import { cryptoLanguagePickers } from "./crypto-chat-language-picker";
 import { localizeCryptoChat } from "./crypto-chat-localizer";
 import type { TailHost } from "./support-widget";
@@ -14,7 +17,7 @@ vi.mock("@templ/chat/support-models", async (original) => ({
   CRYPTO_SUPPORT_WORKSPACE: "01990000-0000-7000-8000-000000000001",
 }));
 
-const API = "https://community.usetempl.com";
+const API = "https://support.example.org";
 const BASE = `${API}/widget/${CRYPTO_SUPPORT_WORKSPACE}`;
 const NEIGHBOR = `${API}/widget/01990000-0000-7000-8000-000000000002`;
 const THREAD = `tc-${"0123456789abcdef".repeat(2)}`;
@@ -67,7 +70,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-simulate("the crypto desk adds only the visitor's explicit language to ordinary sends", async draw => {
+simulate("the crypto desk adds only the chat's language to ordinary sends", async draw => {
   // A device language is never a choice.
   Object.defineProperty(navigator, "language", { value: draw.pick(["fr-FR", "ar-EG", "ja-JP"]), configurable: true });
   const files: string[] = [];
@@ -119,7 +122,8 @@ simulate("the crypto desk adds only the visitor's explicit language to ordinary 
     await transport(origin + path, init);
     const forwarded = sent.at(-1)!;
     expect(forwarded.input).toBe(origin + path);
-    const code = store.state.enabled ? store.state.chosen?.code : undefined;
+    // A choice comes first; without one, the first message's match.
+    const code = store.state.enabled ? (store.state.chosen ?? store.state.matched)?.code : undefined;
     if (ordinary && origin === BASE && code) {
       const original = init.body as string;
       // Only the leading field is new; the visitor's text keeps its exact bytes.
@@ -374,6 +378,52 @@ simulate("switching language rewrites only the hosted chat's own interface text"
   for (const path of files) expect(path).toMatch(/^\/chat-languages\/[\w-]+\.json$/);
 });
 
+simulate("a public transaction link keeps its consent step when the bare-ID warning changes language", async draw => {
+  const store = createCryptoChatLanguage(CRYPTO_SUPPORT_WORKSPACE, API, staticFiles([]));
+  const widget = make("div");
+  document.body.append(widget);
+  const root = widget.attachShadow({ mode: "open" });
+  const form = make("form");
+  const composer = make("div", "composer");
+  const draft = make("textarea");
+  composer.append(draft);
+  form.append(composer);
+  root.append(form);
+  const host = {
+    draft,
+    options: { confirmCryptoTransactionLinks: true },
+    client: { adopt: () => [{ token: "guest" }], onSessionChange: () => () => {} },
+  } as unknown as TailHost;
+  const review = ops({ host, form, thread: () => null });
+  const dispose = localizeCryptoChat(root, store);
+  const devices = [["pt-BR", "pt-BR"], ["zh-TW", "zh-Hant"], ["zh-CN", "zh-Hans"],
+    ["fr-CA", "fr"], ["sr-Latn", "sr-Latn"], ["pt-PT", "pt-PT"], ["und-XXXXX", "en"]] as const;
+  const [tag, code] = draw.pick(devices);
+  const languages = vi.spyOn(navigator, "languages", "get").mockReturnValue([tag]);
+  try {
+    for (const [locale, supported] of devices) expect(deviceChatLanguage([locale])).toBe(supported);
+    await enable(store);
+    const id = "4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b";
+    draft.value = id;
+    expect(await review.beforeSend()).toBe(false);
+    const message = form.querySelector("[role=status] > p")!;
+    const action = form.querySelector<HTMLButtonElement>("[role=status] > button")!;
+    await vi.waitFor(() => expect(message.textContent).toBe(entryCopy(code).transactionHint));
+    expect(action.hidden).toBe(true);
+    expect(store.state.chosen ?? store.state.matched).toBeUndefined();
+    await store.choose("fr");
+    expect(message.textContent).toBe(entryCopy("fr").transactionHint);
+    draft.value = "https://mempool.space/tx/" + id;
+    draft.dispatchEvent(new Event("input"));
+    expect(await review.beforeSend()).toBe(false);
+    expect(action.hidden).toBe(false);
+    expect(draft.value).toBe("https://mempool.space/tx/" + id);
+  } finally {
+    languages.mockRestore();
+    dispose();
+  }
+}, { runs: 4 });
+
 simulate("the language picker searches, pages and chooses by keyboard without leaving the chat", async draw => {
   const store = createCryptoChatLanguage(CRYPTO_SUPPORT_WORKSPACE, API, staticFiles([]));
   const widget = document.createElement("div");
@@ -402,15 +452,25 @@ simulate("the language picker searches, pages and chooses by keyboard without le
     style,
     icon: () => document.createElementNS("http://www.w3.org/2000/svg", "svg"),
     lifetime: lifetime.signal,
+    draft,
   } as unknown as TailHost;
   const refresh = cryptoLanguagePickers(host, tools, store);
   refresh();
   const section = menu.querySelector<HTMLElement>(".crypto-language-section")!;
-  const pickers = [section.querySelector<HTMLElement>(".crypto-language")!, empty.querySelector<HTMLElement>(".crypto-language")!];
+  const pickers = [section.querySelector<HTMLElement>(".crypto-language")!];
+  expect(empty.children).toHaveLength(1);
+  const welcome = empty.querySelector<HTMLButtonElement>("button.crypto-welcome")!;
+  expect(welcome.getAttribute("aria-label")).toBe("Message to the support team");
+  expect(welcome.querySelector("img")?.getAttribute("src")).toBe("/art/crypto-welcome-key.webp");
+  expect(empty.textContent).toBe("");
+  welcome.click();
+  expect(root.activeElement).toBe(draft);
+  refresh();
+  expect(empty.firstElementChild).toBe(welcome);
   expect(section.nextElementSibling).toBe(people);
-  expect([section.hidden, ...pickers.map(picker => picker.hidden)]).toEqual([true, true, true]);
+  expect([section.hidden, ...pickers.map(picker => picker.hidden)]).toEqual([true, true]);
   await enable(store);
-  expect([section.hidden, ...pickers.map(picker => picker.hidden)]).toEqual([false, false, false]);
+  expect([section.hidden, ...pickers.map(picker => picker.hidden)]).toEqual([false, false]);
   const escapes: string[] = [];
   panel.addEventListener("keydown", event => escapes.push(event.key));
   for (const picker of pickers) {
@@ -493,3 +553,233 @@ simulate("the language picker searches, pages and chooses by keyboard without le
   expect(draft.value).toBe(typed);
   lifetime.abort();
 });
+
+/** First messages a visitor might send, and the one listed language each is written in. */
+const FIRST_MESSAGES: [string, string | undefined][] = [
+  ["Olá, não consigo sacar meu dinheiro da carteira", "pt-BR"],
+  ["Oi, estou tentando fazer um swap e não funciona", "pt-BR"],
+  ["Olá, estou a tentar levantar o dinheiro mas não consigo", "pt-PT"],
+  ["O ecrã da carteira ficou em branco e não sei o que fazer", "pt-PT"],
+  ["Hola, no puedo retirar mis fondos de la billetera", "es"],
+  ["¿Por qué mi transacción está pendiente?", "es"],
+  ["Bonjour, je ne peux pas retirer mes fonds du portefeuille", "fr"],
+  ["Pourquoi ma transaction est bloquée ?", "fr"],
+  ["Hallo, ich kann meine Coins nicht abheben", "de"],
+  ["Warum ist meine Transaktion noch offen?", "de"],
+  ["Ciao, non riesco a prelevare i miei soldi", "it"],
+  ["Perché la mia transazione non è ancora confermata?", "it"],
+  ["Merhaba, cüzdanımdan para çekemiyorum", "tr"],
+  ["Cześć, nie mogę wypłacić środków z portfela", "pl"],
+  ["Xin chào, tôi không rút được tiền", "vi"],
+  ["Hi, I can't withdraw my funds from the wallet", "en"],
+  ["Why is my transaction still pending?", "en"],
+  ["ウォレットから送金できません", "ja"],
+  ["MetaMaskでスワップしたのに届かない", "ja"],
+  ["我的钱包转账没有到账", "zh-Hans"],
+  ["为什么交易一直显示处理中", "zh-Hans"],
+  ["我的錢包轉帳沒有到帳", "zh-Hant"],
+  ["為什麼交易一直顯示處理中", "zh-Hant"],
+  ["지갑에서 출금이 안 돼요", "ko"],
+  ["Здравствуйте, не могу вывести деньги с кошелька", "ru"],
+  ["Почему транзакция не проходит?", "ru"],
+  ["Привіт, не можу вивести гроші з гаманця", "uk"],
+  ["Здравей, не мога да изтегля парите си", "bg"],
+  ["مرحبا، لا أستطيع سحب أموالي من المحفظة", "ar"],
+  ["سلام، نمی‌توانم پولم را از کیف پول برداشت کنم", "fa"],
+  ["میں اپنے والیٹ سے رقم نہیں نکال سکتا", "ur"],
+  ["שלום, אני לא מצליח למשוך כסף מהארנק", "he"],
+  ["मेरा वॉलेट काम नहीं कर रहा है", "hi"],
+  ["ฉันถอนเงินไม่ได้", "th"],
+  ["Γεια σας, δεν μπορώ να κάνω ανάληψη", "el"],
+  ["你好", undefined],
+  ["ok", undefined],
+  ["gm wen", undefined],
+  ["Hallo", undefined],
+  ["Сайн байна уу", "mn"],
+  ["Miten voin palauttaa lompakkoni?", "fi"],
+  ["Ako si môžem obnoviť peňaženku?", "sk"],
+  ["كيف أشتري بيتكوين؟", "ar"],
+  ["ฉันจะซื้อบิตคอยน์ได้อย่างไร", "th"],
+  ["Bagaimana cara memulihkan dompet saya?", undefined],
+  ["Њива", undefined],
+  ["سلام", undefined],
+  ["Hola привет", undefined],
+  ["Не могу withdraw from my wallet", undefined],
+  ["😀👍", undefined],
+  ["USDC ETH SOL", undefined],
+  [ADDRESS, undefined],
+  ["0x52908400098527886E0F7030069857D2E4169EE7", undefined],
+  ["0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060", undefined],
+  ["```const balance = await provider.getBalance(address)```", undefined],
+  ["https://usetempl.com/help/crypto", undefined],
+];
+/** Addresses, hashes, links, code, amounts, tickers and names that say nothing about the language. */
+const NOISE = [
+  ADDRESS, "0x52908400098527886E0F7030069857D2E4169EE7", "7EcDhSYGxXyscszYEp35KHN8vvw3svAuLKTzXwCFLtV", "https://basescan.org/tx/0xabc",
+  "`await wallet.signMessage()`", "0.5", "1,250.00", "USDC", "ETH", "MetaMask", "PancakeSwap", "😀", "1inch", "visitor@example.com", "#42",
+];
+
+simulate("a first message names a language only when one listed language fits", draw => {
+  for (const [text, code] of draw.shuffle(FIRST_MESSAGES)) {
+    expect(firstMessageLanguage(text), text).toBe(code);
+    // Material that is not prose changes nothing, wherever it sits.
+    const words = text.split(" ");
+    for (let added = draw.int(1, 3); added > 0; added--) words.splice(draw.int(0, words.length), 0, draw.pick(NOISE));
+    const noisy = words.join(draw.pick([" ", "  ", "\n"]));
+    expect(firstMessageLanguage(noisy), noisy).toBe(code);
+  }
+  for (const text of NOISE) expect(firstMessageLanguage(text), text).toBeUndefined();
+  // Any text gives a listed language or none, the same way each time.
+  const alphabet = ["a", "e", "ã", "ß", "ı", "и", "і", "ы", "ی", "ي", "ے", "日", "の", "한", "ก", "א", "ह", "😀", "0", " ", "\n", "`", "'"];
+  for (let round = 0; round < 40; round++) {
+    const text = draw.text(alphabet, draw.int(0, 60));
+    const found = firstMessageLanguage(text);
+    if (found !== undefined) expect(CRYPTO_LANGUAGE_CODES.has(found)).toBe(true);
+    expect(firstMessageLanguage(text)).toBe(found);
+  }
+});
+
+const GUEST = `templ:support-guest:v1:${CRYPTO_SUPPORT_WORKSPACE}`;
+const GUEST_THREAD = `templ:support-guest-thread:v1:${CRYPTO_SUPPORT_WORKSPACE}`;
+const MATCH = `templ:support-language-match:v1:${CRYPTO_SUPPORT_WORKSPACE}`;
+const credential = (draw: Rng) => draw.text("0123456789abcdef", 64);
+const preferred = (sent: Sent) => {
+  const body = typeof sent.init?.body === "string" ? JSON.parse(sent.init.body) as { preferredLanguage?: string } : undefined;
+  return body?.preferredLanguage;
+};
+const post = (body: object): RequestInit =>
+  ({ method: "POST", credentials: "omit", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+simulate("the first new message sets one guest's chat language once, behind any choice", async draw => {
+  const [text, code] = draw.pick(FIRST_MESSAGES.filter(([, code]) => code && code !== "en"));
+  const files: string[] = [];
+  const sent: Sent[] = [];
+  const guest = credential(draw);
+  localStorage.setItem(GUEST, guest);
+  let store = createCryptoChatLanguage(CRYPTO_SUPPORT_WORKSPACE, API, staticFiles(files));
+  let transport = store.transport(service(() => true, sent));
+  await enable(store);
+  await transport(`${BASE}/conversations/ask`, post({ text, clientId: "w-1" }));
+  // The language rides on the first request itself, before its interface loads.
+  expect(preferred(sent.at(-1)!)).toBe(code);
+  expect(JSON.parse(sent.at(-1)!.init!.body as string).text).toBe(text);
+  await vi.waitFor(() => expect(store.state.shown.code).toBe(code));
+  expect(store.state.matched?.code).toBe(code);
+  expect(store.state.chosen).toBeUndefined();
+  expect(localStorage.getItem(SAVED)).toBeNull();
+  const kept = localStorage.getItem(MATCH)!;
+  expect(JSON.parse(kept)).toEqual({ v: 1, guest: expect.stringMatching(/^[0-9a-f]{16}$/), code });
+  // Only a fingerprint is kept, never the credential or the message.
+  expect(kept).not.toContain(guest);
+  expect(kept).not.toContain(text);
+  localStorage.setItem(GUEST_THREAD, THREAD);
+  // Later turns in any language keep it; the first message is read only once.
+  const later = draw.pick(FIRST_MESSAGES.filter(([, other]) => other && other !== code))[0];
+  await transport(`${BASE}/conversations/${THREAD}/messages`, post({ text: later, clientId: "w-2" }));
+  expect(preferred(sent.at(-1)!)).toBe(code);
+  await transport(`${BASE}/conversations/ask`, post({ text: later, clientId: "w-3", newCaseFrom: THREAD }));
+  expect(preferred(sent.at(-1)!)).toBe(code);
+  expect(localStorage.getItem(MATCH)).toBe(kept);
+
+  // The same guest returns: the match applies to sends even before its interface loads.
+  const stalled: typeof fetch = () => new Promise(() => {});
+  store = createCryptoChatLanguage(CRYPTO_SUPPORT_WORKSPACE, API, stalled);
+  transport = store.transport(service(() => true, sent));
+  expect(store.state.matched?.code).toBe(code);
+  await enable(store);
+  expect(store.state.loading?.code).toBe(code);
+  expect(store.state.shown.code).toBe("en");
+  await transport(`${BASE}/conversations/${THREAD}/messages`, post({ text: later, clientId: "w-4" }));
+  expect(preferred(sent.at(-1)!)).toBe(code);
+
+  // An explicit choice comes first, and its key stays the only saved choice.
+  store = createCryptoChatLanguage(CRYPTO_SUPPORT_WORKSPACE, API, staticFiles(files));
+  transport = store.transport(service(() => true, sent));
+  await enable(store);
+  const choice = draw.pick(["en", "de", "ar"].filter(other => other !== code));
+  await store.choose(choice);
+  await transport(`${BASE}/conversations/${THREAD}/messages`, post({ text, clientId: "w-5" }));
+  expect(preferred(sent.at(-1)!)).toBe(choice);
+  expect(localStorage.getItem(SAVED)).toBe(choice);
+  expect(localStorage.getItem(MATCH)).toBe(kept);
+
+  // Another guest on this device has no match and gets its own first reading.
+  localStorage.removeItem(SAVED);
+  localStorage.setItem(GUEST, credential(draw));
+  localStorage.removeItem(GUEST_THREAD);
+  store = createCryptoChatLanguage(CRYPTO_SUPPORT_WORKSPACE, API, staticFiles(files));
+  transport = store.transport(service(() => true, sent));
+  expect(store.state.matched).toBeUndefined();
+  await enable(store);
+  await transport(`${BASE}/conversations/ask`, post({ text: "Why is my transaction still pending?", clientId: "w-6" }));
+  expect(preferred(sent.at(-1)!)).toBe("en");
+  expect(JSON.parse(localStorage.getItem(MATCH)!).guest).not.toBe(JSON.parse(kept).guest);
+  for (const path of files) expect(path).toMatch(/^\/chat-languages\/[\w-]+\.json$/);
+  for (const { input } of sent) expect(input.startsWith(`${BASE}/`)).toBe(true);
+}, { runs: 6 });
+
+simulate("a saved choice, an earlier conversation or the policy turned off leave the first message unread", async draw => {
+  const [text, code] = draw.pick(FIRST_MESSAGES.filter(([, code]) => code && code !== "en"));
+  const sent: Sent[] = [];
+  localStorage.setItem(GUEST, credential(draw));
+  const reason = draw.pick(["saved", "thread", "status", "read", "off", "reply", "new case"] as const);
+  if (reason === "saved") localStorage.setItem(SAVED, "de");
+  if (reason === "thread") localStorage.setItem(GUEST_THREAD, THREAD);
+  const store = createCryptoChatLanguage(CRYPTO_SUPPORT_WORKSPACE, API, staticFiles([]));
+  const transport = store.transport(async (input, init) => {
+    sent.push({ input: String(input), init });
+    if (String(input) === `${BASE}/auth/policy`) return json({ minimumLevel: "anyone", cryptoChatLanguage: reason !== "off" });
+    if (String(input) === `${BASE}/conversations/status`) return json({ canAsk: true, mine: THREAD });
+    return json({ conversation: { id: THREAD }, messages: [] });
+  });
+  await transport(`${BASE}/auth/policy`, { method: "GET", credentials: "omit", cache: "no-store" });
+  await vi.waitFor(() => expect(store.state.enabled).toBe(reason !== "off"));
+  if (reason === "status") {
+    await transport(`${BASE}/conversations/status`, { method: "GET", credentials: "omit", cache: "no-store" });
+    await settle();
+  }
+  if (reason === "read") await transport(`${BASE}/conversations/${THREAD}/messages?seen=1`, { method: "GET", credentials: "omit", cache: "no-store" });
+  const path = reason === "reply" ? `/conversations/${THREAD}/messages` : "/conversations/ask";
+  const init = post({ text, clientId: "w-1", ...(reason === "new case" ? { newCaseFrom: THREAD } : {}) });
+  await transport(BASE + path, init);
+  expect(preferred(sent.at(-1)!)).toBe(reason === "saved" ? "de" : undefined);
+  if (reason !== "saved") expect(sent.at(-1)!.init).toBe(init);
+  expect(store.state.matched).toBeUndefined();
+  expect(localStorage.getItem(MATCH)).toBeNull();
+  expect(store.state.shown.code).not.toBe(code);
+}, { runs: 14 });
+
+simulate("an unclear first message keeps English, and a failed first send is read again", async draw => {
+  const sent: Sent[] = [];
+  localStorage.setItem(GUEST, credential(draw));
+  let failure: "status" | "network" | undefined = draw.pick(["status", "network"] as const);
+  const store = createCryptoChatLanguage(CRYPTO_SUPPORT_WORKSPACE, API, staticFiles([]));
+  const transport = store.transport(async (input, init) => {
+    sent.push({ input: String(input), init });
+    if (String(input) === `${BASE}/auth/policy`) return json({ minimumLevel: "anyone", cryptoChatLanguage: true });
+    if (failure === "network") throw new TypeError("Failed to fetch");
+    return failure ? json({ error: "Try again." }, draw.pick([429, 500, 503])) : json({ conversation: { id: THREAD } });
+  });
+  await transport(`${BASE}/auth/policy`, { method: "GET", credentials: "omit", cache: "no-store" });
+  await vi.waitFor(() => expect(store.state.enabled).toBe(true));
+  const [text, code] = draw.pick(FIRST_MESSAGES.filter(([, code]) => code && code !== "en"));
+  // The failed send still carried the language; nothing is kept until a send is accepted.
+  await transport(`${BASE}/conversations/ask`, post({ text, clientId: "w-1" })).catch(() => undefined);
+  expect(preferred(sent.at(-1)!)).toBe(code);
+  expect(store.state.matched).toBeUndefined();
+  expect(localStorage.getItem(MATCH)).toBeNull();
+  failure = undefined;
+  // A retry, or an edited first message, is still the first one.
+  const [retry, expected] = draw.chance(0.5) ? [text, code] : draw.pick(FIRST_MESSAGES.filter(([, other]) => other === undefined));
+  await transport(`${BASE}/conversations/ask`, post({ text: retry, clientId: draw.pick(["w-1", "w-2"]) }));
+  expect(preferred(sent.at(-1)!)).toBe(expected ?? "en");
+  expect(JSON.parse(localStorage.getItem(MATCH)!).code).toBe(expected ?? "en");
+  // After an unclear reading the chat stays English and later messages are not read.
+  if (!expected) {
+    await transport(`${BASE}/conversations/${THREAD}/messages`, post({ text, clientId: "w-3" }));
+    await transport(`${BASE}/conversations/ask`, post({ text, clientId: "w-4" }));
+    expect(preferred(sent.at(-1)!)).toBe("en");
+    expect(preferred(sent.at(-2)!)).toBe("en");
+    expect(store.state.shown.code).toBe("en");
+  }
+}, { runs: 8 });

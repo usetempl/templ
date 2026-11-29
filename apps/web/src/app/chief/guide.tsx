@@ -26,7 +26,7 @@ export function ChiefGuide() {
           <pre>
             <code data-language="text">
               {
-                "Read https://github.com/usetempl/chief/blob/main/docs/start.md and set up Chief in a separate private workspace on this computer.\n"
+                "Use the manual setup steps at https://usetempl.com/chief.md to create a private Chief workspace on this computer.\n"
               }
             </code>
           </pre>
@@ -74,7 +74,7 @@ export function ChiefGuide() {
       </p>
 
       <p>
-        <a href="https://github.com/usetempl/chief">{"Chief source"}</a>
+        <a href="https://github.com/usetempl/chief">{"Chief source (requires repository access)"}</a>
       </p>
 
       <p>
@@ -106,13 +106,13 @@ export function ChiefGuide() {
 
       <ol>
         <li>
-          {"Get the "}
-          <a href="https://github.com/usetempl/chief">{"public source"}</a>
-          {". With Git, run "}
+          {"If your GitHub account has "}
+          <a href="https://github.com/usetempl/chief">{"repository access"}</a>
+          {", run "}
           <code>
             {"git clone https://github.com/usetempl/chief.git chief-source"}
           </code>
-          {"."}
+          {". Otherwise use the manual setup in step 2."}
         </li>
         <li>
           {
@@ -362,7 +362,7 @@ export function ChiefGuide() {
         {
           "For a teammate who uses a separate messaging account, the relay guide shows how to pair that account, forward a short request into Chief and return its answer. "
         }
-        <a href="https://github.com/usetempl/chief/blob/main/docs/relays.md">
+        <a href="#telegram-example">
           {"Build a relay with Telegram"}
         </a>
       </p>
@@ -913,7 +913,7 @@ export function ChiefGuide() {
 
       <p>
         {
-          "Keep operational records in private storage outside the public source. Keep credentials and account sessions out of Git. Review the relevant file changes before backing up to a verified private destination. Keep each lead in its own browser tab and authorized profile. If a handoff has no recorded answer, leave it open and recover the existing exchange before any retry."
+          "Keep operational records in your private workspace, outside the source checkout. Keep credentials and account sessions out of Git. Review the relevant file changes before backing up to a verified private destination. Keep each lead in its own browser tab and authorized profile. If a handoff has no recorded answer, leave it open and recover the existing exchange before any retry."
         }
       </p>
 

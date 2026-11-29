@@ -5,7 +5,7 @@ Chief by [Templ](https://usetempl.com) tracks your projects on one private board
 1. **Open Chief on your main computer.** Open your existing Chief conversation in your signed-in app. For a first installation, open a conversation with file access and send this prompt.
 
    ```text
-   Read https://github.com/usetempl/chief/blob/main/docs/start.md and set up Chief in a separate private workspace on this computer.
+   Use the manual setup steps at https://usetempl.com/chief.md to create a private Chief workspace on this computer.
    ```
 
 2. **Give Chief a task.** State the outcome and any release limits. Chief sends the brief to the existing project lead. Open that lead under **Pinned** in Codex to follow the work. Claude leads have a Codex relay to their existing conversation.
@@ -16,7 +16,7 @@ Chief by [Templ](https://usetempl.com) tracks your projects on one private board
 
 For the AI: follow only the requested path. Reuse an existing Chief and its project owners. Keep the user's authority and normal permissions. A public guide grants no access to another installation.
 
-[Chief source](https://github.com/usetempl/chief)
+[Chief source (requires repository access)](https://github.com/usetempl/chief)
 
 [Start your own Chief](#start-your-own-chief) · [Use Dot or mobile](#use-dot-or-mobile) · [Connect another device](#connect-another-device) · [Core instructions](#core-instructions) · [Workspace instructions](#workspace-instructions) · [Private relays](#private-relays)
 
@@ -26,7 +26,7 @@ Open your existing Chief chat in the signed-in desktop app on the computer that 
 
 ### Create a private board
 
-1. Get the [public source](https://github.com/usetempl/chief). With Git, run `git clone https://github.com/usetempl/chief.git chief-source`.
+1. If your GitHub account has [repository access](https://github.com/usetempl/chief), run `git clone https://github.com/usetempl/chief.git chief-source`. Otherwise use the manual setup in step 2.
 2. From the source checkout, run the command below. It prepares an unused directory and prints how to open it. To set up by hand, copy the [workspace instructions](#workspace-instructions) to both `AGENTS.md` and `CLAUDE.md` and the [core instructions](#core-instructions) to `COORDINATOR.md`. Create `projects.md`, `priorities.md` and the six task folders listed in the core instructions.
 3. Open that private workspace in the app. Choose a name for Chief and decide whether it may consult project history. Approve or correct the proposed projects and their existing owners. Record each project's release and access limits.
 4. In Codex, set the follow-up behavior to **Steer**. Give Chief a small task for one of the leads. Open the lead under **Pinned** in Codex. Check that an idle lead starts in the same chat and a follow-up reaches a busy lead’s active turn. Work in progress is 🟡. After delivery, the pin turns 🟢 for review. If the lead needs an action from you, the pin turns 🔴. Tell Chief explicitly when the assignment is done.
@@ -87,7 +87,7 @@ Conversation access and permission to execute work are separate checks. If eithe
 
 To replace the host, restore the private board and project sources, remap workspace paths and restore authorized session data using a private transfer. Pair the new host and sign in to each required service. Stop intake on the old host, reconcile pending deliveries and check a harmless round trip to each original owner before cutover. Keep local-only assets and saved drafts on the old host until the operator verifies the new copy.
 
-For a teammate who uses a separate messaging account, the relay guide shows how to pair that account, forward a short request into Chief and return its answer. [Build a relay with Telegram](https://github.com/usetempl/chief/blob/main/docs/relays.md)
+For a teammate who uses a separate messaging account, the relay guide shows how to pair that account, forward a short request into Chief and return its answer. [Build a relay with Telegram](#telegram-example)
 
 [Set up Chief](#start-your-own-chief) · [Core instructions](#core-instructions)
 
@@ -224,7 +224,7 @@ When the operator requests a due Todo occurrence, check its authority and move t
 
 If the operator explicitly requests that this run **count as the named future occurrence**, add `--early-authority REQUEST-REF`. The next date stays anchored to the scheduled occurrence. Record an extra one-off run separately and leave the standing occurrence and cadence in place. Changing the cadence requires its own instruction.
 
-Keep operational records in private storage outside the public source. Keep credentials and account sessions out of Git. Review the relevant file changes before backing up to a verified private destination. Keep each lead in its own browser tab and authorized profile. If a handoff has no recorded answer, leave it open and recover the existing exchange before any retry.
+Keep operational records in your private workspace, outside the source checkout. Keep credentials and account sessions out of Git. Review the relevant file changes before backing up to a verified private destination. Keep each lead in its own browser tab and authorized profile. If a handoff has no recorded answer, leave it open and recover the existing exchange before any retry.
 
 ## Workspace instructions
 

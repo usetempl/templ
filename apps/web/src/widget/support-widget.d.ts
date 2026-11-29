@@ -180,7 +180,7 @@ declare namespace TemplSupport {
     prompts?: string[];
     /** The empty chat's title (up to 80 characters) and one line (up to 200). */
     intro?: { title: string; text?: string };
-    /** Offer "Add a transaction hash". Defaults to true. */
+    /** Offer "Add a transaction hash". Off unless set to true. */
     transactionField?: boolean;
     /** Team replies the visitor hasn't seen while the widget is closed, and 0
      * when it opens. */

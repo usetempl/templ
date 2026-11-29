@@ -97,9 +97,7 @@
   height: auto;
   transform: translateY(-50%);
 }
-.cryptoLink:hover, .cryptoSource a:hover { text-decoration-thickness: 2px; }
-.cryptoDesk .cryptoSource { margin-top: 16px; font-size: 15px; }
-.cryptoSource a { color: inherit; text-underline-offset: .2em; white-space: nowrap; }
+.cryptoLink:hover { text-decoration-thickness: 2px; }
 @media (max-width: 767px) {
   .cryptoCopy { width: 100%; }
   .cryptoLink { gap: 16px; }

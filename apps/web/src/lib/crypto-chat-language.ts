@@ -1,12 +1,16 @@
 import { cryptoLanguage, isCryptoLanguage, type CryptoChatLanguage } from "@templ/chat/crypto-languages";
+import { deviceChatLanguage, entryCopy } from "./crypto-chat-entry";
+import { firstMessageLanguage } from "./crypto-chat-language-match";
 import { CRYPTO_CHAT_STRINGS, type CryptoChatString } from "./crypto-chat-strings";
 import { supportStorageKey } from "./support-widget-return";
 
 export type CryptoChatLanguageState = Readonly<{
   /** The workspace's latest public policy turned the language choice on. */
   enabled: boolean;
-  /** The visitor's explicit choice. Replies follow the question's language until there is one. */
+  /** The visitor's explicit choice. It comes before `matched`. */
   chosen?: CryptoChatLanguage;
+  /** The language this guest's first message was written in, when this tab could tell. */
+  matched?: CryptoChatLanguage;
   /** The language the interface shows now. */
   shown: CryptoChatLanguage;
   /** English interface strings mapped to the shown language. */
@@ -30,6 +34,15 @@ const unsafe = (text: string) => [...text].some(character => {
 });
 /** Ordinary visitor sends. Handoffs, leads, checks and encrypted records stay unchanged. */
 const SEND_FIELDS: ReadonlySet<string> = new Set(["text", "clientId", "context", "contextConsent", "newCaseFrom"]);
+
+type Match = Readonly<{ guest: string; code?: CryptoChatLanguage }>;
+
+/** Two FNV-1a hashes: the match follows one guest without a second copy of its credential. */
+const fingerprint = (credential: string) => [0x811c9dc5, 0x5bd1e995].map(seed => {
+  let hash = seed;
+  for (let index = 0; index < credential.length; index++) hash = Math.imul(hash ^ credential.charCodeAt(index), 0x01000193);
+  return (hash >>> 0).toString(16).padStart(8, "0");
+}).join("");
 
 const tokens = (text: string) => (text.match(TOKEN) ?? []).sort().join();
 
@@ -62,19 +75,28 @@ export const cryptoChatText = (
   values?: Readonly<Record<string, string>>,
 ) => fillTokens(state?.strings.get(text) ?? text, values);
 
-/** One hosted crypto chat's language: off until its policy says so, English until the
- * visitor chooses. Only an explicit choice is saved, for this workspace. */
+/** One hosted crypto chat's language: off until its policy says so. An explicit
+ * choice, saved for this workspace, comes first. Without one, the guest's first
+ * new message is read in this tab once; a clear match is kept for that guest and
+ * anything unclear keeps English. */
 export function createCryptoChatLanguage(workspace: string, apiUrl: string, load: typeof fetch = fetch) {
   const key = supportStorageKey("language", workspace);
+  const matchKey = supportStorageKey("language-match", workspace);
+  const [guestKey, threadKey] = ["guest", "guest-thread"].map(kind => supportStorageKey(kind, workspace));
   const api = new URL(apiUrl).origin;
   const base = `/widget/${workspace}`;
   const sends = new RegExp(`^/widget/${workspace}/conversations/(?:ask|tc-[0-9a-f]{32}/messages)$`);
+  const reads = new RegExp(`^/widget/${workspace}/conversations/tc-[0-9a-f]{32}/messages$`);
   const listeners = new Set<() => void>();
   const bundles = new Map<string, Promise<ReadonlyMap<string, string>>>();
   const english = new Map<string, string>();
+  /** Guests seen with an earlier conversation; their next message is not a first one. */
+  const returning = new Set<string>();
   let request = 0;
   let loading: AbortController | undefined;
-  let state: CryptoChatLanguageState = { enabled: false, chosen: saved(), shown: ENGLISH, strings: new Map() };
+  let kept: Match | undefined;
+  let pending: Match | undefined;
+  let state: CryptoChatLanguageState = { enabled: false, chosen: saved(), matched: match(guest())?.code, shown: ENGLISH, strings: new Map() };
 
   function saved() {
     try {
@@ -82,6 +104,53 @@ export function createCryptoChatLanguage(workspace: string, apiUrl: string, load
     } catch {
       return undefined;
     }
+  }
+  /** The current guest's fingerprint; empty without a stored guest. */
+  function guest() {
+    try {
+      const credential = localStorage.getItem(guestKey);
+      return credential && /^[0-9a-f]{64}$/.test(credential) ? fingerprint(credential) : "";
+    } catch {
+      return "";
+    }
+  }
+  /** This guest's kept match. Without a code, its first message was unclear. */
+  function match(print: string): Match | undefined {
+    if (kept?.guest === print) return kept;
+    try {
+      const value: unknown = JSON.parse(localStorage.getItem(matchKey) ?? "null");
+      const { v, guest, code } = (value ?? {}) as { v?: unknown; guest?: unknown; code?: unknown };
+      if (v === 1 && guest === print && print && (code === null || isCryptoLanguage(code)))
+        return kept = { guest: print, code: cryptoLanguage(code) };
+    } catch { /* Unreadable storage keeps no match. */ }
+  }
+  function keep(found: Match) {
+    if (pending === found) pending = undefined;
+    kept = found;
+    if (found.guest) try {
+      localStorage.setItem(matchKey, JSON.stringify({ v: 1, guest: found.guest, code: found.code?.code ?? null }));
+    } catch { /* The match still applies while this chat is open. */ }
+    if (found.guest === guest()) follow(found);
+  }
+  /** Shows the current guest's match unless the visitor chose a language. */
+  function follow(found: Match | undefined) {
+    if (found?.code === state.matched) return;
+    set({ matched: found?.code });
+    if (state.enabled && !state.chosen && !state.loading) void show(found?.code ?? ENGLISH, false);
+  }
+  /** A first message's match, read once per guest before its first new conversation. */
+  function first(path: string, send: { newCaseFrom?: unknown; text: string }) {
+    const print = guest();
+    const found = match(print);
+    follow(found);
+    if (found || state.chosen) return;
+    if (pending?.guest === print) return pending;
+    let earlier = returning.has(print);
+    try {
+      earlier ||= localStorage.getItem(threadKey) !== null;
+    } catch { /* Unreadable storage reads as a first visit. */ }
+    if (earlier || path !== `${base}/conversations/ask` || send.newCaseFrom !== undefined) return;
+    return pending = { guest: print, code: cryptoLanguage(firstMessageLanguage(send.text)) ?? ENGLISH };
   }
   function set(next: Partial<CryptoChatLanguageState>) {
     state = { ...state, ...next };
@@ -149,22 +218,31 @@ export function createCryptoChatLanguage(workspace: string, apiUrl: string, load
       return;
     }
     set({ enabled });
-    if (state.chosen && state.chosen.code !== ENGLISH.code) void show(state.chosen, false);
+    const language = state.chosen ?? state.matched;
+    if (language && language.code !== ENGLISH.code) void show(language, false);
   }
-  function withLanguage(path: string, body: string) {
-    const code = state.enabled && state.chosen === state.shown ? state.chosen.code : undefined;
-    if (!code || !sends.test(path) || !body.startsWith('{"')) return;
+  /** An ordinary visitor send's fields, read without changing its body. */
+  function ordinary(path: string, body: string) {
+    if (!sends.test(path) || !body.startsWith('{"')) return;
     let parsed: unknown;
     try {
       parsed = JSON.parse(body);
     } catch {
       return;
     }
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) ||
-      typeof (parsed as { text?: unknown }).text !== "string" ||
-      !Object.keys(parsed).every(field => SEND_FIELDS.has(field))) return;
-    // The visitor's text keeps its exact bytes; only the leading field is new.
-    return `{"preferredLanguage":${JSON.stringify(code)},${body.slice(1)}`;
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed) &&
+      typeof (parsed as { text?: unknown }).text === "string" &&
+      Object.keys(parsed).every(field => SEND_FIELDS.has(field))) return parsed as { text: string; newCaseFrom?: unknown };
+  }
+  /** Notes an earlier conversation from the widget's own reads. */
+  function noteEarlier(path: string, response: Response) {
+    if (!response.ok) return;
+    if (reads.test(path)) returning.add(guest());
+    else if (path === `${base}/conversations/status`)
+      void response.clone().json().then(
+        (status: { mine?: unknown } | null) => { if (typeof status?.mine === "string") returning.add(guest()); },
+        () => {},
+      );
   }
 
   return {
@@ -183,8 +261,11 @@ export function createCryptoChatLanguage(workspace: string, apiUrl: string, load
     t: (text: CryptoChatString, values?: Readonly<Record<string, string>>) => cryptoChatText(state, text, values),
     /** The English source of a string from any bundle loaded in this chat. */
     english: (text: string) => english.get(text),
+    entryCopy: () => entryCopy(state.enabled
+      ? state.chosen?.code ?? state.matched?.code ?? deviceChatLanguage(globalThis.navigator?.languages ?? [])
+      : "en"),
     /** The widget's transport: it reads the flag from each policy answer and adds the
-     * explicit choice to ordinary sends. Every other request passes through as it was. */
+     * chat's language to ordinary sends. Every other request passes through as it was. */
     transport(inner: typeof fetch = fetch): typeof fetch {
       return async (input, init) => {
         let url: URL | undefined;
@@ -201,9 +282,20 @@ export function createCryptoChatLanguage(workspace: string, apiUrl: string, load
             );
           return response;
         }
-        const body = init?.method === "POST" && typeof init.body === "string"
-          ? withLanguage(url.pathname, init.body) : undefined;
-        return inner(input, body ? { ...init, body } : init);
+        if (init?.method !== "POST" || typeof init.body !== "string") {
+          const response = await inner(input, init);
+          if ((init?.method ?? "GET") === "GET") noteEarlier(url.pathname, response);
+          return response;
+        }
+        const send = state.enabled ? ordinary(url.pathname, init.body) : undefined;
+        if (!send) return inner(input, init);
+        const guess = first(url.pathname, send);
+        const code = (state.chosen ?? state.matched ?? guess?.code)?.code;
+        // The visitor's text keeps its exact bytes; only the leading field is new.
+        const sent = inner(input, code ? { ...init, body: `{"preferredLanguage":${JSON.stringify(code)},${init.body.slice(1)}` } : init);
+        if (guess) void sent.then(response => response.ok ? keep(guess) : void (pending === guess && (pending = undefined)),
+          () => void (pending === guess && (pending = undefined)));
+        return sent;
       };
     },
   };

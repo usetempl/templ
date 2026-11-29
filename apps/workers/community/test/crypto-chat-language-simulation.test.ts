@@ -55,8 +55,7 @@ const ORIGIN = "https://usetempl.com";
 const DAY = 86_400_000;
 const T = Date.UTC(2026, 10, 27, 12);
 const RECEIPT = "managed.grounded.receipt:";
-// Every language rule names the menu; conversation text never carries it.
-const MENU = "in Templ's language menu";
+const LANGUAGE_RULE = "The reply language for this chat is";
 const bot = ("0x" + "4".repeat(40)) as ChatPrincipalId;
 const operator = ("0x" + "5".repeat(40)) as ChatPrincipalId;
 const FIXED = [CRYPTO_SCAM_REPLY, CRYPTO_CLARIFY_REPLY, INVESTMENT_REFUSAL, ...Object.values(CRYPTO_LOOKUP_REPLIES)];
@@ -495,11 +494,11 @@ describe("crypto desk chat language in answers", () => {
         }
         for (const call of run.calls) {
           // The rule comes from the allowlist entry, in the trusted system prompt only.
-          expect(call.user.includes(MENU), label).toBe(false);
+          expect(call.user.includes(LANGUAGE_RULE), label).toBe(false);
           if (call.kind === "triage") expect(call.system, label).toBe(CRYPTO_TRIAGE_SYSTEM);
           else if (call.kind === "verify") expect(call.system, label).toBe(groundedVerifierSystem(run.model, active ?? undefined));
           else if (language) expect(call.system.endsWith(cryptoReplyLanguageRule(language)), label).toBe(true);
-          else expect(call.system.includes(MENU), label).toBe(false);
+          else expect(call.system.includes(LANGUAGE_RULE), label).toBe(false);
         }
         // A choice outranks a language the question asks for.
         if (scenario === "asks-other") {

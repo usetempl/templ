@@ -1,7 +1,7 @@
 import { CRYPTO_LINKS, CRYPTO_PROVIDER_PAGES, cryptoSourceLink } from "@templ/chat/crypto-help-links";
 
 export const CRYPTO_DESK = {
-  name: "Crypto Help Desk",
+  name: "Crypto Help",
   logo: "/art/workspaces/crypto-network-morph.svg",
   stillLogo: "/art/workspaces/crypto-network-morph-still.svg",
 } as const;

@@ -1,0 +1,462 @@
+{
+  "en": {
+    "prompt": "How can we help?",
+    "transactionHint": "Never share a recovery phrase or private key. Open the transaction in your wallet and paste its block explorer link here."
+  },
+  "af": {
+    "prompt": "Hoe kan ons help?",
+    "transactionHint": "Moet nooit ’n herstelfrase of ’n private sleutel deel nie. Maak die transaksie in jou beursie oop en plak die blokverkenner-skakel daarvan hier."
+  },
+  "ak": {
+    "prompt": "Yɛbɛyɛ dɛn aboa wo?",
+    "transactionHint": "Mfa wo recovery phrase anaa wo private key mma obiara da. Bue transaction no wɔ wo wallet mu, na fa ne block explorer link no bɛtare ha."
+  },
+  "am": {
+    "prompt": "እንዴት ልንረዳዎት እንችላለን?",
+    "transactionHint": "የዋሌት መልሶ ማግኛ ሐረግንም ሆነ የግል ቁልፍን በፍጹም ለማንም አያጋሩ። ግብይቱን በዋሌትዎ ውስጥ ይክፈቱ እና የብሎክ ኤክስፕሎረር ሊንኩን እዚህ ይለጥፉ።"
+  },
+  "ar": {
+    "prompt": "كيف يمكننا مساعدتك؟",
+    "transactionHint": "لا تشارك عبارة الاسترداد أو المفتاح الخاص أبدًا. افتح المعاملة في محفظتك، ثم الصق هنا رابط مستكشف البلوكشين الخاص بها."
+  },
+  "as": {
+    "prompt": "আমি আপোনাক কেনেকৈ সহায় কৰিব পাৰোঁ?",
+    "transactionHint": "ৰিকভাৰী ফ্ৰেজ বা প্ৰাইভেট কী কেতিয়াও কাকো নিদিব। আপোনাৰ ৱালেটত লেনদেনটো খোলক আৰু তাৰ ব্লক এক্সপ্ল'ৰাৰ লিংকটো ইয়াত পেষ্ট কৰক।"
+  },
+  "az": {
+    "prompt": "Sizə necə kömək edə bilərik?",
+    "transactionHint": "Pul kisənizin bərpa sözlərini və ya məxfi açarını heç vaxt heç kimlə paylaşmayın. Əməliyyatı cüzdanınızda açın və onun blok eksploreri keçidini bura yapışdırın."
+  },
+  "be": {
+    "prompt": "Чым можам дапамагчы?",
+    "transactionHint": "Нікому не паведамляйце ні фразу аднаўлення, ні прыватны ключ. Адкрыйце транзакцыю ў сваім кашальку і ўстаўце сюды спасылку на яе ў аглядальніку блокаў."
+  },
+  "bg": {
+    "prompt": "Как можем да помогнем?",
+    "transactionHint": "Никога не споделяйте фразата си за възстановяване или частния си ключ. Отворете транзакцията в портфейла си и поставете тук линка към нея в блок експлоръра."
+  },
+  "bho": {
+    "prompt": "हमनी राउर मदद कइसे करीं?",
+    "transactionHint": "रिकवरी फ्रेज भा प्राइवेट की कबो केहू के मत बताईं। अपना वॉलेट में ट्रांजैक्शन खोलीं आ ओकर ब्लॉक एक्सप्लोरर लिंक इहाँ पेस्ट करीं।"
+  },
+  "bn": {
+    "prompt": "আমরা কীভাবে সাহায্য করতে পারি?",
+    "transactionHint": "রিকভারি ফ্রেজ বা প্রাইভেট কী কখনো কারও সঙ্গে শেয়ার করবেন না। আপনার ওয়ালেটে লেনদেনটি খুলুন এবং এর ব্লক এক্সপ্লোরার লিংকটি এখানে পেস্ট করুন।"
+  },
+  "bs": {
+    "prompt": "Kako možemo pomoći?",
+    "transactionHint": "Nikada nikome ne otkrivaj frazu za oporavak ni privatni ključ. Otvorite transakciju u svom novčaniku i ovdje zalijepite njen link iz block explorera."
+  },
+  "ca": {
+    "prompt": "Com et podem ajudar?",
+    "transactionHint": "No comparteixis mai cap frase de recuperació ni cap clau privada. Obre la transacció al teu moneder i enganxa aquí el seu enllaç de l'explorador de blocs."
+  },
+  "ceb": {
+    "prompt": "Unsay among ikatabang?",
+    "transactionHint": "Ayaw gyod ipaambit kang bisan kinsa ang imong recovery phrase o private key. Ablihi ang transaksyon sa imong wallet ug i-paste dinhi ang block explorer link niini."
+  },
+  "ckb": {
+    "prompt": "چۆن دەتوانین یارمەتیت بدەین؟",
+    "transactionHint": "هەرگیز وشەکانی گەڕاندنەوەی جزدان یان کلیلی تایبەتت بە هیچ کەسێک مەدە. مامەڵەکە لە جزدانەکەتدا بکەرەوە و بەستەری بلۆک ئێکسپلۆرەرەکەی لێرە بلکێنە."
+  },
+  "cs": {
+    "prompt": "Jak vám můžeme pomoct?",
+    "transactionHint": "Obnovovací frázi ani soukromý klíč nikdy nikomu nesdělujte. Otevřete transakci ve své peněžence a vložte sem odkaz na ni z průzkumníka bloků."
+  },
+  "cy": {
+    "prompt": "Sut gallwn ni helpu?",
+    "transactionHint": "Peidiwch byth â rhannu ymadrodd adfer nac allwedd breifat. Agorwch y trafodiad yn eich waled a gludwch ei ddolen archwiliwr blociau yma."
+  },
+  "da": {
+    "prompt": "Hvordan kan vi hjælpe?",
+    "transactionHint": "Del aldrig en gendannelsessætning eller en privat nøgle. Åbn transaktionen i din wallet, og indsæt dens block explorer-link her."
+  },
+  "de": {
+    "prompt": "Wie können wir helfen?",
+    "transactionHint": "Teile niemals eine Wiederherstellungsphrase oder einen privaten Schlüssel. Öffne die Transaktion in deiner Wallet und füge ihren Block-Explorer-Link hier ein."
+  },
+  "el": {
+    "prompt": "Πώς μπορούμε να βοηθήσουμε;",
+    "transactionHint": "Μην κοινοποιείτε ποτέ τη φράση ανάκτησης ή το ιδιωτικό κλειδί σας. Ανοίξτε τη συναλλαγή στο πορτοφόλι σας και επικολλήστε εδώ τον σύνδεσμό της στον block explorer."
+  },
+  "es": {
+    "prompt": "¿Cómo podemos ayudarte?",
+    "transactionHint": "Nunca compartas una frase de recuperación ni una clave privada. Abre la transacción en tu billetera y pega aquí su enlace del explorador de bloques."
+  },
+  "et": {
+    "prompt": "Kuidas saame aidata?",
+    "transactionHint": "Ära jaga kunagi taastefraasi ega privaatvõtit. Ava tehing oma rahakotis ja kleebi siia selle tehingu link plokiahela uurijast."
+  },
+  "eu": {
+    "prompt": "Nola lagun diezazukegu?",
+    "transactionHint": "Ez partekatu inoiz berreskuratze-esaldirik, ezta gako pribaturik ere. Ireki transakzioa zure zorroan eta itsatsi hemen haren bloke-arakatzaileko esteka."
+  },
+  "fa": {
+    "prompt": "چطور می‌توانیم کمک کنیم؟",
+    "transactionHint": "هرگز عبارت بازیابی یا کلید خصوصی را با کسی به اشتراک نگذارید. تراکنش را در کیف پولتان باز کنید و لینک کاوشگر بلاکچین آن را اینجا جای‌گذاری کنید."
+  },
+  "fi": {
+    "prompt": "Miten voimme auttaa?",
+    "transactionHint": "Älä koskaan jaa palautuslausetta tai yksityisavainta. Avaa tapahtuma lompakossasi ja liitä sen lohkoketjuselaimen linkki tähän."
+  },
+  "fil": {
+    "prompt": "Paano ka namin matutulungan?",
+    "transactionHint": "Huwag na huwag ibahagi ang recovery phrase o private key mo. Buksan ang transaksyon sa wallet mo at i-paste dito ang link nito sa block explorer."
+  },
+  "fr": {
+    "prompt": "Comment pouvons-nous vous aider ?",
+    "transactionHint": "Ne partagez jamais votre phrase de récupération ni votre clé privée. Ouvrez la transaction dans votre portefeuille et collez ici le lien correspondant de l'explorateur de blocs."
+  },
+  "ga": {
+    "prompt": "Conas is féidir linn cabhrú leat?",
+    "transactionHint": "Ná roinn frása athshlánaithe ná eochair phríobháideach riamh. Oscail an t-idirbheart i do sparán agus greamaigh a nasc taiscéalaí bloc anseo."
+  },
+  "gd": {
+    "prompt": "Ciamar as urrainn dhuinn do chuideachadh?",
+    "transactionHint": "Na roinn abairt aisig no iuchair phrìobhaideach uair sam bith. Fosgail an tar-ghnìomh sa mhàileid agad agus cuir a cheangal bho rùraiche nam blocaichean an-seo."
+  },
+  "gl": {
+    "prompt": "En que te podemos axudar?",
+    "transactionHint": "Non compartas nunca unha frase de recuperación nin unha clave privada. Abre a transacción na túa carteira e pega aquí a súa ligazón do explorador de bloques."
+  },
+  "gu": {
+    "prompt": "અમે તમને કેવી રીતે મદદ કરી શકીએ?",
+    "transactionHint": "રિકવરી ફ્રેઝ કે પ્રાઇવેટ કી ક્યારેય કોઈને આપશો નહીં. તમારા વૉલેટમાં ટ્રાન્ઝેક્શન ખોલો અને તેની બ્લોક એક્સપ્લોરર લિંક અહીં પેસ્ટ કરો."
+  },
+  "ha": {
+    "prompt": "Ta yaya za mu taimaka?",
+    "transactionHint": "Kada ka taɓa ba wa kowa kalmomin dawo da walat ko maɓallin sirri. Ku buɗe ma'amalar a cikin walat ɗinku, sannan ku liƙa hanyar haɗinta ta block explorer a nan."
+  },
+  "haw": {
+    "prompt": "Pehea mākou e kōkua ai iā ʻoe?",
+    "transactionHint": "Mai hōʻike iki aku i kāu māmalaʻōlelo hoʻihoʻi a i ʻole kāu kī pilikino. E wehe i ka hoʻoili ma kāu ʻeke kālā, a e hoʻopili i kona loulou block explorer ma ʻaneʻi."
+  },
+  "he": {
+    "prompt": "איך אפשר לעזור?",
+    "transactionHint": "אסור לשתף מילות שחזור או מפתח פרטי עם אף אחד. נא לפתוח את העסקה בארנק שלך ולהדביק כאן את הקישור שלה בסייר הבלוקים."
+  },
+  "hi": {
+    "prompt": "हम आपकी मदद कैसे कर सकते हैं?",
+    "transactionHint": "रिकवरी फ़्रेज़ या प्राइवेट की कभी किसी से साझा न करें। अपने वॉलेट में ट्रांज़ैक्शन खोलें और उसका ब्लॉक एक्सप्लोरर लिंक यहाँ पेस्ट करें।"
+  },
+  "hr": {
+    "prompt": "Kako ti možemo pomoći?",
+    "transactionHint": "Nikad ni s kim ne dijeli frazu za oporavak ni privatni ključ. Otvorite transakciju u svom novčaniku i ovdje zalijepite njezinu poveznicu iz preglednika blokova."
+  },
+  "ht": {
+    "prompt": "Kijan nou ka ede w?",
+    "transactionHint": "Pa janm pataje okenn fraz rekiperasyon ni okenn kle prive. Louvri tranzaksyon an nan pòtfèy ou, epi kole lyen eksploratè blòk li a isit la."
+  },
+  "hu": {
+    "prompt": "Miben segíthetünk?",
+    "transactionHint": "Soha ne oszd meg a tárcád helyreállító szavait vagy a privát kulcsodat. Nyisd meg a tranzakciót a tárcádban, és illeszd be ide a blokklánc-böngészős linkjét."
+  },
+  "hy": {
+    "prompt": "Ինչո՞վ կարող ենք օգնել։",
+    "transactionHint": "Երբեք ոչ մեկին մի հայտնեք ձեր վերականգնման բառաշարը կամ մասնավոր բանալին։ Բացեք գործարքը ձեր դրամապանակում և այստեղ տեղադրեք դրա հղումը բլոկչեյնի դիտարկիչում։"
+  },
+  "id": {
+    "prompt": "Ada yang bisa kami bantu?",
+    "transactionHint": "Jangan pernah membagikan frasa pemulihan atau kunci privat. Buka transaksinya di dompet Anda, lalu tempel tautan block explorer-nya di sini."
+  },
+  "ig": {
+    "prompt": "Olee otú anyị ga-esi nyere gị aka?",
+    "transactionHint": "Ekesala okwu mgbake gị ma ọ bụ igodo nzuzo gị na onye ọ bụla. Mepee transakshọn ahụ n'ime wallet gị, ma mado njikọ block explorer ya ebe a."
+  },
+  "is": {
+    "prompt": "Hvernig getum við hjálpað?",
+    "transactionHint": "Gefðu aldrei upp endurheimtarsetningu eða einkalykil. Opnaðu færsluna í veskinu þínu og límdu hér inn hlekkinn á hana í bálkakeðjuskoðara (block explorer)."
+  },
+  "it": {
+    "prompt": "Come possiamo aiutarti?",
+    "transactionHint": "Non condividere mai la frase di recupero o la chiave privata. Apri la transazione nel tuo wallet e incolla qui il relativo link del block explorer."
+  },
+  "ja": {
+    "prompt": "どのようなご用件ですか？",
+    "transactionHint": "リカバリーフレーズや秘密鍵は絶対に誰にも教えないでください。 ウォレットで該当の取引を開き、ブロックエクスプローラーのリンクをここに貼り付けてください。"
+  },
+  "jv": {
+    "prompt": "Sampeyan butuh bantuan apa?",
+    "transactionHint": "Aja tau nuduhake frasa pemulihan utawa kunci privat marang sapa wae. Mangga bikak transaksinipun ing dompet panjenengan, lajeng tempelaken link block explorer-ipun ing ngriki."
+  },
+  "ka": {
+    "prompt": "რით შეგვიძლია დაგეხმაროთ?",
+    "transactionHint": "აღდგენის ფრაზა ან პირადი გასაღები არასოდეს გაუზიაროთ სხვას. გახსენით ტრანზაქცია თქვენს საფულეში და აქ ჩასვით მისი ბლოკ-ექსპლორერის ბმული."
+  },
+  "kk": {
+    "prompt": "Қалай көмектесе аламыз?",
+    "transactionHint": "Әмиянды қалпына келтіру сөздерін де, жеке кілтіңізді де ешкімге бермеңіз. Әмияныңызда транзакцияны ашып, оның блок-эксплорердегі сілтемесін осы жерге қойыңыз."
+  },
+  "km": {
+    "prompt": "តើយើងអាចជួយអ្វីបានខ្លះ?",
+    "transactionHint": "កុំចែករំលែកឃ្លាសង្គ្រោះកាបូប ឬសោឯកជនជាមួយនរណាម្នាក់ឡើយ។ សូមបើកប្រតិបត្តិការនោះក្នុងកាបូបរបស់អ្នក រួចបិទភ្ជាប់តំណ block explorer របស់វានៅទីនេះ។"
+  },
+  "kn": {
+    "prompt": "ನಿಮಗೆ ಹೇಗೆ ಸಹಾಯ ಮಾಡಲಿ?",
+    "transactionHint": "ರಿಕವರಿ ಫ್ರೇಸ್ ಅಥವಾ ಖಾಸಗಿ ಕೀಯನ್ನು ಎಂದಿಗೂ ಯಾರೊಂದಿಗೂ ಹಂಚಿಕೊಳ್ಳಬೇಡಿ. ನಿಮ್ಮ ವಾಲೆಟ್‌ನಲ್ಲಿ ವಹಿವಾಟನ್ನು ತೆರೆಯಿರಿ ಮತ್ತು ಅದರ ಬ್ಲಾಕ್ ಎಕ್ಸ್‌ಪ್ಲೋರರ್ ಲಿಂಕ್ ಅನ್ನು ಇಲ್ಲಿ ಪೇಸ್ಟ್ ಮಾಡಿ."
+  },
+  "ko": {
+    "prompt": "무엇을 도와드릴까요?",
+    "transactionHint": "복구 문구나 개인 키는 절대 공유하지 마세요. 지갑에서 해당 거래를 연 다음, 그 거래의 블록 익스플로러 링크를 여기에 붙여 넣어 주세요."
+  },
+  "ku": {
+    "prompt": "Em çawa dikarin alîkariya te bikin?",
+    "transactionHint": "Hevoka vegerandinê an mifteya taybet qet bi kesî re parve neke. Di cizdanê xwe de danûstandinê vekin û lînka wê ya block explorerê li vir pêve bikin."
+  },
+  "ky": {
+    "prompt": "Кантип жардам берели?",
+    "transactionHint": "Калыбына келтирүү фразасын же купуя ачкычты эч качан эч кимге бербеңиз. Капчыгыңыздан транзакцияны ачып, анын блок эксплорердеги шилтемесин ушул жерге чаптаңыз."
+  },
+  "lb": {
+    "prompt": "Wéi kënne mir hëllefen?",
+    "transactionHint": "Deel ni eng Recovery-Phrase oder e private Schlëssel. Maacht d'Transaktioun an Ärem Wallet op a füügt hire Block-Explorer-Link hei an."
+  },
+  "lg": {
+    "prompt": "Tukuyambe tutya?",
+    "transactionHint": "Towa muntu yenna bigambo bya kuzzaawo waleti oba ekisumuluzo eky’ekyama. Ggulawo transaction eyo mu waleti yo, oluvannyuma oteeke wano linki yaayo eya block explorer."
+  },
+  "lo": {
+    "prompt": "ໃຫ້ພວກເຮົາຊ່ວຍຫຍັງແດ່?",
+    "transactionHint": "ຫ້າມເປີດເຜີຍຊຸດຄຳກູ້ຄືນ ຫຼື ກະແຈສ່ວນຕົວໃຫ້ໃຜເດັດຂາດ. ກະລຸນາເປີດທຸລະກຳໃນກະເປົາເງິນຂອງທ່ານ ແລ້ວວາງລິ້ງ block explorer ຂອງທຸລະກຳນັ້ນໃສ່ບ່ອນນີ້."
+  },
+  "lt": {
+    "prompt": "Kaip galime padėti?",
+    "transactionHint": "Niekada niekam neatskleiskite atkūrimo frazės ar privataus rakto. Atidarykite transakciją savo piniginėje ir čia įklijuokite jos blokų naršyklės nuorodą."
+  },
+  "lv": {
+    "prompt": "Kā varam palīdzēt?",
+    "transactionHint": "Nekad nevienam neatklāj atkopšanas frāzi vai privāto atslēgu. Atveriet darījumu savā makā un ielīmējiet šeit tā bloku pārlūka saiti."
+  },
+  "mg": {
+    "prompt": "Ahoana no azonay anampiana anao?",
+    "transactionHint": "Aza zaraina mihitsy ny andian-teny fanarenana ny poketra na ny fanalahidy manokana. Sokafy ao amin'ny poketranao (wallet) ilay fifanakalozana, dia apetaho eto ny rohiny ao amin'ny block explorer."
+  },
+  "mi": {
+    "prompt": "Me pēhea mātou e āwhina ai?",
+    "transactionHint": "Kaua rawa e tuari i te kīanga whakaora, i te kī tūmataiti rānei. Huakina te whakawhitinga i roto i tō pūkoro (wallet), kātahi ka whakapiria mai tōna hononga block explorer ki konei."
+  },
+  "mk": {
+    "prompt": "Како можеме да ти помогнеме?",
+    "transactionHint": "Никогаш не споделувај фраза за обновување или приватен клуч. Отворете ја трансакцијата во вашиот паричник и залепете го овде нејзиниот линк од блок-експлорерот."
+  },
+  "ml": {
+    "prompt": "എങ്ങനെ സഹായിക്കാം?",
+    "transactionHint": "റിക്കവറി ഫ്രേസോ സ്വകാര്യ കീയോ ഒരിക്കലും ആരുമായും പങ്കിടരുത്. നിങ്ങളുടെ വാലറ്റിൽ ആ ഇടപാട് തുറന്ന്, അതിന്റെ ബ്ലോക്ക് എക്സ്പ്ലോറർ ലിങ്ക് ഇവിടെ പേസ്റ്റ് ചെയ്യുക."
+  },
+  "mn": {
+    "prompt": "Бид танд юугаар туслах вэ?",
+    "transactionHint": "Сэргээх үгс, хувийн түлхүүрээ хэнд ч бүү задруулаарай. Хэтэвчээсээ тухайн гүйлгээг нээгээд, блок эксплорерын холбоосыг нь энд буулгана уу."
+  },
+  "mr": {
+    "prompt": "आम्ही कशी मदत करू?",
+    "transactionHint": "रिकव्हरी फ्रेज किंवा प्रायव्हेट की कधीही कोणालाही देऊ नका. तुमच्या वॉलेटमध्ये तो व्यवहार उघडा आणि त्याची ब्लॉक एक्सप्लोरर लिंक येथे पेस्ट करा."
+  },
+  "ms": {
+    "prompt": "Bagaimana kami boleh membantu?",
+    "transactionHint": "Jangan sekali-kali kongsi frasa pemulihan atau kunci peribadi. Buka transaksi itu dalam dompet anda dan tampal pautan peneroka bloknya di sini."
+  },
+  "mt": {
+    "prompt": "Kif nistgħu ngħinuk?",
+    "transactionHint": "Qatt taqsam il-frażi ta’ rkupru jew iċ-ċavetta privata tiegħek ma’ ħadd. Iftaħ it-tranżazzjoni fil-wallet tiegħek u ippejstja hawn il-link tagħha tal-block explorer."
+  },
+  "my": {
+    "prompt": "ဘာကူညီပေးရမလဲ။",
+    "transactionHint": "ဝေါလက်ပြန်ယူဖို့ သုံးတဲ့ စကားလုံးစု (recovery phrase) ဒါမှမဟုတ် လျှို့ဝှက်သော့ (private key) ကို ဘယ်သူ့ကိုမှ မပေးပါနဲ့။ သင့်ဝေါလက်ထဲမှာ ငွေလွှဲမှုကို ဖွင့်ပြီး အဲဒီက block explorer လင့်ခ်ကို ဒီမှာ ကူးထည့်ပေးပါ။"
+  },
+  "nb": {
+    "prompt": "Hvordan kan vi hjelpe?",
+    "transactionHint": "Del aldri en gjenopprettingsfrase eller en privat nøkkel. Åpne transaksjonen i lommeboken din, og lim inn lenken til den i blokkutforskeren her."
+  },
+  "ne": {
+    "prompt": "हामी कसरी मद्दत गर्न सक्छौँ?",
+    "transactionHint": "रिकभरी फ्रेज वा प्राइभेट की कहिल्यै कसैलाई नदिनुहोस्। आफ्नो वालेटमा त्यो कारोबार खोल्नुहोस् र त्यसको ब्लक एक्सप्लोरर लिङ्क यहाँ पेस्ट गर्नुहोस्।"
+  },
+  "nl": {
+    "prompt": "Hoe kunnen we je helpen?",
+    "transactionHint": "Deel nooit een herstelzin of privésleutel. Open de transactie in je wallet en plak de bijbehorende blockexplorer-link hier."
+  },
+  "nn": {
+    "prompt": "Korleis kan vi hjelpe?",
+    "transactionHint": "Del aldri ein gjenopprettingsfrase eller ein privat nøkkel. Opne transaksjonen i lommeboka di, og lim inn lenkja til han i blokkutforskaren her."
+  },
+  "ny": {
+    "prompt": "Tingakuthandizeni bwanji?",
+    "transactionHint": "Musapereke kwa aliyense mawu obwezeretsera chikwama kapena kiyi yachinsinsi. Tsegulani transaction imeneyo mu wallet yanu, kenako matani linki yake ya block explorer pano."
+  },
+  "om": {
+    "prompt": "Akkamitti si gargaaruu dandeenya?",
+    "transactionHint": "Jechoota ittiin boorsaa deebifatan ykn furtuu dhuunfaa gonkumaa eenyuuf illee hin kennin. Waaleetii keessan keessatti tiraanzaakshinicha banaa, achiis liinkii block explorer isaa asitti maxxansaa."
+  },
+  "or": {
+    "prompt": "ଆମେ କିପରି ସାହାଯ୍ୟ କରିପାରିବୁ?",
+    "transactionHint": "ରିକଭରି ଫ୍ରେଜ୍ କିମ୍ବା ପ୍ରାଇଭେଟ୍ କି କେବେ ବି କାହା ସହ ସେୟାର୍ କରନ୍ତୁ ନାହିଁ। ଆପଣଙ୍କ ୱାଲେଟରେ କାରବାରଟି ଖୋଲନ୍ତୁ ଏବଂ ଏହାର ବ୍ଲକ୍ ଏକ୍ସପ୍ଲୋରର୍ ଲିଙ୍କ୍ ଏଠାରେ ପେଷ୍ଟ କରନ୍ତୁ।"
+  },
+  "pa": {
+    "prompt": "ਅਸੀਂ ਤੁਹਾਡੀ ਮਦਦ ਕਿਵੇਂ ਕਰ ਸਕਦੇ ਹਾਂ?",
+    "transactionHint": "ਆਪਣੀ ਰਿਕਵਰੀ ਫਰੇਜ਼ ਜਾਂ ਪ੍ਰਾਈਵੇਟ ਕੀ ਕਦੇ ਕਿਸੇ ਨਾਲ ਸਾਂਝੀ ਨਾ ਕਰੋ। ਆਪਣੇ ਵਾਲਿਟ ਵਿੱਚ ਟ੍ਰਾਂਜ਼ੈਕਸ਼ਨ ਖੋਲ੍ਹੋ ਅਤੇ ਉਸਦਾ ਬਲਾਕ ਐਕਸਪਲੋਰਰ ਲਿੰਕ ਇੱਥੇ ਪੇਸਟ ਕਰੋ।"
+  },
+  "pl": {
+    "prompt": "Jak możemy pomóc?",
+    "transactionHint": "Nigdy nie udostępniaj frazy odzyskiwania ani klucza prywatnego. Otwórz transakcję w swoim portfelu i wklej tutaj link do niej z eksploratora bloków."
+  },
+  "ps": {
+    "prompt": "څنګه درسره مرسته وکړو؟",
+    "transactionHint": "د والټ د بېرته ترلاسه کولو عبارت یا خصوصي کیلي هېڅکله له هېچا سره مه شریکوئ. په خپل والټ کې راکړه ورکړه پرانیزئ او د هغې د بلاک اکسپلورر لینک دلته پیسټ کړئ."
+  },
+  "pt-BR": {
+    "prompt": "Como podemos ajudar?",
+    "transactionHint": "Nunca compartilhe uma frase de recuperação nem uma chave privada. Abra a transação na sua carteira e cole aqui o link dela no explorador de blocos."
+  },
+  "pt-PT": {
+    "prompt": "Como podemos ajudar?",
+    "transactionHint": "Nunca partilhe uma frase de recuperação nem uma chave privada. Abra a transação na sua carteira e cole aqui o respetivo link do explorador de blocos."
+  },
+  "ro": {
+    "prompt": "Cum te putem ajuta?",
+    "transactionHint": "Nu da nimănui niciodată fraza de recuperare sau cheia privată. Deschide tranzacția în portofelul tău și lipește aici linkul ei din exploratorul de blocuri."
+  },
+  "ru": {
+    "prompt": "Чем можем помочь?",
+    "transactionHint": "Никому не сообщайте фразу восстановления или приватный ключ. Откройте транзакцию в своём кошельке и вставьте сюда ссылку на неё в обозревателе блоков."
+  },
+  "rw": {
+    "prompt": "Twagufasha iki?",
+    "transactionHint": "Ntuzigere uha umuntu uwo ari we wese amagambo yo kugarura ikofi cyangwa urufunguzo rw’ibanga. Fungura ihererekanya muri wallet yawe, hanyuma ukomeke hano linki yaryo yo kuri block explorer."
+  },
+  "sa": {
+    "prompt": "कथं साहाय्यं करवाम?",
+    "transactionHint": "पुनःप्राप्तिवाक्यं गुप्तकुञ्जिकां वा कदापि कस्मैचिदपि मा ददातु। स्वस्य वॉलेट्-मध्ये तं व्यवहारम् उद्घाटयतु, ततः तस्य ब्लॉक्-एक्स्प्लोरर्-सम्पर्कसूत्रम् (लिङ्क्) अत्र लेपयतु।"
+  },
+  "sd": {
+    "prompt": "اسان توهان جي ڪهڙي مدد ڪري سگهون ٿا؟",
+    "transactionHint": "ريڪوري فريز (والٽ واپس حاصل ڪرڻ جا ڳجها لفظ) يا پرائيويٽ ڪي (ڳجهي چاٻي) ڪڏهن به ڪنهن سان شيئر نه ڪريو. پنهنجي والٽ ۾ ٽرانزيڪشن کوليو ۽ ان جي بلاڪ ايڪسپلورر لنڪ هتي پيسٽ ڪريو."
+  },
+  "si": {
+    "prompt": "ඔබට මොන වගේ උදව්වක්ද ඕනෑ?",
+    "transactionHint": "පසුම්බිය යළි ලබාගැනීමේ වචන පෙළ හෝ පෞද්ගලික යතුර කාටවත් දෙන්න එපා. ඔබගේ වොලට් එකේ එම ගනුදෙනුව විවෘත කර, එහි බ්ලොක් එක්ස්ප්ලෝරර් සබැඳිය මෙතැන අලවන්න."
+  },
+  "sk": {
+    "prompt": "Ako vám môžeme pomôcť?",
+    "transactionHint": "Frázu na obnovenie ani súkromný kľúč nikdy s nikým nezdieľajte. Otvorte transakciu vo svojej peňaženke a vložte sem odkaz na ňu z prieskumníka blokov."
+  },
+  "sl": {
+    "prompt": "Kako vam lahko pomagamo?",
+    "transactionHint": "Obnovitvene fraze in zasebnega ključa nikoli ne delite z nikomer. Odprite transakcijo v svoji denarnici in sem prilepite njeno povezavo iz raziskovalca blokov."
+  },
+  "sm": {
+    "prompt": "E faʻapefea ona matou fesoasoani atu?",
+    "transactionHint": "ʻAua lava neʻi faʻasoa atu le fuaitau e toe maua ai le atotupe po o le kī faʻalilolilo. Tatala le fefa'atauaiga i totonu o lau atotupe (wallet), ona fa'apipi'i mai lea i'inei o lona link mai le block explorer."
+  },
+  "sn": {
+    "prompt": "Tingakubatsira sei?",
+    "transactionHint": "Usambopa munhu mashoko ekudzorera wallet kana kiyi yakavanzika. Vhura transaction yacho muwallet yako, wobva wanamira pano link yayo yeblock explorer."
+  },
+  "so": {
+    "prompt": "Sideen kuu caawin karnaa?",
+    "transactionHint": "Weligaa cidna ha la wadaagin weedha lagu soo celiyo boorsada ama furaha gaarka ah. Ka fur macaamilka gudaha wallet-kaaga, ka dibna halkan ku dheji linkigiisa block explorer-ka."
+  },
+  "sq": {
+    "prompt": "Si mund të të ndihmojmë?",
+    "transactionHint": "Mos ia jep kurrë askujt frazën e rikuperimit ose çelësin privat. Hapni transaksionin në portofolin tuaj dhe ngjitni këtu lidhjen e tij nga eksploruesi i blloqeve."
+  },
+  "sr-Cyrl": {
+    "prompt": "Како можемо да помогнемо?",
+    "transactionHint": "Никада не делите фразу за опоравак ни приватни кључ. Отворите трансакцију у свом новчанику и овде налепите њен линк из блок експлорера."
+  },
+  "sr-Latn": {
+    "prompt": "Kako možemo da pomognemo?",
+    "transactionHint": "Nikada ni sa kim ne delite frazu za oporavak ni privatni ključ. Otvorite transakciju u svom novčaniku i ovde nalepite njen link iz blok eksplorera."
+  },
+  "st": {
+    "prompt": "Re ka u thusa joang?",
+    "transactionHint": "Le ka mohla u se ke ua fa mang kapa mang mantsoe a ho khutlisa sepache kapa senotlolo sa lekunutu. Bula transekshene ka hara wallet ya hao, ebe o manamisa lehokela la yona la block explorer mona."
+  },
+  "su": {
+    "prompt": "Naon nu tiasa dibantosan?",
+    "transactionHint": "Ulah sakali-kali ngabagikeun frasa pamulihan atawa konci pribadi. Buka transaksina dina dompét anjeun, teras témpélkeun tautan block explorer-na di dieu."
+  },
+  "sv": {
+    "prompt": "Hur kan vi hjälpa dig?",
+    "transactionHint": "Dela aldrig en återställningsfras eller en privat nyckel. Öppna transaktionen i din plånbok och klistra in dess blockutforskarlänk här."
+  },
+  "sw": {
+    "prompt": "Tunaweza kukusaidiaje?",
+    "transactionHint": "Usimpe mtu yeyote maneno ya kurejesha pochi au ufunguo wa faragha. Fungua muamala huo kwenye pochi yako kisha ubandike hapa kiungo chake cha kichunguzi cha bloku."
+  },
+  "ta": {
+    "prompt": "உங்களுக்கு எப்படி உதவலாம்?",
+    "transactionHint": "மீட்புச் சொற்றொடரையோ தனிப்பட்ட விசையையோ யாரிடமும் பகிர வேண்டாம். உங்கள் வாலட்டில் அந்தப் பரிவர்த்தனையைத் திறந்து, அதன் பிளாக் எக்ஸ்ப்ளோரர் இணைப்பை இங்கே ஒட்டவும்."
+  },
+  "te": {
+    "prompt": "మేము మీకు ఎలా సహాయం చేయగలం?",
+    "transactionHint": "రికవరీ ఫ్రేజ్‌ను లేదా ప్రైవేట్ కీని ఎప్పుడూ ఎవరితోనూ పంచుకోవద్దు. మీ వాలెట్‌లో ఆ లావాదేవీని తెరిచి, దాని బ్లాక్ ఎక్స్‌ప్లోరర్ లింక్‌ను ఇక్కడ పేస్ట్ చేయండి."
+  },
+  "tg": {
+    "prompt": "Чӣ тавр кумак кунем?",
+    "transactionHint": "Ибораи барқарорсозӣ ё калиди хусусиро ҳеҷ гоҳ ба касе надиҳед. Транзаксияро дар ҳамёни худ кушоед ва пайванди блок-эксплорери онро ба ин ҷо гузоред."
+  },
+  "th": {
+    "prompt": "ให้เราช่วยอะไรได้บ้าง",
+    "transactionHint": "ห้ามเปิดเผยวลีกู้คืนหรือคีย์ส่วนตัวให้ใครเด็ดขาด เปิดธุรกรรมนั้นในกระเป๋าเงินของคุณ แล้ววางลิงก์บล็อกเอ็กซ์พลอเรอร์ของธุรกรรมนั้นที่นี่"
+  },
+  "ti": {
+    "prompt": "ብኸመይ ክንሕግዘካ ንኽእል?",
+    "transactionHint": "ቃላት መመለሲ ቦርሳ ወይ ብሕታዊ መፍትሕ ፈጺምካ ንማንም ኣይተካፍል። ኣብ ዋሌትኩም ነቲ ትራንዛክሽን ክፈቱ፣ ናይ ብሎክ ኤክስፕሎረር ሊንኩ ድማ ኣብዚ ለጥፉ።"
+  },
+  "tk": {
+    "prompt": "Size nähili kömek edip bileris?",
+    "transactionHint": "Dikeldiş sözleriňizi ýa-da gizlin açaryňyzy hiç kim bilen paýlaşmaň. Gapjygyňyzda tranzaksiýany açyň we onuň blok eksplorer baglanyşygyny şu ýere goýuň."
+  },
+  "tr": {
+    "prompt": "Size nasıl yardımcı olabiliriz?",
+    "transactionHint": "Kurtarma kelimelerinizi veya özel anahtarınızı asla kimseyle paylaşmayın. İşlemi cüzdanınızda açın ve blok gezgini bağlantısını buraya yapıştırın."
+  },
+  "tt": {
+    "prompt": "Ничек ярдәм итә алабыз?",
+    "transactionHint": "Торгызу фразасын да, шәхси ачкычны да беркемгә дә бирмәгез. Транзакцияне капчыгыгызда ачыгыз һәм аның блок-эксплорер сылтамасын монда куегыз."
+  },
+  "ug": {
+    "prompt": "قانداق ياردەم بېرەلەيمىز؟",
+    "transactionHint": "ھەمياننى ئەسلىگە كەلتۈرۈش سۆزلىرىنى ياكى شەخسىي ئاچقۇچىڭىزنى ھەرگىز ھېچكىمگە بەرمەڭ. ھەميانىڭىزدا مۇئامىلىنى ئېچىپ، ئۇنىڭ بلوك كۆرگۈچ ئۇلانمىسىنى بۇ يەرگە چاپلاڭ."
+  },
+  "uk": {
+    "prompt": "Чим можемо допомогти?",
+    "transactionHint": "Ніколи нікому не повідомляйте фразу відновлення чи приватний ключ. Відкрийте транзакцію у своєму гаманці та вставте сюди посилання на неї в оглядачі блокчейну."
+  },
+  "ur": {
+    "prompt": "ہم آپ کی کیسے مدد کر سکتے ہیں؟",
+    "transactionHint": "اپنا ریکوری فریز یا پرائیویٹ کی کبھی کسی سے شیئر نہ کریں۔ اپنے والٹ میں ٹرانزیکشن کھولیں اور اس کا بلاک ایکسپلورر لنک یہاں پیسٹ کریں۔"
+  },
+  "uz": {
+    "prompt": "Qanday yordam bera olamiz?",
+    "transactionHint": "Tiklash iborasi yoki maxfiy kalitni hech kimga oshkor qilmang. Hamyoningizda tranzaksiyani oching va uning blok-eksplorerdagi havolasini shu yerga joylashtiring."
+  },
+  "vi": {
+    "prompt": "Chúng tôi có thể giúp gì cho bạn?",
+    "transactionHint": "Không bao giờ chia sẻ cụm từ khôi phục hoặc khóa riêng tư. Hãy mở giao dịch trong ví của bạn rồi dán liên kết trình khám phá khối của giao dịch đó vào đây."
+  },
+  "xh": {
+    "prompt": "Singakunceda njani?",
+    "transactionHint": "Ungaze wabelane nabani na ngebinzana lokubuyisela isipaji okanye ngesitshixo sabucala. Vula intengiselwano kwi-wallet yakho, uze uncamathisele apha ilinki yayo ye-block explorer."
+  },
+  "yi": {
+    "prompt": "ווי קענען מיר העלפֿן?",
+    "transactionHint": "גיט קיינמאָל נישט איבער קיין רעקאָווערי־פֿראַזע אָדער פּריוואַטן שליסל. עפֿנט די טראַנסאַקציע אין אײַער טײַסטער און קלעפּט דאָ אַרײַן דעם בלאָק־עקספּלאָרער־לינק דערפֿון."
+  },
+  "yo": {
+    "prompt": "Báwo la ṣe lè ràn ọ́ lọ́wọ́?",
+    "transactionHint": "Má ṣe fún ẹnikẹ́ni ní àwọn ọ̀rọ̀ ìmúpadàbọ̀ tàbí kọ́kọ́rọ́ àṣírí rẹ láé. Ṣí ìdúnàádúrà náà nínú àpamọ́wọ́ rẹ, kí o sì lẹ líǹkì block explorer rẹ̀ mọ́ ibí yìí."
+  },
+  "zh-Hans": {
+    "prompt": "有什么可以帮你的？",
+    "transactionHint": "切勿向任何人透露助记词或私钥。 请在您的钱包中打开这笔交易，然后把它的区块浏览器链接粘贴到这里。"
+  },
+  "zh-Hant": {
+    "prompt": "需要什麼協助？",
+    "transactionHint": "切勿分享助記詞或私鑰。 請在錢包中開啟這筆交易，然後把它的區塊鏈瀏覽器連結貼到這裡。"
+  },
+  "zu": {
+    "prompt": "Singakusiza kanjani?",
+    "transactionHint": "Ungalokothi wabelane namuntu ngamagama okubuyisela isikhwama noma ngokhiye oyimfihlo. Vula ukuthengiselana ku-wallet yakho, bese unamathisela lapha isixhumanisi sakho se-block explorer."
+  }
+}
