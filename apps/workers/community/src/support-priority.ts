@@ -43,6 +43,7 @@ import {
   conversationAuthority,
   conversationView,
   canReadConversation,
+  listedRoomConversation,
   readConversation,
   type ConversationContext,
   type TeamConversationRecord,
@@ -517,13 +518,11 @@ export async function priorityRoute(
       });
   const cases: PriorityCase[] = [];
   const summaryInput = await teamSummaryInput(storage, context);
-  for (const raw of rows.values()) {
-    const record = raw as TeamConversationRecord;
+  for (const [key, raw] of rows) {
+    const record = listedRoomConversation(key, raw, context.room);
     if (
-      !record?.id ||
-      record.room !== context.room ||
+      !record ||
       record.state !== "open" ||
-      record.deleting ||
       record.archivedAt ||
       !(await canReadConversation(storage, context, record.id))
     )

@@ -606,12 +606,34 @@ function checkedRecord(raw: unknown): TeamConversationRecord | null {
     return null;
   return record;
 }
+export function listedRoomConversation(key: string, raw: unknown, room: string) {
+  const record = checkedRecord(raw);
+  return record && record.room === room && recordKey(record.id) === key ? record : null;
+}
+
 export async function readConversation(
   storage: Pick<Storage, "get">,
   id: string,
 ): Promise<TeamConversationRecord | null> {
   if (!isConversationId(id)) return null;
-  return checkedRecord(await storage.get(recordKey(id)));
+  const record = checkedRecord(await storage.get(recordKey(id)));
+  return record?.id === id ? record : null;
+}
+
+async function indexedMemberRecord(
+  storage: Pick<Storage, "get">,
+  room: string,
+  indexMember: ChatPrincipalId,
+  aliases: readonly ChatPrincipalId[],
+  mode: "read" | "update",
+): Promise<TeamConversationRecord | null> {
+  const id = await storage.get<string>(memberIndexKey(indexMember));
+  if (!id) return null;
+  const record = await readConversation(storage, id);
+  if (!record) return null;
+  if (record.room === room && actsAs(aliases, record.member)) return record;
+  if (mode === "update") throw notFound();
+  return null;
 }
 async function readState(storage: Pick<Storage, "get">) {
   const raw = await storage.get<RoomConversationState>(STATE_KEY);
@@ -697,13 +719,16 @@ export async function conversationScope(
   storage: Pick<Storage, "get">,
   viewer: ChatViewer,
   aliases: readonly ChatPrincipalId[],
+  room: string,
 ): Promise<"team" | string[]> {
   if (!viewer.principalId) return [];
   if (conversationAuthority(viewer).team) return "team";
   const ids: string[] = [];
   for (const alias of aliases) {
-    const id = await storage.get<string>(memberIndexKey(alias));
-    if (isConversationId(id)) ids.push(id);
+    const record = await indexedMemberRecord(
+      storage, room, alias, aliases, "read",
+    );
+    if (record && !ids.includes(record.id)) ids.push(record.id);
   }
   return ids;
 }
@@ -1084,10 +1109,9 @@ async function openFor(
   opened: boolean;
   created: boolean;
 }> {
-  const existingId = await storage.get<string>(memberIndexKey(member));
-  const existing = existingId
-    ? await readConversation(storage, existingId)
-    : null;
+  const existing = await indexedMemberRecord(
+    storage, context.room, member, [member], "update",
+  );
   const state = await readState(storage);
   const now = context.now;
   if (existing && !previousConversation) {
@@ -1394,10 +1418,10 @@ export async function verifyWidgetMember(
     return { moved: false, conversation: null };
   let other: TeamConversationRecord | null = null;
   for (const alias of input.aliases) {
-    const id = await storage.get<string>(memberIndexKey(alias));
-    const found =
-      id && id !== thread.id ? await readConversation(storage, id) : null;
-    if (found) {
+    const found = await indexedMemberRecord(
+      storage, context.room, alias, input.aliases, "update",
+    );
+    if (found && found.id !== thread.id) {
       other = found;
       break;
     }
@@ -2056,9 +2080,10 @@ function encryptionHooks(
 ): EncryptionNativeHooks {
   const mine = async () => {
     for (const alias of context.aliases) {
-      const id = await storage.get<string>(memberIndexKey(alias));
-      const record = id ? await readConversation(storage, id) : null;
-      if (record && actsAs(context.aliases, record.member)) return record;
+      const record = await indexedMemberRecord(
+        storage, context.room, alias, context.aliases, "read",
+      );
+      if (record) return record;
     }
     return null;
   };
@@ -2835,9 +2860,11 @@ async function conversationRoomRoute(
     let mine: string | null = null;
     if (actor)
       for (const alias of aliases) {
-        const found = await storage.get<string>(memberIndexKey(alias));
-        if (isConversationId(found)) {
-          mine = found;
+        const record = await indexedMemberRecord(
+          storage, context.room, alias, aliases, "read",
+        );
+        if (record) {
+          mine = record.id;
           break;
         }
       }
@@ -3070,9 +3097,9 @@ async function conversationRoomRoute(
         }
         batch = [];
       };
-      for (const raw of page.values()) {
-        const record = checkedRecord(raw);
-        if (!record || record.room !== context.room || hidden(record) ||
+      for (const [key, raw] of page) {
+        const record = listedRoomConversation(key, raw, context.room);
+        if (!record || hidden(record) ||
             (filter === "archived") !== (record.archivedAt !== undefined) ||
             (memberFilter && record.member !== memberFilter)) continue;
         batch.push(record);
@@ -3095,8 +3122,9 @@ async function conversationRoomRoute(
       return json(result);
     }
     for (const alias of aliases) {
-      const found = await storage.get<string>(memberIndexKey(alias));
-      const record = found ? await readConversation(storage, found) : null;
+      const record = await indexedMemberRecord(
+        storage, context.room, alias, aliases, "read",
+      );
       if (record && (filter === "all" || record.state === filter))
         conversations.push(await view(record, "member"));
     }
@@ -3303,18 +3331,17 @@ async function conversationRoomRoute(
     }
     if (!newCase)
       for (const alias of aliases) {
-        const id = await storage.get<string>(memberIndexKey(alias));
-        const current = id ? await readConversation(storage, id) : null;
-        if (current?.room === context.room && actsAs(aliases, current.member)) {
+        const current = await indexedMemberRecord(
+          storage, context.room, alias, aliases, "update",
+        );
+        if (current) {
           member = current.member;
           break;
         }
       }
-    const existingId = await storage.get<string>(memberIndexKey(member));
-    const existing =
-      !newCase && existingId
-        ? await readConversation(storage, existingId)
-        : null;
+    const existing = newCase
+      ? null
+      : await indexedMemberRecord(storage, context.room, member, [member], "update");
     const prior = existing
       ? await previousMessage(storage, context, existing, context.body)
       : null;
@@ -3537,10 +3564,9 @@ async function conversationRoomRoute(
       throw new HttpError(404, MEMBER_NOT_FOUND_ERROR);
     if (typeof context.body.text !== "string" || !context.body.text.trim())
       throw new HttpError(400, "Write a first message.");
-    const existingId = await storage.get<string>(memberIndexKey(member));
-    const existing = existingId
-      ? await readConversation(storage, existingId)
-      : null;
+    const existing = await indexedMemberRecord(
+      storage, context.room, member, [member], "update",
+    );
     if (existing?.stopped)
       throw new HttpError(409, STOPPED_ERROR, undefined, "stopped");
     const prior = existing

@@ -2533,7 +2533,7 @@ export class ChannelRoom {
               permissions: [],
               roleIds: [],
             };
-            const own = await conversationScope(storage, member, aliases);
+            const own = await conversationScope(storage, member, aliases, conversationRoom);
             if (own === "team")
               throw new HttpError(404, "Support action not found.");
             return realtimeTicketRoute(storage, {
@@ -2687,7 +2687,7 @@ export class ChannelRoom {
             viewer,
             aliases,
             channelIds: [],
-            conversations: await conversationScope(storage, viewer, aliases),
+            conversations: await conversationScope(storage, viewer, aliases, conversationRoom),
             agent: actorIsAgent,
             headers: roomHeaders,
             sessionUnavailable:

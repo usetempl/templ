@@ -21,9 +21,10 @@ import { admitExport, exportPolicy } from "./export";
 import { renderMessages, type StoredMessage } from "./message-store";
 import { actsAs } from "./service-principals";
 import { supportRecord, type SupportRecord } from "./support-workflow";
-import type {
-  ConversationContext,
-  TeamConversationRecord,
+import {
+  listedRoomConversation,
+  type ConversationContext,
+  type TeamConversationRecord,
 } from "./team-conversations";
 
 /** R3-WORKSPACE-EXPORT. The current manager downloads every chat in the
@@ -431,11 +432,16 @@ async function exportPage(
         ...(next.after ? { startAfter: `conversation-v1:${next.after}` } : {}),
       });
       let found: TeamConversationRecord | null = null;
-      for (const thread of listed.values()) {
-        next.after = thread.id;
+      for (const [key, raw] of listed) {
+        next.after = key.slice("conversation-v1:".length);
+        const thread = listedRoomConversation(key, raw, context.room);
+        if (!thread) {
+          next.counts.skipped++;
+          continue;
+        }
         // A snapshot: threads opened after the start are left out.
         if (thread.createdAt > cursor.asOf) continue;
-        if (thread.deleting || !(await deps.canRead(thread.id))) {
+        if (!(await deps.canRead(thread.id))) {
           next.counts.skipped++;
           continue;
         }

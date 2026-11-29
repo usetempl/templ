@@ -103,9 +103,11 @@ import { readAiState, supportRecord } from "../support-workflow";
 import { lastAssistantPause, readSupportProfiles } from "../support-contact-profiles";
 import { encryptedCaseExists } from "../support-encryption";
 import { threadFacts } from "../support-diagnosis-route";
-import type {
-  ConversationContext,
-  TeamConversationRecord,
+import {
+  memberIndexKey,
+  readConversation,
+  type ConversationContext,
+  type TeamConversationRecord,
 } from "../team-conversations";
 import { checkedReplyMeta, managedReplyVerdict, verdictError } from "./checks";
 import { managedKnowledgeCall } from "./knowledge-client";
@@ -129,7 +131,6 @@ export type ManagedRouteDeps = {
 
 export const MANAGED_SETTINGS_KEY = "managed-agent-v1";
 export const MANAGED_JOB_PREFIX = "managed-job-v1:";
-const MEMBER_THREAD_PREFIX = "conversation-member-v1:";
 const THREAD = /^tc-[0-9a-f]{32}$/;
 const CLIENT_ID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -1360,22 +1361,18 @@ export async function managedJobsAlarm(
     await storage.delete([...listed.keys()]);
     return null;
   }
+  const room = `room:${native.room.id}`;
   const jobs: ManagedJob[] = [];
   const pausedAt = await lastAssistantPause(storage);
   for (const raw of listed.values()) {
     const job = checkedJob(raw);
     if (!job || job.at <= pausedAt) continue;
-    if (job.thread === null && job.member) {
-      const thread = await storage.get<string>(
-        `${MEMBER_THREAD_PREFIX}${job.member}`,
-      );
-      if (!thread || !THREAD.test(thread)) continue;
-      job.thread = thread;
-    }
-    if (job.thread) {
-      const record = await storage.get<TeamConversationRecord>(`conversation-v1:${job.thread}`);
-      if (record?.encryptedCases && await encryptedCaseExists(storage, record.id, (await supportRecord(storage, record)).caseSeq ?? 0)) continue;
-    }
+    const thread = job.thread ?? (job.member && await storage.get<string>(memberIndexKey(job.member)));
+    if (!thread) continue;
+    const record = await readConversation(storage, thread);
+    if (!record || record.room !== room || (job.member !== null && record.member !== job.member)) continue;
+    if (record.encryptedCases && await encryptedCaseExists(storage, record.id, (await supportRecord(storage, record)).caseSeq ?? 0)) continue;
+    job.thread = thread;
     // One job per thread and kind: the latest message is what gets read.
     const same = jobs.findIndex(
       (other) =>
@@ -1386,7 +1383,6 @@ export async function managedJobsAlarm(
     if (same >= 0) jobs[same] = job;
     else jobs.push(job);
   }
-  const room = `room:${native.room.id}`;
   if (jobs.length)
     try {
       await managedKnowledgeCall(

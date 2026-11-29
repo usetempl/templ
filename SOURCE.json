@@ -3,6 +3,6 @@
   "scope": "Templ web, support workers and shared chat and encryption code with self-host configuration.",
   "productionSources": {
     "web": "94d831f1cd7fb0d733b112555183a8795484332e",
-    "workers": "b931f1853ea0629936443ae5937fbcf8dd232b09"
+    "workers": "0ea8f90f4cad625d7f789952601a695666b9e0e7"
   }
 }
