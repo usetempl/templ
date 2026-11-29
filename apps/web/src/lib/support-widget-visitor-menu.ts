@@ -34,7 +34,9 @@ export function addCryptoChatMenu(host: TailHost, actions: HTMLElement, translat
   settings.append(host.el("h3", "Chat settings"));
   const theme = panel.querySelector<HTMLButtonElement>(".visitor-theme");
   if (theme) {
-    theme.prepend(host.el("span", "Dark mode"));
+    theme.setAttribute("aria-label", "Color theme");
+    theme.setAttribute("aria-description", "Dark mode");
+    theme.prepend(host.el("span", "Color theme"));
     settings.append(theme);
   }
   const people = menu.querySelector<HTMLElement>(".drawer-people");

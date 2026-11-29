@@ -126,6 +126,7 @@ export const CRYPTO_CHAT_STRINGS = [
   "Connected wallet",
   "Verified wallet",
   "Support assistant",
+  "Color theme",
   "Dark mode",
   "Some settings could not load. Reopen Menu to try again.",
   "Get this chat for your site",
