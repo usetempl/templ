@@ -1,3 +1,4 @@
+import { managedOperation } from "../src/managed-agent/knowledge-hooks";
 import { describe, expect, vi } from "vitest";
 import { CRYPTO_LANGUAGES, cryptoLanguage } from "@templ/chat/crypto-languages";
 import type { ChatPrincipalId } from "@templ/chat/principal";
@@ -284,11 +285,11 @@ const value = (text: string, extra: object = {}) => ({
 /** One member turn through the room's own choice records and the real runner.
  * The fake room serves the bot view and admits a managed reply only with a
  * current receipt. Nothing reaches a network or a knowledge source. */
-async function runDesk(draw: Rng, scenario: Scenario) {
+async function runDesk(draw: Rng, scenario: Scenario, terraOn = false, staff?: "ask-ai" | "drafts") {
   const desk = scenario !== "other-workspace";
   const workspace = desk ? DESK : OTHER;
   const roomId = "room:" + workspace;
-  const model = desk ? CRYPTO_SUPPORT_MODEL : DEFAULT_SUPPORT_MODEL;
+  const model = desk && (!terraOn || staff) ? CRYPTO_SUPPORT_MODEL : DEFAULT_SUPPORT_MODEL;
   const chosen = draw.pick(TRANSLATED).code;
   const sent = scenario === "english" ? "en" : scenario === "unselected" || scenario === "neighbor" ? undefined : chosen;
   const newer = draw.chance(0.25) ? undefined : draw.pick(CRYPTO_LANGUAGES.filter((language) => language.code !== sent)).code;
@@ -339,12 +340,16 @@ async function runDesk(draw: Rng, scenario: Scenario) {
         const cryptoLanguage = desk ? bound : forged;
         return { status: 200, body: {
           prepaid: true, prepaidModel: DEFAULT_SUPPORT_MODEL, sponsoredResearch: desk, readinessPolicy: "grounded_v1",
-          enabled: true, onTeam: true, grant: true, thread, member, state: "open", mode: "answers",
+          ...(terraOn ? { cryptoTerraTurn: { at: now, case: seq, latest: { id: latest().id, revision: latest().revision } } } : {}),
+          enabled: true, onTeam: true, grant: true, thread, member, state: "open", mode: staff === "drafts" ? "drafts" : "answers",
           caseSeq: seq, caseOpenedAt: T, caseMemberMessages: messages.filter((message) => message.author === member).length,
           evidence: [], memberEvidence: [], storageGrant: null,
           ...(cryptoLanguage ? { cryptoLanguage } : {}),
         } };
       }
+      if (staff === "ask-ai" && path.includes("/cases?")) return {
+        status: 200, body: { requests: [{ id: "test-request", status: "pending" }] },
+      };
       // A newer send with its own choice lands between the state and message reads.
       if (scenario === "stale" && !newerSent) {
         newerSent = true;
@@ -375,11 +380,11 @@ async function runDesk(draw: Rng, scenario: Scenario) {
       const managed = body.managed as { grounded: string; clarifying: boolean };
       const provenance = body.provenance as { sources: { id: string }[]; grounding: unknown; tools: string[] };
       const args = {
-        receipt: managed.grounded, grounding: provenance.grounding, thread, case: seq,
+        receipt: managed.grounded, grounding: provenance.grounding, thread, case: seq, cryptoSponsored: desk,
         latest: { id: last.id, revision: last.revision }, text: body.text,
         sourceIds: provenance.sources.map((source) => source.id), sources: provenance.sources, storageGrant: null,
       };
-      const checked = (await verifyGroundedReceipt(db, args, now)) as { ok: boolean; clarifying?: boolean };
+      const checked = (await managedOperation(db, { room: roomId, op: "grounded.verify", args }, now)) as { ok: boolean; clarifying?: boolean };
       if (!checked.ok || checked.clarifying !== managed.clarifying) {
         refused.push(body);
         return { status: 409, body: { reason: "grounded-answer-unverified" } };
@@ -387,7 +392,19 @@ async function runDesk(draw: Rng, scenario: Scenario) {
       // The receipt binds the language its verifier used: another code, or none, fails.
       const key = RECEIPT + managed.grounded;
       const saved = readMeta(db, key)!;
-      const receipt = JSON.parse(saved) as { language?: string };
+      const receipt = JSON.parse(saved) as { language?: string; model: string; cryptoTerraAdmittedAt?: number };
+      expect(receipt.model).toBe(model);
+      const switched = desk && terraOn;
+      expect(receipt.cryptoTerraAdmittedAt).toBe(switched ? now : undefined);
+      expect((await verifyGroundedReceipt(db, args, now)).ok).toBe(true);
+      if (switched) {
+        expect((await verifyGroundedReceipt(db, { ...args, cryptoSponsored: false }, now)).ok).toBe(false);
+        writeMeta(db, "room", "room:" + OTHER);
+        expect((await verifyGroundedReceipt(db, args, now)).ok).toBe(false);
+        writeMeta(db, "room", roomId);
+        writeMeta(db, key, JSON.stringify({ ...receipt, cryptoTerraAdmittedAt: undefined }));
+        expect((await verifyGroundedReceipt(db, { ...args, cryptoTerraAdmittedAt: now }, now)).ok).toBe(false);
+      }
       const swapped = receipt.language
         ? draw.chance(0.5) ? undefined : draw.pick(CRYPTO_LANGUAGES.filter((language) => language.code !== receipt.language)).code
         : draw.pick(CRYPTO_LANGUAGES).code;
@@ -425,7 +442,8 @@ async function runDesk(draw: Rng, scenario: Scenario) {
     }, features, workspace),
     roomClient: () => client as never,
     model: null,
-    prepaidModel: (_billing, sponsored) => {
+    prepaidModel: (_billing, sponsored, selected) => {
+      expect(selected).toBe(model);
       if (Boolean(sponsored) !== desk) throw new Error("The call used another funding path.");
       return provider;
     },
@@ -433,7 +451,7 @@ async function runDesk(draw: Rng, scenario: Scenario) {
     templMeter: { reserve: async () => true, settle: async () => {}, release: async () => {} },
   };
   addJobs(db, [{
-    id: crypto.randomUUID(), kind: "member-message", thread, request: null, manager: bot,
+    id: crypto.randomUUID(), kind: staff === "ask-ai" ? "ask-ai" : "member-message", thread, request: staff === "ask-ai" ? "test-request" : null, manager: bot,
     at: now - (scenario === "late" ? 91_000 : 500), due: now, attempts: 0,
   }]);
   const first: JobOutcome[] = await runManagedJobs(deps);
@@ -452,6 +470,28 @@ async function runDesk(draw: Rng, scenario: Scenario) {
 }
 
 describe("crypto desk chat language in answers", () => {
+  simulate("keeps staff requests and suggested drafts on the incumbent during a visitor rollout", async draw => {
+    for (const type of draw.shuffle(["ask-ai", "drafts"] as const)) {
+      const run = await runDesk(draw, "chosen", true, type);
+      expect(run.first).toEqual(["drafted"]);
+      expect(run.model).toBe(CRYPTO_SUPPORT_MODEL);
+      expect(run.replies).toEqual([]);
+      expect(run.calls.length).toBeGreaterThan(0);
+    }
+  }, { runs: 2 });
+  simulate("switches Terra on for the sponsored desk while preserving existing Sol and ordinary Terra receipts", async (draw) => {
+    for (const scenario of draw.shuffle(["chosen", "fixed-text", "other-workspace"] as const)) {
+      const run = await runDesk(draw, scenario, true);
+      expect(run.refused).toEqual([]);
+      expect(run.replies).toHaveLength(1);
+      expect(run.model).toBe(DEFAULT_SUPPORT_MODEL);
+      expect(run.tampered).toEqual([false]);
+      for (const call of run.calls.filter((entry) => entry.kind === "verify")) {
+        expect(call.system).toBe(groundedVerifierSystem(run.desk ? "crypto" : "workspace", run.desk ? run.sent : undefined));
+        expect(Object.hasOwn(JSON.parse(call.user), "question")).toBe(run.desk);
+      }
+    }
+  });
   simulate("answers in the visitor's chosen language only for their current desk turn", async (draw) => {
     const network = vi.fn(async () => {
       throw new Error("The simulation has no network.");
@@ -497,7 +537,7 @@ describe("crypto desk chat language in answers", () => {
           // The rule comes from the allowlist entry, in the trusted system prompt only.
           expect(call.user.includes(LANGUAGE_RULE), label).toBe(false);
           if (call.kind === "triage") expect(call.system, label).toBe(CRYPTO_TRIAGE_SYSTEM);
-          else if (call.kind === "verify") expect(call.system, label).toBe(groundedVerifierSystem(run.model, active ?? undefined));
+          else if (call.kind === "verify") expect(call.system, label).toBe(groundedVerifierSystem(run.desk ? "crypto" : "workspace", active ?? undefined));
           else if (language) expect(call.system.endsWith(cryptoReplyLanguageRule(language)), label).toBe(true);
           else expect(call.system.includes(LANGUAGE_RULE), label).toBe(false);
         }

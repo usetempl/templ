@@ -976,8 +976,6 @@ async function latestCase(
   console.warn(
     JSON.stringify({
       event: "TEMPL_SUPPORT_CASE_REPAIRED",
-      conversation: record.id,
-      seq,
     }),
   );
   return {
@@ -2139,7 +2137,6 @@ async function backfill(
       console.warn(
         JSON.stringify({
           event: "TEMPL_SUPPORT_CASE_BACKFILL_SKIPPED",
-          conversation: record.id,
         }),
       );
       continue;

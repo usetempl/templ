@@ -196,12 +196,11 @@ const subjectValue = (subject: DiagnosisSubject) =>
 const sameSubject = (a: DiagnosisSubject, b: DiagnosisSubject) =>
   a.kind === b.kind && subjectValue(a) === subjectValue(b);
 
-function unreadableLog(conversation: string) {
+function unreadableLog() {
   console.warn(
     JSON.stringify({
       event: "TEMPL_SUPPORT_CASE_DATA_UNREADABLE",
       kind: "diagnosis",
-      conversation,
     }),
   );
 }
@@ -269,7 +268,7 @@ async function listThreadRecords(
     const seq = Number(match[1]);
     const run = Number(match[2]);
     const record = checkedRecord(raw, thread, seq, run);
-    if (!record) unreadableLog(thread);
+    if (!record) unreadableLog();
     out.push({ key, record, seq, run });
   }
   return out.sort(

@@ -1,3 +1,4 @@
+import { supportOutputTokens, type SupportProfile } from "./model-profile";
 import {
   DEFAULT_SUPPORT_MODEL,
   CRYPTO_SUPPORT_MODEL,
@@ -178,12 +179,12 @@ function costUsage(usage: StandardAiTokenUsage): WorkspaceCostUsage {
 }
 
 /** One fixed, text-only request; counting and inference share this complete material. */
-export function prepaidGptRequest(system: string, user: string, format: "answer" | "handoff-learning" = "answer", model: SupportModel = PREPAID_GPT_MODEL) {
+export function prepaidGptRequest(system: string, user: string, format: "answer" | "handoff-learning" = "answer", model: SupportModel = PREPAID_GPT_MODEL, desk: SupportProfile["desk"] = model === CRYPTO_SUPPORT_MODEL ? "crypto" : "workspace") {
   return {
     model,
     instructions: system,
     input: [{ role: "user", content: [{ type: "input_text", text: user }] }],
-    max_output_tokens: model === CRYPTO_SUPPORT_MODEL ? 4096 : MANAGED_AGENT_LIMITS.maxOutputTokens,
+    max_output_tokens: supportOutputTokens(desk),
     reasoning: { effort: supportEffort(model) },
     service_tier: "default",
     store: false,
@@ -233,6 +234,7 @@ type GptOptions = {
   ai: GptBinding;
   gatewayId: string;
   model?: SupportModel;
+  desk?: SupportProfile["desk"];
   observeCost?(event: WorkspaceCostEvent): void;
 };
 
@@ -254,7 +256,7 @@ export function prepaidGptCaller(input: GptOptions & { billing: RoomClient }): M
 export function fundedGptCaller(input: GptOptions, funding: GptFunding): ModelCaller {
   const expectedModel = input.model ?? PREPAID_GPT_MODEL;
   return async ({ system, user, format = "answer", purpose = "other", onCostAttempt }) => {
-    const body = prepaidGptRequest(system, user, format, expectedModel);
+    const body = prepaidGptRequest(system, user, format, expectedModel, input.desk);
     const serialized = JSON.stringify(body),
       requestBytes = new TextEncoder().encode(serialized).length;
     if (requestBytes > PREPAID_GPT_REQUEST_BYTES)

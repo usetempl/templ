@@ -260,7 +260,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
  * EVM. One that fits no shape is left out, so an unreadable record never
  * shows a wallet as proven or claimed; a fixed label is logged, with no
  * address. The record's next write stores what was read. */
-function readRecordWallets(data: SupportRecord, conversation: string) {
+function readRecordWallets(data: SupportRecord) {
   let unreadable = false;
   if (data.wallet !== undefined) {
     const stored: unknown = data.wallet;
@@ -305,7 +305,6 @@ function readRecordWallets(data: SupportRecord, conversation: string) {
     console.warn(
       JSON.stringify({
         event: "TEMPL_SUPPORT_WALLET_UNREADABLE",
-        conversation,
       }),
     );
   return data;
@@ -315,7 +314,7 @@ export async function supportRecord(
   record: TeamConversationRecord,
 ): Promise<SupportRecord> {
   const stored = await storage.get<SupportRecord>(key(record.id));
-  if (stored) return readRecordWallets(stored, record.id);
+  if (stored) return readRecordWallets(stored);
   return {
     state: record.state,
     tags: [],
@@ -658,14 +657,11 @@ export async function recordSupportActivity(
 }
 /** What the team and the member read. A stored value that fails its checks
  * shows no context and logs a fixed label with no content. */
-function readContext(
-  value: unknown,
-  conversation: string,
-): SupportContext | null {
+function readContext(value: unknown): SupportContext | null {
   const view = readStoredSupportContext(value);
   if (view !== "unreadable") return view;
   console.warn(
-    JSON.stringify({ event: "TEMPL_SUPPORT_CONTEXT_UNREADABLE", conversation }),
+    JSON.stringify({ event: "TEMPL_SUPPORT_CONTEXT_UNREADABLE" }),
   );
   return null;
 }
@@ -2628,7 +2624,7 @@ export async function supportThreadRoute(
       (await storage.get<number>(`support-seen-v1:${record.id}:${actor}`)) ?? 0,
       team ? { record, ...(await teamSummaryInput(storage, context)) } : null,
     ),
-    context: readContext(data.context, record.id),
+    context: readContext(data.context),
     ...(data.wallet ? { wallet: data.wallet } : {}),
     ...(data.entry ? { entry: data.entry } : {}),
     ...((await currentGuestFollowUp(storage, record.id))?.confirmedAt

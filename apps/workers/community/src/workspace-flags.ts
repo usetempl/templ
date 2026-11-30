@@ -1,3 +1,5 @@
+import { CRYPTO_SUPPORT_WORKSPACE } from "@templ/chat/support-models";
+import { sponsoredSupport } from "./product-prepaid";
 import {
   storageTrialOperatorScope,
   assertStorageTrialWorkspace,
@@ -1046,6 +1048,14 @@ export async function setWorkspaceFlag(
     ownUses[input.key] = input.on ? "replaced" : "closed";
   }
   if (!scoped) delete issuers[input.key];
+  if (input.key === "cryptoTerraReplies") {
+    if (native.room.id !== CRYPTO_SUPPORT_WORKSPACE ||
+      (!scoped && !isOperatorAdmin(env, input.operator, body.servicePrincipals ?? [input.operator])))
+      throw new HttpError(403, "Only a Templ operator can change the Crypto Help model.");
+    requireWalletAuth({ authenticatedAt: Number(body.authenticatedAt), authMethod: body.authMethod as AuthMethod }, true, now);
+    if (input.on && (!(await sponsoredSupport(storage)) || !(await featureOn(env, storage, "cryptoSupportResearch"))))
+      throw new HttpError(409, "Enable sponsored Crypto Help first.");
+  }
   if (input.on) flags[input.key] = { ...input, on: true };
   else delete flags[input.key];
   if (!demo) delete demoIssuers[input.key];

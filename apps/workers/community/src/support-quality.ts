@@ -359,7 +359,7 @@ export async function writableQuality(
   const q = checkedQuality(raw, thread, seq);
   if (q) return q;
   if (raw !== undefined)
-    console.warn("TEMPL_SUPPORT_QUALITY_REPAIRED", { thread, seq });
+    console.warn("TEMPL_SUPPORT_QUALITY_REPAIRED");
   if ((await storage.get(QUALITY_MARKER_KEY)) === undefined)
     await storage.put(QUALITY_MARKER_KEY, { schemaVersion: 1, startedAt: now });
   return freshQuality(thread, seq, raw === undefined ? "live" : "repaired");
@@ -559,7 +559,7 @@ export async function labelReply(
     await maybeSample(storage, context, read.case, q, settings, {
       trigger: "label",
       labels,
-    }).catch(() => console.warn("TEMPL_SUPPORT_QUALITY_SKIPPED", { thread: read.thread, path: "label" }));
+    }).catch(() => console.warn("TEMPL_SUPPORT_QUALITY_SKIPPED", { path: "label" }));
   }
   await writeQuality(storage, q);
   const data = await supportRecord(storage, record);
@@ -748,7 +748,7 @@ export async function reconcileSampling(
       )
         sampled++;
     } catch {
-      console.warn("TEMPL_SUPPORT_QUALITY_SKIPPED", { thread: read.thread, path: "close" });
+      console.warn("TEMPL_SUPPORT_QUALITY_SKIPPED", { path: "close" });
     }
     await writeQuality(storage, q);
   }

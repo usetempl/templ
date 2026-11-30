@@ -1,5 +1,5 @@
 import { HOSTED_SOCIAL_REPLIES } from "@templ/chat/support-ai-interactions";
-import { CRYPTO_MONTHLY_BUDGET_CENTS, CRYPTO_SUPPORT_MODEL, prepaidSupportModel } from "@templ/chat/support-models";
+import { CRYPTO_MONTHLY_BUDGET_CENTS, CRYPTO_SUPPORT_MODEL, DEFAULT_SUPPORT_MODEL, prepaidSupportModel } from "@templ/chat/support-models";
 import { CRYPTO_SUPPORT_WORKSPACE } from "../crypto-support";
 import type { SupportAiGrounding } from "@templ/chat/support-drafts";
 import { cryptoServiceReplies } from "./crypto-triage";
@@ -472,6 +472,7 @@ async function groundedVerdict(
     chain?: { from?: unknown; targetSha256?: unknown };
   }>(envOf(context), context.room, "grounded.verify", {
     receipt: token,
+    cryptoSponsored: await cryptoResearchGrant(storage, envOf(context), context.room),
     thread: record.id,
     case: seq,
     text,
@@ -630,6 +631,9 @@ async function settingsView(
   const team = await onTeam(context, principal);
   const period = await groundedPeriod(storage, context);
   const prepaid = Boolean(period);
+  const model = period === "sponsored"
+    ? await featureOn(env, storage, "cryptoTerraReplies") ? DEFAULT_SUPPORT_MODEL : CRYPTO_SUPPORT_MODEL
+    : period ? prepaidSupportModel(period.aiRateCardVersion) : MANAGED_AGENT_MODEL;
   return {
     principal,
     settings: {
@@ -649,7 +653,7 @@ async function settingsView(
     grant,
     spend: { ...status.spend, capCents: period === "sponsored" ? CRYPTO_MONTHLY_BUDGET_CENTS : workspaceCapCents() },
     golden: status.golden,
-    model: period === "sponsored" ? CRYPTO_SUPPORT_MODEL : period ? prepaidSupportModel(period.aiRateCardVersion) : MANAGED_AGENT_MODEL,
+    model,
     aiCredit: prepaid && period !== "sponsored",
   };
 }
@@ -1030,7 +1034,8 @@ async function assertManagedClose(
       undefined,
       "managed-close-answer",
     );
-  if (await groundedPeriod(storage, context)) {
+  const paidPeriod = await groundedPeriod(storage, context);
+  if (paidPeriod) {
     const receiptId = provenance.ai.grounding?.receiptId;
     const checked =
       receiptId &&
@@ -1040,6 +1045,7 @@ async function assertManagedClose(
         "grounded.verify",
         {
           receipt: receiptId,
+          cryptoSponsored: paidPeriod === "sponsored",
           thread: record.id,
           case: current.seq,
           text: reply.text,
@@ -1117,8 +1123,17 @@ async function runnerState(
   const cryptoLanguage = paidPeriod === "sponsored" && currentCase
     ? await cryptoChatLanguageState(storage, context, record.id, seq)
     : null;
+  let cryptoTerraTurn;
+  if (paidPeriod === "sponsored" && currentCase && effective.mode === "answers") {
+    const last = cryptoLanguage?.latest ?? cryptoLookup?.latest ?? (await storage.list<ChatMessage>({
+      prefix: `channel-message:${record.id}:`, reverse: true, limit: 1,
+    })).values().next().value;
+    if (last && await featureOn(envOf(context), storage, "cryptoTerraReplies"))
+      cryptoTerraTurn = { at: context.now, case: seq, latest: { id: last.id, revision: last.revision ?? 1 } };
+  }
   return {
     ...base,
+    ...(cryptoTerraTurn ? { cryptoTerraTurn } : {}),
     ...(cryptoLookup ? { cryptoLookup } : {}),
     ...(cryptoLanguage ? { cryptoLanguage } : {}),
     thread: record.id,

@@ -154,6 +154,12 @@
     "killSwitch": "MANAGED_AGENT_ENABLED",
     "name": "Public crypto support research"
   },
+  "cryptoTerraReplies": {
+    "releaseFlag": "managedAgentVerified",
+    "workspaceOnly": true,
+    "killSwitch": "MANAGED_AGENT_ENABLED",
+    "name": "Terra replies on Crypto Help"
+  },
   "cryptoDeskChainFacts": {
     "releaseFlag": "managedAgentVerified",
     "workspaceOnly": true,

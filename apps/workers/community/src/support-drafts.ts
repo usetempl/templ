@@ -1287,7 +1287,6 @@ export async function provenancePage(
         JSON.stringify({
           event: "TEMPL_SUPPORT_CASE_DATA_UNREADABLE",
           kind: "provenance",
-          conversation: thread,
         }),
       );
       continue;

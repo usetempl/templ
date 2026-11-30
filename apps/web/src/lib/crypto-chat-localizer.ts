@@ -1,3 +1,5 @@
+import { CRYPTO_DESK, cryptoDeskLink, cryptoDeskName } from "./crypto-desk";
+import portugueseSourceLabels from "./crypto-source-labels-pt.json";
 import { CRYPTO_CHAT_STRINGS } from "./crypto-chat-strings";
 import { ENGLISH, fillTokens, type CryptoChatLanguageStore } from "./crypto-chat-language";
 
@@ -111,6 +113,13 @@ export function localizeCryptoChat(root: ShadowRoot, store: CryptoChatLanguageSt
   /** The shown form of an English interface string, or undefined for any other text. */
   function render(text: string, element: Element | null) {
     const { strings } = store.state;
+    if (text === CRYPTO_DESK.name) return cryptoDeskName(strings);
+    if (element?.matches(".chat-avatars > i, .chat-roster > div > i") &&
+        (shown.code === "pt-BR" || shown.code === "pt-PT")) {
+      if (text === "Y") return Array.from(store.t("You"))[0];
+      if (text === "T") return Array.from(store.t("Team"))[0];
+      if (text === "AI") return "IA";
+    }
     if (store.state.enabled && text === "This could be a private key. If it is, delete it. If it's a transaction hash, share it as a transaction." &&
         element?.matches("form > [role=status] > p") && element.nextElementSibling?.matches("button[hidden]")) {
       const draft = element.closest("form")?.querySelector("textarea");
@@ -149,11 +158,24 @@ export function localizeCryptoChat(root: ShadowRoot, store: CryptoChatLanguageSt
     if (!element) return;
     const timestamp = element.matches(".message > time[datetime],.system.joined > time[datetime]") &&
       node === element.firstChild;
-    if (!timestamp && !interfaceText(element)) return;
     const entry = texts.get(node);
     const source = entry && node.data === entry.shown ? entry.source : node.data;
+    const sourceLink = element instanceof HTMLAnchorElement &&
+      element.matches(".message[data-assistant] > a, .system.tail .sources > a") && cryptoDeskLink(element.href) === source;
+    if (!timestamp && !sourceLink && !interfaceText(element)) return;
     const instant = timestamp ? Date.parse((element as HTMLTimeElement).dateTime) : NaN;
-    const value = timestamp ? (clock && Number.isFinite(instant) ? clock.format(instant) : source) : display(source, element);
+    let value = source;
+    if (timestamp) {
+      if (clock && Number.isFinite(instant)) value = clock.format(instant);
+    } else if (sourceLink) {
+      if (shown.code === "pt-BR" || shown.code === "pt-PT") {
+        if (Object.hasOwn(portugueseSourceLabels, source))
+          value = portugueseSourceLabels[source as keyof typeof portugueseSourceLabels];
+        else if (source.endsWith(" docs")) value = source.replace(/^(.+) docs$/, "Documentação de $1");
+        else if (source.endsWith(" apps on DefiLlama"))
+          value = source.replace(/^(.+) apps on DefiLlama$/, "Aplicativos na rede $1 (DefiLlama)");
+      }
+    } else value = display(source, element);
     if (node.data !== value) node.data = value;
     if (value === source) texts.delete(node);
     else texts.set(node, { source, shown: value });

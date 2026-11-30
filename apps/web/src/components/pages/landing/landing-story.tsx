@@ -102,7 +102,7 @@ export function SupportStory() {
             </div>
             <div className={styles.stepCopy}>
               <h3>A visitor asks for help</h3>
-              <p>Stay anonymous or share a verified wallet.</p>
+              <p>Ask as a guest or share a verified wallet.</p>
             </div>
             <IconArrowRight className={styles.connector} aria-hidden="true" />
           </li>

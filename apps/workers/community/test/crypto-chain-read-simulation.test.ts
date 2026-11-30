@@ -928,7 +928,7 @@ simulate("reports partial and conflicting L2 sources without substituting Ethere
 const BENCHMARK = {
   base: {
     hash: "0x894e0dbb5dcf907ee98e44fe595ff30ca16fcdc24c54121e9f4cdf4dfec7d9b2",
-    token: "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    contractAddress: "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
     owner: "0x618630147b30be5fa2d9b247bcecfb80225b258f",
     spender: "0x000000000022d473030f116ddee9f6b43ac78ba3",
     input: "0x095ea7b3000000000000000000000000000000000022d473030f116ddee9f6b43ac78ba30000000000000000000000000000000000000000000000000000000006422c40",
@@ -973,7 +973,7 @@ function baseApprovalNetwork(draw: Rng, scenario: ApprovalCase) {
   const input = scenario === "unlimited" ? b.input.slice(0, 74) + word(MAX_UINT).slice(2) : b.input;
   const stranger = () => "0x" + hex(draw, 20);
   const event = {
-    address: scenario === "event-emitter" ? stranger() : b.token,
+    address: scenario === "event-emitter" ? stranger() : b.contractAddress,
     topics: [APPROVAL, topic(scenario === "event-owner" ? stranger() : b.owner), topic(scenario === "event-spender" ? stranger() : b.spender)],
     data: scenario === "event-amount" ? word(BigInt(draw.int(1, 104_999_999))) : amount,
     blockHash: b.blockHash, blockNumber: quantity(b.blockNumber), blockTimestamp: quantity(b.blockTime),
@@ -993,12 +993,12 @@ function baseApprovalNetwork(draw: Rng, scenario: ApprovalCase) {
         return rpcReply(call, { hash: b.blockHash, number: quantity(b.blockNumber), timestamp: quantity(b.blockTime), transactions: [b.hash] });
       case "eth_getTransactionByHash":
         return rpcReply(call, {
-          hash: b.hash, from: b.owner, to: b.token, value: "0x0", nonce: "0x2a", input, gas: "0x186a0", gasPrice: price,
+          hash: b.hash, from: b.owner, to: b.contractAddress, value: "0x0", nonce: "0x2a", input, gas: "0x186a0", gasPrice: price,
           type: "0x2", chainId: "0x2105", blockNumber: quantity(b.blockNumber), blockHash: b.blockHash, transactionIndex: "0x8",
         });
       case "eth_getTransactionReceipt":
         return rpcReply(call, {
-          transactionHash: b.hash, status: scenario === "reverted" ? "0x0" : "0x1", from: b.owner, to: b.token, contractAddress: null,
+          transactionHash: b.hash, status: scenario === "reverted" ? "0x0" : "0x1", from: b.owner, to: b.contractAddress, contractAddress: null,
           gasUsed, cumulativeGasUsed: gasUsed, effectiveGasPrice: price, l1Fee,
           blockNumber: quantity(b.blockNumber), blockHash: b.blockHash, logs, type: "0x2",
         });
@@ -1021,7 +1021,7 @@ simulate("proves the benchmark Base approval only from matching calldata and App
       valueMoved: false, tokenTransfers: [], tokenTransferCount: 0,
       approval: proven
         ? {
-            token: b.token, tokenLabel: "USDC", owner: b.owner, spender: b.spender, spenderLabel: "Permit2",
+            token: b.contractAddress, tokenLabel: "USDC", owner: b.owner, spender: b.spender, spenderLabel: "Permit2",
             amountRaw: scenario === "unlimited" ? MAX_UINT.toString() : "105000000",
             amount: scenario === "unlimited" ? decimal(MAX_UINT, 6) : "105",
             unlimited: scenario === "unlimited",
@@ -1039,7 +1039,7 @@ simulate("proves the benchmark Base approval only from matching calldata and App
     expect(factValue(facts, "ETH sent directly")).toBe("none recorded");
     expect(factValue(facts, "Action")).toMatch(proven ? /^gave a spender permission.*no tokens moved/ : /^asked a token contract/);
     // The permission names the spender by its reviewed label only.
-    for (const id of [b.spender, b.spender.slice(-8), b.token.slice(-8)]) expect(permission ?? "").not.toContain(id);
+    for (const id of [b.spender, b.spender.slice(-8), b.contractAddress.slice(-8)]) expect(permission ?? "").not.toContain(id);
   }
 });
 
@@ -1066,7 +1066,7 @@ simulate("reports the benchmark Bitcoin fee in sats and BTC", async (draw) => {
   } } });
   const facts = factsOf(await cryptoChainReader(deps(net.fetch))({ chain: "bitcoin", subject: "transaction", value: r.txid, permalink }, readerOptions()));
   const tenths = Math.round((r.fee * 10) / Math.ceil(tx.weight / 4));
-  expect(factValue(facts, "Fee")).toBe(`0.00046355 BTC (46,355 sats, ${Math.floor(tenths / 10)}.${tenths % 10} sat/vB)`);
+  expect(factValue(facts, "Fee")).toBe(`0.00046355 BTC (46355 sats, ${Math.floor(tenths / 10)}.${tenths % 10} sat/vB)`);
   expect(facts.filter((entry) => entry.label === "Output").map((entry) => entry.value))
     .toEqual([`0.6 BTC to ${r.outputs[0].address}`, `0.4 BTC to ${r.outputs[1].address}`]);
 });
@@ -1135,7 +1135,7 @@ simulate("reads the benchmark confirmed Solana v1 failure as fee paid and transf
   expect(JSON.stringify(read)).not.toContain(SECRET);
   const facts = factsOf(await cryptoChainReader(deps(net.fetch))({ chain: "solana", subject: "transaction", value: r.signature }, readerOptions()));
   expect(factValue(facts, "Status")).toBe("failed");
-  expect(factValue(facts, "Fee")).toBe("0.000005 SOL (5,000 lamports)");
+  expect(factValue(facts, "Fee")).toBe("0.000005 SOL (5000 lamports)");
   expect(factValue(facts, "Error")).toBe("instruction 5 failed with program error 7714");
   expect(factValue(facts, "Funds moved")).toBe("none; the failed transaction was reverted and only the network fee left the fee payer");
   expect(JSON.stringify(facts)).not.toContain(SECRET);

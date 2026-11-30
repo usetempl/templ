@@ -6,6 +6,10 @@ export const CRYPTO_DESK = {
   stillLogo: "/art/workspaces/crypto-network-morph-still.svg",
 } as const;
 
+export function cryptoDeskName(strings?: ReadonlyMap<string, string>) {
+  return strings?.get("Crypto Help Desk") ?? CRYPTO_DESK.name;
+}
+
 const reviewed = new Map([...CRYPTO_LINKS, ...Object.values(CRYPTO_PROVIDER_PAGES)].map(link => [link.url, link.label]));
 export const cryptoDeskLink = (href: string) => reviewed.get(href);
 

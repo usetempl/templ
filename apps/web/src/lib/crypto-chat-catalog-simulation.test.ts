@@ -55,11 +55,17 @@ simulate("every language offered by the crypto desk can render its full interfac
   const additions = novemberUpdate.interfaceAdditions;
   expect(digest(resolve(directory, "../../test/fixtures/crypto-voice-language-review.json"))).toBe(additions.priorReviewSha256);
   expect(voiceReview.interfaceStringsPerLocale + additions.addedEnglishStrings.length).toBe(additions.interfaceStringsPerLocale);
-  const currentHashes: string[][] = [];
+  const themeReviewHashes: string[][] = [];
   const november28Hashes: string[][] = [];
   for (const { code, sha256 } of voiceReview.locales) {
     const path = resolve(directory, code + ".json");
     const pack = JSON.parse(readFileSync(path, "utf8")) as Record<string, string>;
+    if (code === "pt-BR" || code === "pt-PT") {
+      expect(pack["Crypto Help Desk"]).toBe("Ajuda com cripto");
+      pack["Crypto Help Desk"] = code === "pt-BR" ? "Central de ajuda sobre cripto" : "Apoio sobre criptomoedas";
+    }
+    const themeReview = JSON.stringify(pack, null, 2) + "\n";
+    themeReviewHashes.push([code, createHash("sha256").update(themeReview).digest("hex")]);
     expect(pack["Color theme"]?.trim(), code).toBeTruthy();
     delete pack["Color theme"];
     const november28 = JSON.stringify(pack, null, 2) + "\n";
@@ -70,11 +76,10 @@ simulate("every language offered by the crypto desk can render its full interfac
     }
     const previous = JSON.stringify(pack, null, 2) + "\n";
     expect(createHash("sha256").update(previous).digest("hex"), code).toBe(sha256);
-    currentHashes.push([code, digest(path)]);
   }
   expect(createHash("sha256").update(JSON.stringify(november28Hashes)).digest("hex")).toBe(additions.orderedLocaleDigestsSha256);
   // The 114 published Color theme catalogs at public commit f154772.
-  expect(createHash("sha256").update(JSON.stringify(currentHashes)).digest("hex")).toBe(
+  expect(createHash("sha256").update(JSON.stringify(themeReviewHashes)).digest("hex")).toBe(
     "e442263874042f2fde67e7d76d52878990da5c39d86ce9ad76b58eeb8ab32eab",
   );
   const codes = CRYPTO_LANGUAGES.map(language => language.code);

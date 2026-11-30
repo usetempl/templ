@@ -1,3 +1,5 @@
+import { groundedFigures } from "../src/managed-agent/grounded";
+import type { GroundedChainFacts } from "../src/managed-agent/crypto-chain-facts";
 import { CRYPTO_PROVIDER_PAGES } from "@templ/chat/crypto-help-links";
 import { cryptoLinkProblem } from "../src/crypto-links";
 import { describe, expect, vi } from "vitest";
@@ -101,23 +103,36 @@ const value = (text: string, extra: object = {}) => ({
 /** One desk member message through the real runner, the room's own target
  * selection and its write-time recheck. The fake room serves the bot view and
  * admits a managed reply only with a current receipt. Nothing reaches a network. */
-async function runDesk(draw: Rng, scenario: Scenario) {
+async function runDesk(draw: Rng, scenario: Scenario,
+  rollout?: "off" | "enabled" | "enable-during-sol" | "revoke-during-call" | "revoke-between-reads" | "lost-sponsor" | "late-receipt", forcedChain?: Chain) {
   const desk = scenario !== "other-room";
   const room = desk ? DESK : OTHER;
-  const model = desk ? CRYPTO_SUPPORT_MODEL : DEFAULT_SUPPORT_MODEL;
+  const startsOnTerra = rollout !== undefined && rollout !== "off" && rollout !== "enable-during-sol";
+  let terraEnabled = startsOnTerra;
+  let model = desk ? (terraEnabled ? DEFAULT_SUPPORT_MODEL : CRYPTO_SUPPORT_MODEL) : DEFAULT_SUPPORT_MODEL;
   // The room reads its audited flag on every request; the runner keeps its run's snapshot.
   let flagOn = scenario !== "flag-off";
-  const chain = draw.pick(["bitcoin", "ethereum", "solana"] as const);
+  const chain = forcedChain ?? draw.pick(["bitcoin", "ethereum", "solana"] as const);
   const db = knowledgeTestDb();
   ensureSchema(db, T);
   writeMeta(db, "room", room);
   const faq = addSource(db, { kind: "faq", title: "Wallet activity", text: "Share the public address and the network you used." }, T);
+  if (scenario === "revised") addSource(db, {
+    kind: "faq", title: "Can I identify the Bitcoin change output?",
+    text: "Amount and position cannot identify change. Look for an output the sending wallet labels as its own.",
+  }, T);
   const sourcesBefore = db.sql.exec("SELECT COUNT(*) AS n FROM kb_sources").toArray()[0].n;
 
   let verified: { chain: Chain; address: string }[] = [];
   let target: string | null = null;
   const messages: Message[] = [];
-  if (scenario === "pasted-address" || scenario === "repeats-target") {
+  if (scenario === "revised") {
+    const link = permalink(draw, chain);
+    target = link.value;
+    messages.push(ask(1, chain === "bitcoin"
+      ? `Is this Bitcoin payment confirmed and can I identify the change output? ${link.url}`
+      : `What happened to my ${NAME[chain]} transaction? ${link.url}`));
+  } else if (scenario === "pasted-address" || scenario === "repeats-target") {
     target = address(draw, chain);
     messages.push(ask(1, `What arrived at ${target}? It is on ${NAME[chain]}.`));
   } else if (scenario === "pasted-transaction" || scenario === "receipt-unavailable" || scenario === "receipt-localized" || scenario === "receipt-timeout" || scenario === "before-read") {
@@ -171,7 +186,7 @@ async function runDesk(draw: Rng, scenario: Scenario) {
       await reserveChainRead(db, other ? `tc-${String(i).padStart(32, "0")}` : thread, 1, T);
   }
 
-  const now = T + 1_000;
+  let now = T + 1_000;
   const calls: { kind: string; system: string; user: string }[] = [];
   const reads: { target: CryptoChainTarget; options: Record<string, unknown> }[] = [];
   const replies: string[] = [], refused: Record<string, unknown>[] = [], posts: string[] = [];
@@ -185,11 +200,17 @@ async function runDesk(draw: Rng, scenario: Scenario) {
         const forged = !desk && { latest: { id: "1", revision: 1 }, selection: { kind: "lookup", chain: "ethereum", subject: "address", from: "pasted", target: "0x" + "1".repeat(40) } };
         return { status: 200, body: hideAmbiguousPayload({
           prepaid: true, prepaidModel: DEFAULT_SUPPORT_MODEL, sponsoredResearch: desk, readinessPolicy: "grounded_v1",
+          ...(terraEnabled ? { cryptoTerraTurn: { at: now, case: 1, latest: { id: messages.at(-1)!.id, revision: messages.at(-1)!.revision } } } : {}),
           enabled: true, onTeam: true, grant: true, thread, member, state: "open", mode: "answers",
           caseSeq: 1, caseOpenedAt: T, caseMemberMessages: memberMessages(), evidence: [], memberEvidence: [], storageGrant: null,
           ...(scenario === "receipt-localized" ? { cryptoLanguage: { latest: { id: "1", revision: 1 }, code: "pt-BR" } } : {}),
           ...(lookup ? { cryptoLookup: lookup } : forged ? { cryptoLookup: forged } : {}),
         }) };
+      }
+      if (rollout === "revoke-between-reads" && terraEnabled) {
+        terraEnabled = false;
+        if (draw.chance(0.5)) messages.push(ask(messages.length + 1, "Please check this again."));
+        else messages[messages.length - 1] = { ...messages.at(-1)!, revision: 2 };
       }
       if ((scenario === "newer" || scenario === "edited") && !newerSent) {
         newerSent = true;
@@ -214,10 +235,11 @@ async function runDesk(draw: Rng, scenario: Scenario) {
       const managed = body.managed as { grounded: string; clarifying: boolean };
       const provenance = body.provenance as { sources: { id: string }[]; grounding: unknown };
       const checked = await verifyGroundedReceipt(db, {
+        cryptoSponsored: desk && rollout !== "lost-sponsor",
         receipt: managed.grounded, grounding: provenance.grounding, thread, case: 1,
         latest: { id: latest.id, revision: latest.revision }, text: body.text,
         sourceIds: provenance.sources.map((source) => source.id), sources: provenance.sources, storageGrant: null,
-      }, now) as { ok: boolean; clarifying?: boolean; chain?: { from: string; targetSha256: string } };
+      }, now + (rollout === "late-receipt" ? 90_000 : 0)) as { ok: boolean; clarifying?: boolean; chain?: { from: string; targetSha256: string } };
       const current = checked.chain
         ? desk && flagOn && await chainLookupMatches(await lookupNow(), thread, 1, latest.id, checked.chain)
         : true;
@@ -233,7 +255,9 @@ async function runDesk(draw: Rng, scenario: Scenario) {
   const figure = `0.${draw.int(1, 9)}${draw.int(1, 9)}`;
   const counterparty = "0x" + hex(draw, 40);
   const provider = async ({ system, user }: ModelRequest): Promise<ModelResult> => {
-    const kind = system.includes("Revise only from these network facts") ? "network-revision"
+    if (rollout === "revoke-during-call") terraEnabled = false;
+    if (rollout === "enable-during-sol") terraEnabled = true;
+    const kind = system.includes("Revise from the same network observation") ? "network-revision"
       : system.startsWith("Classify an unresolved") ? "triage"
       : system.startsWith("You independently check") ? "verify"
         : system.includes("using only the supplied FAQs") ? "faq" : "answer";
@@ -250,6 +274,13 @@ async function runDesk(draw: Rng, scenario: Scenario) {
     if (facts && scenario === "imitated-outage")
       return answer(value(CRYPTO_LOOKUP_REPLIES["receipt-unavailable"], { action: "clarify" }), model);
     if (!facts) return answer(value("Share the public address and the network you used.", { sources: [`kb:${faq.id}-1`] }), model);
+    if (kind === "network-revision" && chain === "bitcoin" && scenario === "revised") {
+      const passages = JSON.parse(user).passages as { sourceId: string; title: string }[];
+      expect(passages.map(passage => passage.title)).toEqual(["Can I identify the Bitcoin change output?"]);
+      return answer(value(`The network read shows ${figure} BTC moved. The output size cannot identify change. Check the sending wallet’s label.`, {
+        sources: [facts.sourceId, passages[0].sourceId],
+      }), model);
+    }
     const text = scenario === "repeats-target" ? `${target} received ${figure} ${UNIT[chain]}.`
       : scenario === "unsupported-figure" ? "The read shows 7.5 ETH moved."
         : `The network read shows ${figure} ${UNIT[chain]} moved. It was read at 12:00 UTC.`;
@@ -302,7 +333,11 @@ async function runDesk(draw: Rng, scenario: Scenario) {
     }, features, room.slice(5)),
     roomClient: () => client,
     model: null,
-    prepaidModel: (_billing, sponsored) => {
+    prepaidModel: (_billing, sponsored, selected, admittedAt) => {
+      if (rollout) {
+        expect(selected).toBe(model);
+        expect(admittedAt).toBe(desk && startsOnTerra && rollout !== "revoke-between-reads" ? now : undefined);
+      }
       if (Boolean(sponsored) !== desk) throw new Error("The call used another funding path.");
       return provider;
     },
@@ -319,12 +354,57 @@ async function runDesk(draw: Rng, scenario: Scenario) {
   const started = Date.now();
   const first: JobOutcome[] = await runManagedJobs(deps);
   const elapsed = Date.now() - started;
+  const firstCalls = calls.length;
+  let retried: JobOutcome[] = [];
+  if (rollout === "revoke-between-reads") {
+    now += 30_000;
+    model = CRYPTO_SUPPORT_MODEL;
+    retried = await runManagedJobs(deps);
+  }
   const sourcesAfter = db.sql.exec("SELECT COUNT(*) AS n FROM kb_sources").toArray()[0].n;
   db.raw.close();
-  return { chain, providers: reads.length ? observed[reads[0].target.chain].slice(0, providerCount) : [], target, verified, first, elapsed, calls, reads, replies, refused, posts, evidence, sourcesBefore, sourcesAfter, counterparty, figure };
+  return { chain, providers: reads.length ? observed[reads[0].target.chain].slice(0, providerCount) : [], target, verified, first, firstCalls, retried, elapsed, calls, reads, replies, refused, posts, evidence, sourcesBefore, sourcesAfter, counterparty, figure };
 }
 
 describe("crypto desk network facts", () => {
+  simulate("sponsored Crypto Help captures the model for one turn and checks the receipt before sending", async draw => {
+    for (const rollout of draw.shuffle(["off", "enabled", "enable-during-sol", "revoke-during-call", "lost-sponsor", "late-receipt"] as const)) {
+      const run = await runDesk(draw, "pasted-transaction", rollout);
+      if (rollout === "lost-sponsor" || rollout === "late-receipt") {
+        expect(run.replies).toEqual([]);
+        expect(run.refused.length).toBeGreaterThan(0);
+      } else {
+        expect(run.first).toEqual(["answered"]);
+        expect(run.replies).toHaveLength(1);
+      }
+    }
+    const interleaved = await runDesk(draw, "pasted-transaction", "revoke-between-reads");
+    expect(interleaved.first).toEqual(["retry"]);
+    expect(interleaved.firstCalls).toBe(0);
+    expect(interleaved.retried).toEqual(["answered"]);
+    expect(interleaved.replies).toHaveLength(1);
+    const neighbor = await runDesk(draw, "other-room", "enabled");
+    expect(neighbor.reads).toEqual([]);
+  }, { runs: 3 });
+  simulate("revises a sponsored Terra reply from the same chain facts and verifies it before delivery", async (draw) => {
+    for (const chain of ["bitcoin", "ethereum", "solana"] as const) {
+      const run = await runDesk(draw, "revised", "enabled", chain);
+      expect(run.first).toEqual(["answered"]);
+      const revisions = run.calls.filter(call => call.kind === "network-revision");
+      expect(revisions).toHaveLength(1);
+      const passages = JSON.parse(revisions[0].user).passages;
+      expect(Boolean(passages)).toBe(chain === "bitcoin");
+      const verifications = run.calls.filter(call => call.kind === "verify");
+      expect(verifications).toHaveLength(2);
+      if (chain === "bitcoin") {
+        expect(JSON.parse(verifications[1].user).passages.map((row: { sourceId: string }) => row.sourceId))
+          .toContain(passages[0].sourceId);
+      }
+      expect(run.refused).toEqual([]);
+      expect(run.reads).toHaveLength(1);
+    }
+  });
+
   simulate("reads one selected case target and grounds only fresh facts for that turn", async (draw) => {
     // Desk research may ask for its fixed indexes. No request may carry a case target.
     const network = vi.fn(async (_input: RequestInfo | URL) => {
@@ -390,7 +470,10 @@ describe("crypto desk network facts", () => {
           // The figure cites its new evidence row; the read time is not a figure.
           const pages = run.providers.map(provider => CRYPTO_PROVIDER_PAGES[provider]);
           const sourceLines = pages.map(page => `[${page.label}](${page.url})`).join("\n");
-          expect(run.replies, label).toEqual([`The network read shows ${run.figure}[ev:1] ${UNIT[run.chain]} moved. It was read at 12:00 UTC.\n\nSources:\n${sourceLines}`]);
+          const checked = scenario === "revised" && run.chain === "bitcoin"
+            ? "The output size cannot identify change. Check the sending wallet’s label."
+            : "It was read at 12:00 UTC.";
+          expect(run.replies, label).toEqual([`The network read shows ${run.figure}[ev:1] ${UNIT[run.chain]} moved. ${checked}\n\nSources:\n${sourceLines}`]);
           for (const call of withFacts) {
             const networkFacts = JSON.parse(call.user).networkFacts;
             for (const page of pages) expect(JSON.stringify(networkFacts), label).not.toContain(page.url);
@@ -436,4 +519,26 @@ describe("crypto desk network facts", () => {
       vi.unstubAllGlobals();
     }
   }, { timeout: 60_000 });
+});
+
+simulate("binds base units to the receipt without locale-dependent separators", draw => {
+  const observed = draw.int(1000, 99999999);
+  for (const [network, unit, label] of [
+    ["bitcoin", "sats", "Taxa"], ["solana", "lamports", "Frais"], ["ethereum", "wei", "Comisión"],
+  ] as const) {
+    const data = {
+      chain: network, subject: "transaction", from: "pasted", observedAt: new Date(T).toISOString(),
+      sourceId: "chain-evidence", title: "Network record", targetSha256: "1".repeat(64), providerPages: [],
+      text: "", lines: [`Fee: ${observed} ${unit}`, `Block: ${observed + 1}`, "Fee rate: 3.5 sat/vB"],
+    } satisfies GroundedChainFacts;
+    const check = (amount: string, denomination = String(unit)) =>
+      groundedFigures(`${label}: ${amount} ${denomination}.`, [], 0, data, true);
+    expect(check(String(observed))).not.toBeNull();
+    expect(check(String(observed + 1))).toBeNull();
+    expect(check("1e" + observed)).toBeNull();
+    expect(groundedFigures("Fee rate: 3.5 sat/vB.", [], 0, data, true)).not.toBeNull();
+    expect(check(String(observed), unit === "wei" ? "sats" : "wei")).toBeNull();
+    for (const locale of draw.shuffle(["en-US", "fr-FR", "pt-BR", "ar-EG"]))
+      expect(check(new Intl.NumberFormat(locale).format(observed))).toBeNull();
+  }
 });

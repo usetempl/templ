@@ -105,10 +105,11 @@
     {
       "topic": "basics",
       "question": "Como comprar bitcoin e depois guardar com segurança?",
-      "answer": "Para comprar, escolha Bitcoin (BTC) em uma corretora disponível no seu país e informe o valor. Antes de decidir, confira as taxas, o total a pagar e quanto BTC vai receber. Se deixar o bitcoin na corretora, ela guarda as chaves. Em uma carteira própria, você controla as chaves. Se a carteira mostrar palavras de recuperação, anote-as em papel, guarde a cópia offline e nunca compartilhe essas palavras.",
+      "answer": "Ao comprar, confira o valor em reais, as taxas e quanto BTC vai receber. A corretora guarda as chaves até o saque. Na carteira própria, a tela Receber mostra seu endereço público de Bitcoin. Na corretora, a opção Sacar ou Enviar BTC abre a tela de retirada para uma carteira externa. Antes de decidir, você pode comparar o endereço inteiro com o da carteira e conferir a rede Bitcoin nos dois lados, a taxa e quanto BTC deve chegar. Só abrir essas telas não move seus bitcoins. Se a carteira mostrar palavras de recuperação, anote-as em papel, guarde-as offline e nunca compartilhe essas palavras.",
       "references": [
         "https://help.coinbase.com/en/coinbase/trading-and-funding/buying-selling-or-converting-crypto/how-do-i-buy-digital-currency",
-        "https://bitcoin.org/en/secure-your-wallet"
+        "https://bitcoin.org/en/secure-your-wallet",
+        "https://help.coinbase.com/en/coinbase/other-topics/other/how-to-transfer-your-cryptocurrency-out-of-your-coinbase-account"
       ]
     },
     {
@@ -156,10 +157,11 @@
     {
       "topic": "wallets",
       "question": "Two tokens have the same name. How do I know which one I have?",
-      "answer": "On Ethereum, a token’s contract address identifies it on that network. Check the network and compare the full contract address in your wallet with the one the project publishes in its official docs. A name or logo alone can be copied.",
+      "answer": "On Ethereum, a token’s contract address identifies it on that network. Check the network and compare the full contract address in your wallet with the one the project publishes in its official docs. A name or logo alone can be copied. Base is an EVM network and has its own block explorer. For each token transfer event on the Base explorer, check which contract emitted it and compare the full contract address on Base with the address published by the project. Check the recipient address shown in the event to see who it names. A token name or ticker is optional and cannot establish its identity.",
       "references": [
-        "https://support.metamask.com/more-web3/learn/what-is-a-token-contract-address/",
-        "https://support.metamask.com/configure/wallet/security-alerts/"
+        "https://docs.base.org/get-started/connect-to-base",
+        "https://eips.ethereum.org/EIPS/eip-20",
+        "https://support.metamask.com/more-web3/learn/what-is-a-token-contract-address/"
       ]
     },
     {
@@ -278,10 +280,11 @@
     {
       "topic": "transfers",
       "question": "The block explorer shows my deposit but my exchange still says pending.",
-      "answer": "Check the transaction ID on the same network. An exchange can wait for several confirmations before crediting a deposit. If its required count has passed, check the receiving address and any required memo, then give official support the transaction ID.",
+      "answer": "An explorer can show a successful transfer before the receiving exchange credits the account. Compare the asset, network and full receiving address with the deposit instructions. A block confirmation means the network included the transaction in a block. On chains that count later blocks, the count grows as they are added. Check the exchange’s required confirmations for that asset and network. If the count is short, wait. If it is met and the deposit is still missing, contact the receiving exchange through its official app with the transaction ID. Sending again makes a separate payment and cannot change the first transfer.",
       "references": [
         "https://help.coinbase.com/en/exchange/crypto-transfers/deposit-pending-unconfirmed-transaction",
-        "https://help.coinbase.com/en/coinbase/getting-started/crypto-education/what-is-a-transaction-hash-hash-id"
+        "https://help.coinbase.com/en/coinbase/getting-started/crypto-education/glossary/confirmations",
+        "https://help.coinbase.com/en/coinbase/trading-and-funding/cryptocurrency-trading-pairs/send-and-receive-troubleshooting"
       ]
     },
     {
@@ -502,8 +505,10 @@
     {
       "topic": "defi",
       "question": "The app wants me to approve a token before it lets me swap.",
-      "answer": "An approval lets a named contract spend up to a set amount of a token. Check the token, spender and spending limit in your wallet. An approval alone does not complete the swap. An onchain approval can cost gas, and some apps also use a separate signature.",
+      "answer": "An approval lets a named contract spend up to a set amount of a token. Check the token, spender and spending limit in your wallet. An approval alone does not complete the swap. An onchain approval can cost gas, and some apps also use a separate signature. OP Stack networks use the same ERC-20 token standard. Under that standard, a successful approve call must emit an Approval event that records the owner, spender and allowance at that moment. A Transfer event records token movement instead. A read that identifies no Approval event cannot establish that permission was granted, the spender, the amount approved or the amount still available. The token contract’s allowance query shows the current remaining limit for a specific owner and spender.",
       "references": [
+        "https://eips.ethereum.org/EIPS/eip-20",
+        "https://docs.optimism.io/app-developers/guides/building-apps",
         "https://support.uniswap.org/hc/en-us/articles/8120520483085-What-is-an-approval-transaction"
       ]
     },

@@ -2,6 +2,8 @@ import { simulate, type Rng } from "@templ/chat/simulation.test.helpers";
 import { CRYPTO_LANGUAGES, CRYPTO_LANGUAGE_CODES, cryptoLanguage } from "@templ/chat/crypto-languages";
 import { CRYPTO_SUPPORT_WORKSPACE } from "@templ/chat/support-models";
 import { afterEach, expect, vi } from "vitest";
+import { CRYPTO_DESK } from "./crypto-desk";
+import portuguese from "../../public/chat-languages/pt-BR.json";
 import { CRYPTO_CHAT_STRINGS } from "./crypto-chat-strings";
 import { checkedLanguageBundle, createCryptoChatLanguage, type CryptoChatLanguageStore } from "./crypto-chat-language";
 import { deviceChatLanguage, entryCopy } from "./crypto-chat-entry";
@@ -562,12 +564,17 @@ const FIRST_MESSAGES: [string, string | undefined][] = [
   ["como comprar bitcoin y después guardarlo", "es"],
   ["donde comprar bitcoin y como guardarlo", "es"],
   ["come comprare bitcoin e poi conservarlo", "it"],
-  ["como comprar bitcoin", undefined],
+  ["como comprar bitcoin", "pt-BR"],
+  ["como comprar bitcoin?", "pt-BR"],
+  ["¿Cómo comprar bitcoin?", "es"],
   ["Oi, estou tentando fazer um swap e não funciona", "pt-BR"],
   ["Olá, estou a tentar levantar o dinheiro mas não consigo", "pt-PT"],
   ["O ecrã da carteira ficou em branco e não sei o que fazer", "pt-PT"],
   ["Hola, no puedo retirar mis fondos de la billetera", "es"],
   ["¿Por qué mi transacción está pendiente?", "es"],
+  ["¿Se completó esta transacción de Ethereum? ¿Cuánto se pagó en comisión? ¿Se realizó la operación que intentaba hacer?", "es"],
+  ["Cuánto pagué en comisiones", "es"],
+  ["Quanto paguei de taxa na minha carteira?", "pt-BR"],
   ["Bonjour, je ne peux pas retirer mes fonds du portefeuille", "fr"],
   ["Pourquoi ma transaction est bloquée ?", "fr"],
   ["Hallo, ich kann meine Coins nicht abheben", "de"],
@@ -597,16 +604,16 @@ const FIRST_MESSAGES: [string, string | undefined][] = [
   ["मेरा वॉलेट काम नहीं कर रहा है", "hi"],
   ["ฉันถอนเงินไม่ได้", "th"],
   ["Γεια σας, δεν μπορώ να κάνω ανάληψη", "el"],
-  ["你好", undefined],
+  ["你好", "zh-Hans"],
   ["ok", undefined],
   ["gm wen", undefined],
-  ["Hallo", undefined],
+  ["Hallo", "de"],
   ["Сайн байна уу", "mn"],
   ["Miten voin palauttaa lompakkoni?", "fi"],
   ["Ako si môžem obnoviť peňaženku?", "sk"],
   ["كيف أشتري بيتكوين؟", "ar"],
   ["ฉันจะซื้อบิตคอยน์ได้อย่างไร", "th"],
-  ["Bagaimana cara memulihkan dompet saya?", undefined],
+  ["Bagaimana cara memulihkan dompet saya?", "id"],
   ["Њива", undefined],
   ["سلام", undefined],
   ["Hola привет", undefined],
@@ -625,7 +632,7 @@ const NOISE = [
   "`await wallet.signMessage()`", "0.5", "1,250.00", "USDC", "ETH", "MetaMask", "PancakeSwap", "😀", "1inch", "visitor@example.com", "#42",
 ];
 
-simulate("a first message names a language only when one listed language fits", draw => {
+simulate("first messages use language evidence before browser preferences", draw => {
   for (const [text, code] of draw.shuffle(FIRST_MESSAGES)) {
     expect(firstMessageLanguage(text), text).toBe(code);
     // Material that is not prose changes nothing, wherever it sits.
@@ -674,7 +681,7 @@ simulate("the first new message sets one guest's chat language once, behind any 
   expect(store.state.chosen).toBeUndefined();
   expect(localStorage.getItem(SAVED)).toBeNull();
   const kept = localStorage.getItem(MATCH)!;
-  expect(JSON.parse(kept)).toEqual({ v: 2, guest: expect.stringMatching(/^[0-9a-f]{16}$/), code });
+  expect(JSON.parse(kept)).toEqual({ v: 3, guest: expect.stringMatching(/^[0-9a-f]{16}$/), code });
   // Only a fingerprint is kept, never the credential or the message.
   expect(kept).not.toContain(guest);
   expect(kept).not.toContain(text);
@@ -725,7 +732,7 @@ simulate("the first new message sets one guest's chat language once, behind any 
 }, { runs: 6 });
 
 simulate("a saved choice, an earlier conversation or the policy turned off leave the first message unread", async draw => {
-  const [text, code] = draw.pick(FIRST_MESSAGES.filter(([, code]) => code && code !== "en"));
+  const [text] = draw.pick(FIRST_MESSAGES.filter(([, code]) => code && code !== "en"));
   const sent: Sent[] = [];
   localStorage.setItem(GUEST, credential(draw));
   const reason = draw.pick(["saved", "thread", "status", "read", "off", "reply", "new case"] as const);
@@ -752,7 +759,7 @@ simulate("a saved choice, an earlier conversation or the policy turned off leave
   if (reason !== "saved") expect(sent.at(-1)!.init).toBe(init);
   expect(store.state.matched).toBeUndefined();
   expect(localStorage.getItem(MATCH)).toBeNull();
-  expect(store.state.shown.code).not.toBe(code);
+  expect(store.state.shown.code).toBe(reason === "saved" ? "de" : "en");
 }, { runs: 14 });
 
 simulate("an unclear first message keeps English, and a failed first send is read again", async draw => {
@@ -793,7 +800,7 @@ simulate("an unclear first message keeps English, and a failed first send is rea
 simulate("returning guests can recover an older automatic English match from their own opening question", async draw => {
   localStorage.setItem(GUEST, credential(draw));
   const sent: Sent[] = [];
-  const question = "como comprar bitcoin e depois como guardar";
+  const question = draw.pick(["como comprar bitcoin?", "como comprar bitcoin e depois como guardar"]);
   let page = {
     conversation: { id: THREAD, viewer: "member", member: "guest-author" },
     messages: [{ id: "1", author: "guest-author", text: question }], nextBefore: null,
@@ -812,7 +819,7 @@ simulate("returning guests can recover an older automatic English match from the
   };
   const original = await open();
   await original.transport(BASE + "/conversations/ask", post({text: "BTC", clientId: "w-1"}));
-  const legacy = {...JSON.parse(localStorage.getItem(MATCH)!), v: 1};
+  const legacy = {...JSON.parse(localStorage.getItem(MATCH)!), v: draw.pick([1, 2])};
   localStorage.setItem(MATCH, JSON.stringify(legacy));
   localStorage.setItem(GUEST_THREAD, THREAD);
   const manual = draw.chance(0.5);
@@ -837,5 +844,48 @@ simulate("returning guests can recover an older automatic English match from the
   expect(store.t("Message")).toBe(manual ? "Message" : translation(expected, "Message"));
   await transport(history.split("?")[0], post({text: "BTC", clientId: "w-2"}));
   expect(preferred(sent.at(-1)!)).toBe(expected);
-  expect(JSON.parse(localStorage.getItem(MATCH)!).v).toBe(manual ? 1 : 2);
+  expect(JSON.parse(localStorage.getItem(MATCH)!).v).toBe(manual ? legacy.v : 3);
 }, {runs: 4});
+
+simulate("the first Portuguese question localizes the current desk name, people and reviewed links on reopen", async draw => {
+  localStorage.setItem(GUEST, credential(draw));
+  const sent: Sent[] = [];
+  const files = async () => json(portuguese);
+  const store = createCryptoChatLanguage(CRYPTO_SUPPORT_WORKSPACE, API, files);
+  const transport = store.transport(service(() => true, sent));
+  const question = "como comprar bitcoin?";
+  await enable(store);
+  await transport(BASE + "/conversations/ask", post({ text: question, clientId: "w-1" }));
+  await vi.waitFor(() => expect(store.state.shown.code).toBe("pt-BR"));
+  expect(preferred(sent.at(-1)!)).toBe("pt-BR");
+
+  const widget = make("div");
+  document.body.append(widget);
+  const root = widget.attachShadow({ mode: "open" });
+  const title = make("strong", "", CRYPTO_DESK.name);
+  const badges = make("span", "chat-avatars");
+  for (const initial of ["Y", "T", "AI"]) badges.append(make("i", "", initial));
+  const answer = make("div", "message", "", { "data-assistant": "" });
+  const label = "Secure your Bitcoin wallet";
+  const official = "https://bitcoin.org/en/secure-your-wallet";
+  const source = make("a", "", label, { href: official });
+  const other = make("a", "", label, { href: "https://example.com/" });
+  const original = make("div", "message own", label);
+  answer.append(source, other);
+  root.append(title, badges, answer, original);
+
+  const reopened = createCryptoChatLanguage(CRYPTO_SUPPORT_WORKSPACE, API, files);
+  const dispose = localizeCryptoChat(root, reopened);
+  await enable(reopened);
+  await vi.waitFor(() => expect(title.textContent).toBe("Ajuda com cripto"));
+  expect([...badges.children].map(badge => badge.textContent)).toEqual(["V", "E", "IA"]);
+  expect(source.textContent).toBe("Como proteger sua carteira de Bitcoin");
+  expect(source.getAttribute("href")).toBe(official);
+  expect(other.textContent).toBe(label);
+  expect(original.textContent).toBe(label);
+  await reopened.choose("en");
+  expect(title.textContent).toBe(CRYPTO_DESK.name);
+  expect(source.textContent).toBe(label);
+  expect(badges.textContent).toBe("YTAI");
+  dispose();
+}, { runs: 1 });

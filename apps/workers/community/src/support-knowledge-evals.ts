@@ -66,7 +66,7 @@ function rowCase(row: EvalRow, skips: RowSkips): EvalCase | null {
   try {
     body = JSON.parse(row.body);
   } catch {
-    skips.skip("eval_cases", row.id);
+    skips.skip("eval_cases");
     return null;
   }
   const c = checkedEvalCase({
@@ -79,7 +79,7 @@ function rowCase(row: EvalRow, skips: RowSkips): EvalCase | null {
     savedOn: isoDay(row.saved_at),
     updatedOn: isoDay(row.updated_at),
   });
-  if (!c) skips.skip("eval_cases", row.id);
+  if (!c) skips.skip("eval_cases");
   return c;
 }
 const summary = (

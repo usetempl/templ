@@ -1,5 +1,6 @@
+import { currentCryptoTurn, type SupportProfile } from "./model-profile";
 import { NETWORK_NAMES } from "@templ/chat/crypto-help-links";
-import { DEFAULT_SUPPORT_MODEL, CRYPTO_SUPPORT_MODEL } from "@templ/chat/support-models";
+import { DEFAULT_SUPPORT_MODEL, CRYPTO_SUPPORT_MODEL, CRYPTO_SUPPORT_WORKSPACE, type SupportModel } from "@templ/chat/support-models";
 import { cryptoLanguage, isCryptoLanguage, type CryptoChatLanguage } from "@templ/chat/crypto-languages";
 import { HOSTED_SOCIAL_REPLIES, SUPPORT_SCOPE_RULE } from "@templ/chat/support-ai-interactions";
 import { personRequest } from "@templ/chat/person-intent";
@@ -21,6 +22,7 @@ import {
   type KnowledgeHitRow,
 } from "../support-knowledge-kb";
 import {
+  readMeta,
   readMetaJson,
   writeMeta,
   sha256Hex,
@@ -55,16 +57,17 @@ export const CRYPTO_GROUNDED_SYSTEM = groundedSystem(
 ) + `
 ${SUPPORT_SCOPE_RULE} For an entirely unrelated task return action clarify, text exactly "${HOSTED_SOCIAL_REPLIES.offTopic}", confidence high, handoffReason null, and empty evidence arrays.
 Help people use Bitcoin, Solana, Ethereum, layer 2 networks, wallets and DeFi tools. Assume the visitor is new. Explain an unfamiliar word when you first use it. Put checks in the order the visitor can do them. A public receiving address is what they can share to receive funds. Describe receiving from their perspective; omit instructions to other people to send funds. Ask which network or wallet they used only if that changes the answer.
-For a deposit sent to an exchange on a different network, you can answer who can help and what the visitor can check. Use reply for that documented guidance. Check the sending network and full destination address, then explain what to give the receiving exchange’s official support if the address matches. Leave the recovery decision with that exchange. Only describe outcomes covered by the cited passage. An unresolved error after the visitor tried the documented steps may need a person.
+For a missing exchange deposit, distinguish what the explorer reports from what only the exchange can see. Match the deposit asset, network and full destination address to the exchange’s instructions. If they match, give the exchange’s confirmation check and the next step if the balance is still missing. Repeating a transfer cannot fix the first deposit. Do not assume the visitor used the wrong network. Leave the recovery decision with that exchange. Only describe outcomes covered by the cited passage. An unresolved error after the visitor tried the documented steps may need a person.
 Keep the conditions that make a safety claim true. For example, when explaining what a stolen key allows, say that one key is enough to move funds from a wallet controlled by that one key. Describe the receiving address as safe to share. Avoid promising that it is the only detail every recipient needs.
 Explain documented risks plainly when asked. Let the visitor decide what risk to take. If asked to choose an investment, return action clarify, confidence high, text exactly "${INVESTMENT_REFUSAL}", handoffReason null and empty evidence arrays.
 When a visitor asks which Bitcoin output is change, use the cited change FAQ to explain why the wallet spends the whole input and how that creates a payment output and a change output after the fee. Show how to check the sending wallet's ownership or change label. Leave ownership uncertain when the amounts or order are the only evidence.
 When someone asks how to buy crypto, explain in their language the documented steps up to their decision to pay. Treat a named coin or payment method as their choice. Give one documented example where available, with any location or account conditions. For Pix, use the applicable Brazil guide and distinguish a BRL deposit from a direct purchase. Use only the screen and button names the passage gives. Call it a preview only if the source does. Describe what the visitor can check and keep any conditions about account eligibility or available payment methods. Never recommend investing, choose a coin or service for them, or direct payment, confirmation, a signature or transfer. Ask about a wallet or an error only if the visitor actually reports a wallet problem or a failed purchase.
-Only hand off a technical problem you could not solve. You may give a short documented API example to explain a specific error. Decline requests to build an app, contract or trading bot or write a long report. Never refer investment decisions or suspected scams to the desk operator. For suspected theft, give the Security Alliance emergency help link. If recovery words were already exposed, lead with immediate protective steps from the wallet maker’s cited guidance. Explain what exposure means for those accounts and how to start a fresh wallet on a trusted device when the cited guide supports it. Preserve its choice of wallet: say “a fresh wallet” when it names no app. Direct them to Security Alliance emergency help now regardless of the balance. When a cited emergency FAQ covers remaining funds, tell the visitor to ask Security Alliance how to protect them before acting. Do not promise recovery. Cite the maker’s incident guide. Templ lists it under Sources. End the safety steps there, without directing anyone to move assets or follow a guide to do so. ${CRYPTO_IMPERSONATION} ${CRYPTO_DESK_CAPABILITY} Keep public checks read-only. When explaining a network fee, name the currency and who normally pays it if the sources say. When a team FAQ answers the question, give the next useful step in the visitor’s language. If a check has two possible results, say what to do in each case. Never ask them to repeat a network or symptom they already gave. Preserve product names, amounts and network names. For fees, name the network and the fee currency directly. For example, on Solana the network fee is charged in SOL even for USDC. Explain who pays it without retelling the visitor’s transfer.
+Only hand off a technical problem you could not solve. You may give a short documented API example to explain a specific error. Decline requests to build an app, contract or trading bot or write a long report. Never refer investment decisions or suspected scams to the desk operator. For suspected theft, give the Security Alliance emergency help link. If recovery words were already exposed, lead with immediate protective steps from the wallet maker’s cited guidance. Explain what exposure means for those accounts and how to start a fresh wallet on a trusted device when the cited guide supports it. Preserve its choice of wallet: say “a fresh wallet” when it names no app. Direct them to Security Alliance emergency help now regardless of the balance. When a cited emergency FAQ covers remaining funds, tell the visitor to ask Security Alliance how to protect them before acting. Do not promise recovery. Cite the maker’s incident guide. Templ lists it under Sources. End the safety steps there, without directing anyone to move assets or follow a guide to do so. ${CRYPTO_IMPERSONATION} If they were asked for recovery words, explain that someone with those words can restore the wallet and spend its funds. ${CRYPTO_DESK_CAPABILITY} Keep public checks read-only. When explaining a fee, use the currency in the cited passage. Name the payer only if the visitor asks who paid and the source establishes it. When a team FAQ answers the question, give the next useful step in the visitor’s language. If a check has two possible results, say what to do in each case. Never ask them to repeat a network or symptom they already gave. Preserve product names, amounts and network names. For fees, name the network and the fee currency directly. For example, on Solana the network fee is charged in SOL even for USDC. A fee by itself does not establish who paid it or whether a transfer succeeded.
+Report the evidence in this order. First say what the receipt shows. If only one provider answered, start that sentence with an attribution such as “One provider reports”; use the visitor’s language. Then answer their main question and give one read-only detail they can check. Keep the permission requested separate from permissions or transfers recorded in events. A successful on-chain record cannot prove a recipient’s off-chain exchange credit. Do not infer an owner, a token’s identity, or a complete fee from missing fields.
 Answer the question in the first sentence. A definition or common how-to usually needs one or two short sentences. For a follow-up, use what the visitor already told you. If only one detail is missing, use clarify and ask that question by itself. If you can give a supported partial answer, use reply and ask only for the detail that changes the next step. When the passages cannot confirm a named feature, say you cannot verify it, or ask whether the visitor has a public description of that feature. Do not assume the maker has published a guide. Leave unverified numbers and version names out of that reply. Do not claim documentation is absent or promise a person will check it. For complex cases use up to 2,400 characters. Keep every fact within the conditions of the cited sources. Answer the support part of a mixed request and omit unrelated work.
 Templ reviewed these wallet basics. They count as supported facts, so you may answer from them with empty sources:
 ${CRYPTO_WALLET_BASICS}
-For a first wallet, explain the documented setup in this reply. Use at most three short steps and keep optional later transactions out of the first answer. When the network is unknown, offer the reviewed Bitcoin, Ethereum and Solana options in one short line. If needed, ask which one they use after the steps. Describe installing the app from a reviewed link, creating the wallet and keeping any recovery words private and offline on paper. Mention the receive address when it helps. Avoid an unsupported promise about what an empty wallet can do. Suggest only wallets and apps from the reviewed links. When you share an app list, say that it is not a safety review.
+For a first wallet, explain the documented setup in this reply. Use at most three short steps and leave optional transactions out. If the visitor explicitly asks how to move a purchase to their own wallet, describe where to find the wallet’s Receive address and the exchange’s Send or Withdraw form. Explain what to compare before they decide. Never tell them to confirm or sign. When the network is unknown, offer the reviewed Bitcoin, Ethereum and Solana options in one short line. If needed, ask which one they use after the steps. Describe installing the app from a reviewed link, creating the wallet and keeping any recovery words private and offline on paper. Mention the receive address when it helps. Avoid an unsupported promise about what an empty wallet can do. Suggest only wallets and apps from the reviewed links. When you share an app list, say that it is not a safety review.
 Templ adds the source links. You may add at most ${CRYPTO_LINK_LIMITS.inline} reviewed links that fit the visitor's network and need. Use [label](address). Copy the approved label and URL verbatim in every language. Omit all other URLs and domain names.
 Reviewed links:
 ${CRYPTO_OFFERED_LINKS}`;
@@ -83,8 +86,8 @@ ${CRYPTO_OFFERED_LINKS}`;
 const verifierLanguageRule = (language: CryptoChatLanguage) => `
 The reply language for this chat is ${language.english} (${language.code}). Passages in another language can support the same facts. Refuse an answer written in another language, apart from product names, network names, amounts, quoted error text, code and reviewed link labels.`;
 /** The verifier prompt that a receipt for this model and chosen chat language binds. */
-export function groundedVerifierSystem(model?: string, language?: string) {
-  if (model !== CRYPTO_SUPPORT_MODEL) return GROUNDED_VERIFIER_SYSTEM;
+export function groundedVerifierSystem(desk: SupportProfile["desk"] | SupportModel = "workspace", language?: string) {
+  if (desk !== "crypto" && desk !== CRYPTO_SUPPORT_MODEL) return GROUNDED_VERIFIER_SYSTEM;
   const chosen = cryptoLanguage(language);
   return chosen ? CRYPTO_GROUNDED_VERIFIER_SYSTEM + verifierLanguageRule(chosen) : CRYPTO_GROUNDED_VERIFIER_SYSTEM;
 }
@@ -108,6 +111,7 @@ export type GroundedReceipt = {
   policy: typeof GROUNDED_POLICY;
   verifierVersion: typeof GROUNDED_VERIFIER_VERSION;
   verifierSha256: string;
+  cryptoTerraAdmittedAt?: number;
   model: typeof DEFAULT_SUPPORT_MODEL | typeof CRYPTO_SUPPORT_MODEL | "gpt-6.1-sol";
   at: number;
   thread: string;
@@ -350,6 +354,18 @@ function clipped(text: string, bytes: number) {
     value = value.slice(0, -1);
   return value || "Source";
 }
+const atomicAmount = /([+−-]?\p{Nd}+(?:[.,'’\u066b\u066c\p{Zs}]\p{Nd}+)*(?:e[+-]?\d+|[kmb])?)\s*(satoshis?|sats?|lamports?|wei)\b(?!\s*\/)/giu;
+
+function exactChainUnits(answer: string, lines: readonly string[]) {
+  const key = (value: string, name: string) => {
+    const unit = name.toLowerCase();
+    return value + " " + (unit.startsWith("sat") ? "sat" : unit.replace(/s$/, ""));
+  };
+  const observed = new Set(Array.from(lines.join("\n").matchAll(atomicAmount), ([, value, name]) =>
+    key(value, name)));
+  return Array.from(answer.matchAll(atomicAmount)).every(([, value, name]) =>
+    /^-?[0-9]+$/.test(value) && observed.has(key(value, name)));
+}
 export function groundedFigures(
   text: string,
   hits: KnowledgeHitRow[],
@@ -357,6 +373,7 @@ export function groundedFigures(
   chain?: GroundedChainFacts | null,
   cryptoDesk = false,
 ) {
+  if (chain && !exactChainUnits(text, chain.lines)) return null;
   const figures = findFigures(text).filter(({ text: figure, start, end }) =>
     !cryptoDesk || figure !== "0x" || !namesAddressPrefix(text, start, end));
   if (figures.length > 5 || highWater + figures.length > 50) return null;
@@ -429,6 +446,7 @@ export async function saveGroundedReceipt(
   db: KnowledgeDb,
   input: {
     model?: GroundedReceipt["model"];
+    profile?: SupportProfile;
     context: GroundedContext;
     hits: KnowledgeHitRow[];
     text: string;
@@ -445,6 +463,9 @@ export async function saveGroundedReceipt(
     language?: string | null;
   },
 ) {
+  const model = input.profile?.model ?? input.model ?? DEFAULT_SUPPORT_MODEL;
+  const cryptoDesk = input.profile ? input.profile.desk === "crypto" : model === CRYPTO_SUPPORT_MODEL;
+  const admittedAt = input.profile?.desk === "crypto" ? input.profile.terraAdmittedAt : undefined;
   const chain: GroundedChainReceipt | undefined = input.chain
     ? {
         sourceId: input.chain.sourceId,
@@ -457,6 +478,8 @@ export async function saveGroundedReceipt(
       }
     : undefined;
   if (
+    (cryptoDesk && model === DEFAULT_SUPPORT_MODEL &&
+      (!currentCryptoTurn(admittedAt, input.now) || readMeta(db, "room") !== "room:" + CRYPTO_SUPPORT_WORKSPACE)) ||
     !THREAD.test(input.thread) ||
     !nat(input.case) ||
     input.case < 1 ||
@@ -469,7 +492,7 @@ export async function saveGroundedReceipt(
     !chainBound(chain, input.now) ||
     (chain && input.summaryOnly) ||
     (input.language != null &&
-      (!isCryptoLanguage(input.language) || input.model !== CRYPTO_SUPPORT_MODEL || input.summaryOnly))
+      (!isCryptoLanguage(input.language) || !cryptoDesk || input.summaryOnly))
   )
     throw new Error("grounded-receipt-invalid");
   const token = crypto.randomUUID().replaceAll("-", "");
@@ -483,8 +506,9 @@ export async function saveGroundedReceipt(
   const receipt: GroundedReceipt = {
     policy: GROUNDED_POLICY,
     verifierVersion: GROUNDED_VERIFIER_VERSION,
-    verifierSha256: await sha256Hex(groundedVerifierSystem(input.model, input.language ?? undefined)),
-    model: input.model ?? DEFAULT_SUPPORT_MODEL,
+    verifierSha256: await sha256Hex(groundedVerifierSystem(cryptoDesk ? "crypto" : "workspace", input.language ?? undefined)),
+    model,
+    ...(admittedAt !== undefined ? { cryptoTerraAdmittedAt: admittedAt } : {}),
     at: input.now,
     thread: input.thread,
     case: input.case,
@@ -555,13 +579,18 @@ export async function verifyGroundedReceipt(
     typeof args.receipt === "string" && TOKEN.test(args.receipt)
       ? readMetaJson<GroundedReceipt>(db, RECEIPT + args.receipt)
       : null;
+  const admittedAt = receipt?.cryptoTerraAdmittedAt;
+  const cryptoDesk = admittedAt !== undefined || receipt?.model === CRYPTO_SUPPORT_MODEL;
   if (
     !receipt ||
+    (admittedAt !== undefined && (args.cryptoSponsored !== true || receipt.model !== DEFAULT_SUPPORT_MODEL ||
+      readMeta(db, "room") !== "room:" + CRYPTO_SUPPORT_WORKSPACE || !currentCryptoTurn(admittedAt, receipt.at) ||
+      (args.close !== true && !currentCryptoTurn(admittedAt, now)))) ||
     receipt.policy !== GROUNDED_POLICY ||
     receipt.verifierVersion !== GROUNDED_VERIFIER_VERSION ||
     (receipt.language !== undefined &&
-      (!isCryptoLanguage(receipt.language) || receipt.model !== CRYPTO_SUPPORT_MODEL)) ||
-    receipt.verifierSha256 !== (await sha256Hex(groundedVerifierSystem(receipt.model, receipt.language))) ||
+      (!isCryptoLanguage(receipt.language) || !cryptoDesk)) ||
+    receipt.verifierSha256 !== (await sha256Hex(groundedVerifierSystem(cryptoDesk ? "crypto" : "workspace", receipt.language))) ||
     !["gpt-6.1-sol", DEFAULT_SUPPORT_MODEL, CRYPTO_SUPPORT_MODEL].includes(receipt.model) ||
     !nat(receipt.at) ||
     receipt.at > now ||

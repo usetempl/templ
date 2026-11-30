@@ -1,4 +1,5 @@
 import type { CryptoLanguageCode } from "@templ/chat/crypto-languages";
+import { deviceChatLanguage } from "./crypto-chat-entry";
 import { profileLanguage } from "./crypto-chat-language-profile";
 
 type Match = CryptoLanguageCode | undefined;
@@ -7,7 +8,7 @@ type Match = CryptoLanguageCode | undefined;
  * lists counts twice, a shared cue once for each language. */
 const LATIN: Partial<Record<CryptoLanguageCode, string>> = {
   en: "the and is my i i'm im you your how what why can can't cant cannot please help hello hi hey with have has it this that not don't dont doesn't to of was from got get did does where when still thanks thank there",
-  es: "hola qué que por para no puedo tengo mi mis cómo como está estoy dinero cuenta ayuda gracias pero muy también hay ya es el los las del un una con lo de en quiero hice comprar guardar y después despues luego dónde donde cuál cual guardarlo comprarlo guardarlos +ñ +¿ +¡",
+  es: "hola qué que por para no puedo tengo mi mis cómo como está estoy dinero cuenta ayuda gracias pero muy también hay ya es el los las del un una con lo de en quiero hice comprar guardar y después despues luego dónde donde cuál cual guardarlo comprarlo guardarlos cuánto cuánta cuesta pagué pagó cobró cobrado completó realizó transacción transacciones comisión comisiones operación envío envié recibirlo billetera +ñ +¿ +¡",
   "pt-BR": "olá ola oi não nao você voce eu meu minha está estou tenho posso consigo para por que como um uma com ajuda obrigado obrigada dinheiro carteira conta já sim isso isto mas também o os do da dos das no de e quero fiz comprar guardar depois onde qual preciso compro numa nele receber sacar faço faco +ã +õ",
   fr: "bonjour salut je j'ai ne pas mon ma mes est et le la les des du un une avec pour que comment pourquoi merci aide portefeuille argent compte c'est il elle vous nous sur dans mais en de veux y +œ",
   de: "hallo ich nicht mein meine ist und das die der ein eine mit für kann wie warum bitte danke hilfe geld konto habe es auf zu wurde keine +ß +ä +ö +ü",
@@ -87,13 +88,14 @@ const LATIN_CUES = cues(LATIN), RUSSIAN_OR_BULGARIAN_CUES = cues(RUSSIAN_OR_BULG
 const words = (text: string) => text.split(/[^\p{L}\p{M}'’]+/u).map(word => word.replace(/’/g, "'").replace(/^'+|'+$/g, ""));
 
 /** The language whose cues score highest, by a clear margin. */
-function scored(table: ReturnType<typeof cues>, text: string): Match {
+function scored(table: ReturnType<typeof cues>, text: string, close?: (candidates: CryptoLanguageCode[]) => Match): Match {
   const present = new Set(words(text));
   const scores = table.map(([code, list]) => [code, list.reduce((sum, [cue, weight]) =>
     (cue.startsWith("+") ? text.includes(cue.slice(1)) : present.has(cue)) ? sum + weight : sum, 0)] as const)
     .sort((a, b) => b[1] - a[1]);
   const [best, top] = scores[0], next = scores[1]?.[1] ?? 0;
-  return top >= 2 && top - next >= 2 && top >= next * 1.5 ? best : undefined;
+  if (top >= 2 && top - next >= 2 && top >= next * 1.5) return best;
+  return close?.(scores.filter(([, score]) => score > 0 && score === top).map(([code]) => code));
 }
 
 /** Drops what is not prose: code, links, addresses, hashes, amounts, tickers and brand names. */
@@ -127,11 +129,15 @@ function arabic(letters: string, text: string): Match {
   return persian && words(text).some(word => PERSIAN.has(word)) ? "fa" : undefined;
 }
 
-/** The language a visitor's first message is written in, read offline in this
- * tab. It answers only when the script or the language's own common words leave
- * one listed language; mixed scripts, unclear text and messages that are only
- * addresses, hashes, links or code give no answer. */
-export function firstMessageLanguage(text: string): Match {
+function preferredMatch(candidates: CryptoLanguageCode[], languages: readonly string[]): Match {
+  for (const tag of languages) {
+    const language = tag.toLowerCase().split("-")[0];
+    const found = candidates.find(code => code.split("-")[0] === language);
+    if (found) return found === "pt-BR" && /^pt-PT(?:-|$)/i.test(tag) ? "pt-PT" : found;
+  }
+}
+
+export function firstMessageLanguage(text: string, languages: readonly string[] = []): Match {
   const clean = prose(text);
   const weight = new Map<string, number>();
   let total = 0;
@@ -149,7 +155,14 @@ export function firstMessageLanguage(text: string): Match {
   if (name === "latin") {
     // Other scripts rarely sit inside Latin prose.
     if (amount < total * 0.9) return undefined;
-    const found = scored(LATIN_CUES, clean) ?? (words(clean).filter(Boolean).length >= 2 ? profileLanguage(clean) : undefined);
+    const found = scored(LATIN_CUES, clean, candidates => {
+      if (candidates.includes("es") && candidates.includes("pt-BR") && /\bc[oó]mo\b/u.test(clean)) {
+        if (/[¿¡]|\bcómo\b/u.test(clean)) return "es";
+        return preferredMatch(candidates, languages) ?? "pt-BR";
+      }
+      const profile = words(clean).filter(Boolean).length >= 2 ? profileLanguage(clean) : undefined;
+      return profile ?? preferredMatch(candidates, languages) ?? candidates[0];
+    });
     return found === "pt-BR" && EUROPEAN_PORTUGUESE.test(clean) ? "pt-PT" : found;
   }
   // Latin brand names and terms often sit inside other scripts.
@@ -162,7 +175,9 @@ export function firstMessageLanguage(text: string): Match {
     case "han": {
       if (/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(letters)) return "ja";
       const simplified = SIMPLIFIED.test(letters);
-      return simplified === TRADITIONAL.test(letters) ? undefined : simplified ? "zh-Hans" : "zh-Hant";
+      if (simplified !== TRADITIONAL.test(letters)) return simplified ? "zh-Hans" : "zh-Hant";
+      const candidates = languages.filter(tag => /^(zh|ja)(?:-|$)/i.test(tag));
+      return candidates.length ? deviceChatLanguage(candidates) : "zh-Hans";
     }
     case "cyrillic":
       return cyrillic(letters, clean) ?? profileLanguage(clean);

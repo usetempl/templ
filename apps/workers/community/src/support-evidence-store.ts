@@ -72,13 +72,11 @@ type EvidenceClientMarker = {
   digest: string;
 };
 
-function unreadable(kind: string, thread: string, seq: number) {
+function unreadable(kind: "frame" | "evidence") {
   console.warn(
     JSON.stringify({
       event: "TEMPL_SUPPORT_CASE_DATA_UNREADABLE",
       kind,
-      conversation: thread,
-      seq,
     }),
   );
 }
@@ -107,7 +105,7 @@ export async function readCaseFrame(
   const raw = await storage.get<unknown>(frameKey(thread, seq));
   if (raw === undefined) return null;
   const frame = checkedFrame(raw, seq);
-  if (!frame) unreadable("frame", thread, seq);
+  if (!frame) unreadable("frame");
   return frame;
 }
 /** The case's evidence rows, oldest first, with `supersededBy` filled.
@@ -130,7 +128,7 @@ export async function readCaseEvidence(
     if (row) rows.push(row);
     else bad++;
   }
-  if (bad) unreadable("evidence", thread, seq);
+  if (bad) unreadable("evidence");
   const ordered = withSupersededBy(rows);
   return {
     rows:
@@ -237,7 +235,7 @@ export async function saveCaseFrame(
   const raw = await storage.get<unknown>(frameKey(input.thread, input.seq));
   const current = raw === undefined ? null : checkedFrame(raw, input.seq);
   if (raw !== undefined && !current)
-    unreadable("frame", input.thread, input.seq);
+    unreadable("frame");
   const revision = current?.revision ?? 0;
   if (input.ifRevision !== undefined && input.ifRevision !== revision)
     throw new HttpError(

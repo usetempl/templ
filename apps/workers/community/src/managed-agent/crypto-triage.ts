@@ -1,6 +1,6 @@
 import { checkedManagedAnswer } from "@templ/chat/managed-agent";
 import { HOSTED_SOCIAL_REPLIES } from "@templ/chat/support-ai-interactions";
-import { CRYPTO_SUPPORT_MODEL } from "@templ/chat/support-models";
+import type { CryptoModel } from "./model-profile";
 import type { ModelResult } from "./anthropic";
 import { CRYPTO_LOOKUP_REPLIES } from "./crypto-chain-facts";
 import { serviceReplyTable, type ServiceReplyTable } from "./crypto-service-replies";
@@ -11,8 +11,8 @@ Return action reply, confidence high, null handoffReason, empty summary and empt
 
 export type CryptoTopic = "technical" | "exposed_phrase" | "scam" | "investing" | "purchase" | "howto" | "operation" | "other";
 
-export function cryptoTopic(result: ModelResult | { kind: "stopped" }): CryptoTopic {
-  if (result.kind !== "answer" || result.model !== CRYPTO_SUPPORT_MODEL) return "other";
+export function cryptoTopic(result: ModelResult | { kind: "stopped" }, expectedModel: CryptoModel): CryptoTopic {
+  if (result.kind !== "answer" || result.model !== expectedModel) return "other";
   try {
     const answer = checkedManagedAnswer(result.value, { sourceIds: new Set() });
     if (answer.action === "reply" && answer.confidence === "high" && answer.handoffReason === null &&

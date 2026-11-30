@@ -70,7 +70,7 @@ export function rowContract(row: Row, skips: RowSkips): ProfileContract | null {
       row.registry_missing_since === null ? null : iso(Number(row.registry_missing_since)),
     updatedAt: iso(Number(row.updated_at)),
   });
-  if (!contract) skips.skip("profile_contracts", `${row.network}:${row.address}`);
+  if (!contract) skips.skip("profile_contracts");
   return contract;
 }
 
@@ -943,7 +943,7 @@ export function listMetrics(db: KnowledgeDb, people: boolean) {
     } catch {
       metric = null;
     }
-    if (!metric) skips.skip("profile_metrics", String(row.id));
+    if (!metric) skips.skip("profile_metrics");
     else if (people || metric.visibility === "member-safe") metrics.push(metric);
   }
   return { metrics, invalidRows: skips.count };

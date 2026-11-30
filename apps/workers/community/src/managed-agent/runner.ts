@@ -1,4 +1,5 @@
-import { DEFAULT_SUPPORT_MODEL, LEGACY_SUPPORT_MODEL, type SupportModel, CRYPTO_SUPPORT_WORKSPACE, CRYPTO_SUPPORT_MODEL, CRYPTO_REPLY_LIMIT } from "@templ/chat/support-models";
+import { currentCryptoTurn, supportOutputTokens, supportProfile, type SupportProfile } from "./model-profile";
+import { DEFAULT_SUPPORT_MODEL, LEGACY_SUPPORT_MODEL, type SupportModel, CRYPTO_SUPPORT_WORKSPACE, CRYPTO_REPLY_LIMIT } from "@templ/chat/support-models";
 import { researchCryptoDocs } from "../crypto-research";
 import {
   CRYPTO_CLARIFY_REPLY,
@@ -139,7 +140,7 @@ import {
   type KnowledgeHitRow,
 } from "../support-knowledge-kb";
 import { listMetrics } from "../support-knowledge-profile";
-import type { KnowledgeDb } from "../support-knowledge-schema";
+import { readMeta, type KnowledgeDb } from "../support-knowledge-schema";
 import {
   type ManagedModelEnv,
   type ModelCaller,
@@ -206,8 +207,8 @@ export type RunnerDeps = {
   roomClient(manager: string): RoomClient;
   /** Null when no model transport is configured. */
   model: ModelCaller | null;
-  prepaidModel?: (client: RoomClient, sponsoredResearch?: boolean, model?: SupportModel) => ModelCaller;
-  selectedModel?: SupportModel;
+  prepaidModel?: (client: RoomClient, sponsoredResearch?: boolean, model?: SupportModel, cryptoTerraAdmittedAt?: number) => ModelCaller;
+  selectedProfile?: SupportProfile;
   prepaid?: boolean;
   templMeter: TemplMeter;
   now(): number;
@@ -232,18 +233,14 @@ export type JobOutcome =
   | "learned"
   | `stopped:${ManagedAgentStop}`;
 
-function roomSupportModel(state: RoomState, room: string): SupportModel {
-  if (state.sponsoredResearch && room === "room:" + CRYPTO_SUPPORT_WORKSPACE) return CRYPTO_SUPPORT_MODEL;
-  return state.prepaidModel === DEFAULT_SUPPORT_MODEL ? DEFAULT_SUPPORT_MODEL : LEGACY_SUPPORT_MODEL;
-}
-
 function prepaidRunnerDeps(deps: RunnerDeps, client: RoomClient, state: RoomState): RunnerDeps | null {
   if (!deps.prepaidModel) return null;
-  const model = roomSupportModel(state, deps.room);
-  return { ...deps, prepaid: true, selectedModel: model, model: deps.prepaidModel(client, state.sponsoredResearch, model) };
+  const profile = supportProfile(deps.room, state, deps.now());
+  return { ...deps, prepaid: true, selectedProfile: profile, model: deps.prepaidModel(client, profile.desk === "crypto", profile.model, profile.desk === "crypto" ? profile.terraAdmittedAt : undefined) };
 }
 
 type RoomState = {
+  cryptoTerraAdmittedAt?: number;
   prepaidModel?: typeof DEFAULT_SUPPORT_MODEL | typeof LEGACY_SUPPORT_MODEL;
   sponsoredResearch?: boolean;
   prepaid?: boolean;
@@ -348,7 +345,7 @@ export async function meteredCall(
   const id = crypto.randomUUID();
   if (deps.prepaid) {
     const maximumProviderNanos = BigInt(
-      prepaidAiMaximum(deps.selectedModel === CRYPTO_SUPPORT_MODEL ? 4096 : MANAGED_AGENT_LIMITS.maxOutputTokens, 1, undefined, deps.selectedModel),
+      prepaidAiMaximum(supportOutputTokens(deps.selectedProfile?.desk ?? "workspace"), 1, undefined, deps.selectedProfile?.model),
     );
     const maximumProviderCents = Number(
       (maximumProviderNanos + 9_999_999n) / 10_000_000n,
@@ -685,6 +682,7 @@ export function buildAnswer(input: {
 async function readRequest(
   client: RoomClient,
   thread: string,
+  visitorReply = false,
 ): Promise<
   | { ok: false; status: number }
   | { ok: true; state: RoomState; messages: Message[] }
@@ -697,13 +695,17 @@ async function readRequest(
     `/conversations/${thread}/messages?limit=${MANAGED_AGENT_LIMITS.messagesRead}`,
   );
   if (messages.status !== 200) return { ok: false, status: messages.status };
-  return {
-    ok: true,
-    state: state.body as RoomState,
-    messages: ((messages.body.messages ?? []) as Message[]).slice(
-      -MANAGED_AGENT_LIMITS.messagesRead,
-    ),
+  const rows = ((messages.body.messages ?? []) as Message[]).slice(-MANAGED_AGENT_LIMITS.messagesRead);
+  const snapshot = state.body as RoomState & {
+    cryptoTerraTurn?: { at: number; case: number; latest: { id: string; revision: number } };
   };
+  const turn = visitorReply && snapshot.mode === "answers" ? snapshot.cryptoTerraTurn : undefined;
+  const last = rows.at(-1);
+  if (turn && (snapshot.thread !== thread || turn.case !== snapshot.caseSeq ||
+    !last || turn.latest?.id !== last.id || turn.latest.revision !== (last.revision ?? 1))) {
+    return { ok: false, status: 503 };
+  }
+  return { ok: true, state: { ...snapshot, cryptoTerraAdmittedAt: turn?.at }, messages: rows };
 }
 
 function promptMessages(
@@ -804,8 +806,11 @@ async function runGroundedAnswer(input: {
   const chosen = input.writeAs === "ask-ai" ? null : turnLanguage(deps, state, latest);
   const language = chosen === "stale" ? null : chosen;
   const answer = language ? localizedFixedReply(input.answer, language) : input.answer;
-  const model = roomSupportModel(state, deps.room);
-  const cryptoDesk = deps.room === "room:" + CRYPTO_SUPPORT_WORKSPACE;
+  const profile = deps.selectedProfile ?? supportProfile(deps.room, state, deps.now());
+  const model = profile.model;
+  const cryptoDesk = profile.desk === "crypto";
+  const captureExpired = () => profile.desk === "crypto" && profile.terraAdmittedAt !== undefined && !currentCryptoTurn(profile.terraAdmittedAt, deps.now());
+  if (captureExpired()) return "retry";
   const scopeRefusal = state.sponsoredResearch && isScopeRefusal(answer, true);
   // Cited network facts are checked beside the knowledge sources, never as one of them.
   const chain = !scopeRefusal && input.chain && answer.sources.includes(input.chain.facts.sourceId)
@@ -822,7 +827,7 @@ async function runGroundedAnswer(input: {
         chain ? { ...answer, sources: answer.sources.filter((id) => id !== chain.sourceId) } : answer,
         context,
         // The sponsored desk may answer from its reviewed wallet basics alone.
-        Boolean(chain) || model === CRYPTO_SUPPORT_MODEL,
+        Boolean(chain) || cryptoDesk,
       );
   const unanswered = () => input.toPerson(answer.handoffReason ?? "unsure", "unavailable");
   if (!latest || !state.caseSeq || !hits || (chain && hits.length > 7) || (await detectStoredSecret(answer.text)))
@@ -867,9 +872,9 @@ async function runGroundedAnswer(input: {
   if (!scopeRefusal) {
     const verification = await meteredCall(
       deps,
-      groundedVerifierSystem(model, language?.code),
+      groundedVerifierSystem(profile.desk, language?.code),
       JSON.stringify({
-        ...(model === CRYPTO_SUPPORT_MODEL ? { question: input.memberText } : {}),
+        ...(cryptoDesk ? { question: input.memberText } : {}),
         answer: answer.text,
         passages: [
           ...hits.map((hit) => ({
@@ -884,6 +889,7 @@ async function runGroundedAnswer(input: {
       state.sharedHashes,
       "other",
     );
+    if (captureExpired()) return "retry";
     if (verification.kind !== "answer" || verification.model !== model) return input.toPerson("unsure", "unavailable");
     if (!groundedVerifierAccepted(verification, chain ? [...hits, chain] : hits, model)) {
       const review = verification.value as { summary?: unknown } | null;
@@ -905,8 +911,9 @@ async function runGroundedAnswer(input: {
     groundedSensitive(input.memberText);
   const page = partial && input.writeAs === "reply" && (await input.pages());
   if (page) await input.storeSummary();
+  if (captureExpired()) return "retry";
   const token = await saveGroundedReceipt(deps.db, {
-    model,
+    profile,
     context,
     hits,
     text,
@@ -979,6 +986,7 @@ async function runGroundedAnswer(input: {
     },
   );
   if (result.status >= 300) {
+    if (captureExpired()) return "retry";
     if (
       ["stale", "draft-closed", "draft-exists"].includes(
         String(result.body.reason),
@@ -1125,6 +1133,7 @@ export async function runJob(
   deps: RunnerDeps,
   job: StoredJob,
 ): Promise<JobOutcome> {
+  if (deps.room === "room:" + CRYPTO_SUPPORT_WORKSPACE && readMeta(deps.db, "room") !== deps.room) return "skipped";
   if (job.kind === "handoff-learning") return runLearningJob(deps, job);
   if (!job.thread || !job.manager) return "skipped";
   const client = deps.roomClient(job.manager);
@@ -1135,9 +1144,10 @@ export async function runJob(
       deps.room !== "room:" + CRYPTO_SUPPORT_WORKSPACE
       ? handoff(client, job.thread, job.handoff, job.technicalHandoff)
       : "skipped";
-  const read = await readRequest(client, job.thread);
+  const read = await readRequest(client, job.thread, job.kind === "member-message");
   if (!read.ok) return retryable(read.status) ? "retry" : "skipped";
   const { state, messages } = read;
+  if (state.sponsoredResearch && deps.room !== "room:" + CRYPTO_SUPPORT_WORKSPACE) return "skipped";
   const paidGrounded =
     state.prepaid === true && state.readinessPolicy === GROUNDED_POLICY;
   if (!state.enabled || !state.onTeam) return "skipped";
@@ -1215,7 +1225,7 @@ export async function runJob(
   const paidDeps = paidGrounded ? prepaidRunnerDeps(deps, client, state) : null;
   const callDeps = paidDeps ?? deps;
   let gatewayUnavailable = false;
-  if (paidDeps?.selectedModel === CRYPTO_SUPPORT_MODEL && paidDeps.model && !askAi) {
+  if (paidDeps?.selectedProfile?.desk === "crypto" && paidDeps.model && !askAi) {
     const call = paidDeps.model;
     paidDeps.model = async (request) => {
       const result = await call(request);
@@ -1236,7 +1246,7 @@ export async function runJob(
           })
         ).version;
       const token = await saveGroundedReceipt(deps.db, {
-        model: roomSupportModel(state, deps.room),
+        profile: callDeps.selectedProfile ?? supportProfile(deps.room, state, deps.now()),
         context: { version, hits: [] },
         hits: [],
         text: GROUNDED_SUMMARY,
@@ -1285,7 +1295,7 @@ export async function runJob(
     if (!state.sponsoredResearch) return true;
     if (gatewayUnavailable) return false;
     try {
-      topic ??= callDeps.prepaid
+      topic ??= callDeps.selectedProfile?.desk === "crypto"
         ? cryptoTopic(
             await meteredCall(
               callDeps,
@@ -1293,6 +1303,7 @@ export async function runJob(
               JSON.stringify({ question: memberText, messages: caseMessages() }),
               state.sharedHashes,
             ),
+            callDeps.selectedProfile.model,
           )
         : "other";
     } catch {
@@ -1535,7 +1546,9 @@ export async function runJob(
     return `stopped:${result.stop}`;
   }
   if (result.kind === "refusal") return toPerson("safety", "refused");
+  if (result.kind === "answer" && paidDeps && result.model !== paidDeps.selectedProfile?.model) return toPerson("unsure", "unavailable");
   const canRevise = paidGrounded && state.sponsoredResearch && deps.room === "room:" + CRYPTO_SUPPORT_WORKSPACE && writeAs === "reply";
+  if (result.kind === "failed" && result.reason === "crypto-turn-expired") return "retry";
   if (result.kind === "failed" && (result.reason !== "invalid-answer" || !canRevise)) return toPerson("unsure", "unavailable");
   let answer: ManagedAnswer | undefined;
   if (result.kind === "answer") {
@@ -1580,15 +1593,30 @@ export async function runJob(
               const { facts } = chain;
               const fresh = () => !expired() && deps.now() - Date.parse(facts.observedAt) <= CRYPTO_CHAIN_LIMITS.freshMs;
               if (!fresh()) return null;
+              const changeGuide = facts.chain === "bitcoin" && facts.subject === "transaction"
+                ? hits.find(hit => hit.kind === "faq" && /\bbitcoin\b/i.test(hit.title) && /\bchange\b/i.test(hit.title))
+                : undefined;
+              const detail = facts.chain === "bitcoin"
+                ? "Use the observed Bitcoin fee if asked. Do not assume the wallet or explorer has a fee field."
+                : "Name the specific field to check in the transaction details.";
+              const evidenceRule = changeGuide
+                ? "Use the supplied Bitcoin guide only to explain change and how the sender can check their own wallet. Never identify an output as change or infer its owner from the network. Cite the guide if used. Always cite the network source for the observed transaction."
+                : "Return reply with only the network source ID.";
               const response = await meteredCall(callDeps,
                 CRYPTO_GROUNDED_SYSTEM + CRYPTO_NETWORK_FACTS_RULE +
-                  "\nRevise only from these network facts. State the observed result and the most relevant limitation in two or three sentences. Attribute a single observation to one provider. Describe the recorded action, its effect and any fee the visitor asked about. Name the specific field to check in the transaction details. Leave links out. If part of the answer is unsupported, leave it out. Use the verifier note only to identify the claim to check. Return reply with only the network source ID." +
+                  "\nRevise from the same network observation. State the observed result and the most relevant limitation in two or three sentences. Attribute a single observation to one provider. Describe the recorded action, its effect and any fee the visitor asked about. Leave links out. If part of the answer is unsupported, leave it out. Use the verifier note only to identify the claim to check. " + detail + " " + evidenceRule +
                   (language ? cryptoReplyLanguageRule(language) : ""),
-                JSON.stringify({ question: memberText, networkFacts: [{ sourceId: facts.sourceId, title: facts.title, text: facts.text }], verifierNote }),
+                JSON.stringify({
+                  question: memberText,
+                  networkFacts: [{ sourceId: facts.sourceId, title: facts.title, text: facts.text }],
+                  ...(changeGuide && { passages: [{ sourceId: changeGuide.sourceId, title: changeGuide.title, text: changeGuide.excerpt }] }),
+                  verifierNote,
+                }),
                 state.sharedHashes, "answer");
-              if (!fresh() || response.kind !== "answer" || response.model !== CRYPTO_SUPPORT_MODEL) return null;
+              if (!fresh() || response.kind !== "answer" || response.model !== callDeps.selectedProfile?.model) return null;
               try {
-                const revised = checkedManagedAnswer(response.value, { sourceIds: new Set([facts.sourceId]) });
+                const sourceIds = changeGuide ? [facts.sourceId, changeGuide.sourceId] : [facts.sourceId];
+                const revised = checkedManagedAnswer(response.value, { sourceIds: new Set(sourceIds) });
                 return revised.action === "reply" && revised.confidence === "high" && revised.sources.includes(facts.sourceId) ? revised : null;
               } catch (error) {
                 if (error instanceof ManagedAnswerError) return null;
@@ -1627,7 +1655,7 @@ export async function runJob(
               CRYPTO_GROUNDED_SYSTEM + "\n" + instruction + (language ? cryptoReplyLanguageRule(language) : ""),
               JSON.stringify({ question: memberText, guidance: { ...guidance, text: redactForModel(guidance.text).text }, messages: caseMessages(), passages, ...(explain && verifierNote ? { verifierNote } : {}) }),
               state.sharedHashes, "answer");
-            if (response.kind !== "answer" || response.model !== CRYPTO_SUPPORT_MODEL ||
+            if (response.kind !== "answer" || response.model !== callDeps.selectedProfile?.model ||
                 deps.now() - job.at >= MANAGED_AGENT_LIMITS.handoffDeadlineMs)
               return null;
             try {

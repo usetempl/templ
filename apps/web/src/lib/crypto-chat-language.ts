@@ -121,15 +121,15 @@ export function createCryptoChatLanguage(workspace: string, apiUrl: string, load
     try {
       const value: unknown = JSON.parse(localStorage.getItem(matchKey) ?? "null");
       const { v, guest, code } = (value ?? {}) as { v?: unknown; guest?: unknown; code?: unknown };
-      if ((v === 1 || v === 2) && guest === print && print && (code === null || isCryptoLanguage(code)))
-        return kept = { guest: print, code: cryptoLanguage(code), reviewOpening: v === 1 && (!code || code === "en") };
+      if ((v === 1 || v === 2 || v === 3) && guest === print && print && (code === null || isCryptoLanguage(code)))
+        return kept = { guest: print, code: cryptoLanguage(code), reviewOpening: v !== 3 && (!code || code === "en") };
     } catch { /* Unreadable storage keeps no match. */ }
   }
   function keep(found: Match) {
     if (pending === found) pending = undefined;
     kept = found;
     if (found.guest) try {
-      localStorage.setItem(matchKey, JSON.stringify({ v: 2, guest: found.guest, code: found.code?.code ?? null }));
+      localStorage.setItem(matchKey, JSON.stringify({ v: 3, guest: found.guest, code: found.code?.code ?? null }));
     } catch { /* The match still applies while this chat is open. */ }
     if (found.guest === guest()) follow(found);
   }
@@ -151,7 +151,7 @@ export function createCryptoChatLanguage(workspace: string, apiUrl: string, load
       earlier ||= localStorage.getItem(threadKey) !== null;
     } catch { /* Unreadable storage reads as a first visit. */ }
     if (earlier || path !== `${base}/conversations/ask` || send.newCaseFrom !== undefined) return;
-    return pending = { guest: print, code: cryptoLanguage(firstMessageLanguage(send.text)) ?? ENGLISH };
+    return pending = { guest: print, code: cryptoLanguage(firstMessageLanguage(send.text, globalThis.navigator?.languages)) ?? ENGLISH };
   }
   function set(next: Partial<CryptoChatLanguageState>) {
     state = { ...state, ...next };
@@ -249,7 +249,7 @@ export function createCryptoChatLanguage(workspace: string, apiUrl: string, load
           thread?.viewer !== "member" || thread.encryption || thread.previousConversation ||
           path !== `${base}/conversations/${thread.id}/messages` || page.nextBefore !== null ||
           opening?.id !== "1" || opening.author !== thread.member || typeof opening.text !== "string") return;
-        keep({ guest: print, code: cryptoLanguage(firstMessageLanguage(opening.text)) ?? ENGLISH });
+        keep({ guest: print, code: cryptoLanguage(firstMessageLanguage(opening.text, globalThis.navigator?.languages)) ?? ENGLISH });
       }, () => {});
     }
     else if (path === `${base}/conversations/status`)

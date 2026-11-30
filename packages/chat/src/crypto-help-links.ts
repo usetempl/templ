@@ -62,6 +62,9 @@ export const CRYPTO_PROVIDER_PAGES = {
 export type CryptoProviderPage = (typeof CRYPTO_PROVIDER_PAGES)[keyof typeof CRYPTO_PROVIDER_PAGES];
 
 const fixedLinks: readonly CryptoLink[] = [
+  { label: "Base network and explorer", url: "https://docs.base.org/get-started/connect-to-base", kind: "guide", networks: ["base"] },
+  { label: "ERC-20 token standard", url: "https://eips.ethereum.org/EIPS/eip-20", kind: "guide", networks: ["ethereum", "base", "op-mainnet", "arbitrum"] },
+  { label: "OP Stack app development", url: "https://docs.optimism.io/app-developers/guides/building-apps", kind: "guide", networks: ["op-mainnet"] },
   // One reviewed wallet per network, beside the network's own wallet guide.
   { label: "Bitcoin wallet guide", url: "https://bitcoin.org/en/choose-your-wallet", kind: "guide", networks: ["bitcoin"], offer: "Compares Bitcoin wallets." },
   { label: "BlueWallet", url: "https://bluewallet.io/", kind: "wallet", networks: ["bitcoin"], offer: "A wallet app." },
@@ -138,6 +141,9 @@ const fixedLinks: readonly CryptoLink[] = [
   { label: "Coinbase fees and spreads", url: "https://help.coinbase.com/en/coinbase/trading-and-funding/pricing-and-fees/fees", kind: "guide", networks: [] },
   { label: "Coinbase available balance", url: "https://help.coinbase.com/en/coinbase/trading-and-funding/sending-or-receiving-cryptocurrency/available-balance-faq", kind: "guide", networks: [] },
   { label: "Coinbase tags and memos", url: "https://help.coinbase.com/en/coinbase/trading-and-funding/sending-or-receiving-cryptocurrency/destination-tag-memo-faq", kind: "guide", networks: [] },
+  { label: "Move crypto from Coinbase", url: "https://help.coinbase.com/en/coinbase/other-topics/other/how-to-transfer-your-cryptocurrency-out-of-your-coinbase-account", kind: "guide", networks: [] },
+  { label: "Block confirmations", url: "https://help.coinbase.com/en/coinbase/getting-started/crypto-education/glossary/confirmations", kind: "guide", networks: [] },
+  { label: "Troubleshoot an exchange transfer", url: "https://help.coinbase.com/en/coinbase/trading-and-funding/cryptocurrency-trading-pairs/send-and-receive-troubleshooting", kind: "guide", networks: [] },
   { label: "Coinbase Exchange pending deposits", url: "https://help.coinbase.com/en/exchange/crypto-transfers/deposit-pending-unconfirmed-transaction", kind: "guide", networks: [] },
   { label: "Binance deposit recovery", url: "https://www.binance.com/en/support/faq/4d1347b4d6d44564ba44ea785703a4fd", kind: "guide", networks: [] },
   { label: "Circle USDC addresses", url: "https://developers.circle.com/stablecoins/usdc-contract-addresses", kind: "guide", networks: [] },

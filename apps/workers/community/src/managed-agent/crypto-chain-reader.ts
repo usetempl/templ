@@ -31,8 +31,7 @@ function btc(sats: string) {
   const fraction = digits.slice(-8).replace(/0+$/, "");
   return `${sats.startsWith("-") ? "-" : ""}${digits.slice(0, -8).replace(/^0+(?=\d)/, "")}${fraction ? "." + fraction : ""} BTC`;
 }
-const grouped = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-const sats = (value: string) => `${grouped(value)} sats`;
+const sats = (value: string) => `${value} sats`;
 
 const evmActions = {
   "token-approval": "gave a spender permission to use tokens; no tokens moved from the permission itself",
@@ -99,7 +98,7 @@ function txFacts(tx: TxFacts): Facts {
     core: [
       ...fact("Status", tx.state), ...fact("Commitment", tx.commitment),
       ...fact("Slot", tx.slot), ...fact("Block time", tx.blockTime),
-      ...fact("Fee", tx.feeSol === null ? null : `${tx.feeSol} SOL (${grouped(tx.feeLamports!)} lamports)`),
+      ...fact("Fee", tx.feeSol === null ? null : `${tx.feeSol} SOL (${tx.feeLamports} lamports)`),
       ...fact("Error", solanaError(tx.error)),
       ...fact("Funds moved", tx.onlyFeeCharged === null ? null : tx.onlyFeeCharged
         ? "none; the failed transaction was reverted and only the network fee left the fee payer"

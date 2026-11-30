@@ -215,16 +215,14 @@ export function readMetaJson<T>(db: KnowledgeDb, key: string): T | null {
   }
 }
 
-/** Counts skipped rows for one call and logs each table and key once. */
 export class RowSkips {
   count = 0;
   private logged = new Set<string>();
-  skip(table: string, key: string) {
+  skip(table: "profile_contracts" | "profile_metrics" | "eval_cases") {
     this.count++;
-    const id = `${table}:${key}`;
-    if (this.logged.has(id)) return;
-    this.logged.add(id);
-    console.warn("TEMPL_KNOWLEDGE_ROW_SKIPPED", { table, key });
+    if (this.logged.has(table)) return;
+    this.logged.add(table);
+    console.warn("TEMPL_KNOWLEDGE_ROW_SKIPPED", { table });
   }
 }
 

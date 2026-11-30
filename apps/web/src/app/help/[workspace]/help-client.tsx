@@ -1,7 +1,7 @@
 "use client";
 
 import { CRYPTO_SUPPORT_WORKSPACE } from "@templ/chat/support-models";
-import { CRYPTO_DESK, cryptoDeskLink, cryptoDeskSources } from "@/lib/crypto-desk";
+import { CRYPTO_DESK, cryptoDeskLink, cryptoDeskName, cryptoDeskSources } from "@/lib/crypto-desk";
 import { addCryptoChatMenu, addOwnChatMenu } from "@/lib/support-widget-visitor-menu";
 import { useRelease } from "@/lib/release-context";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -52,6 +52,24 @@ export function HostedSupportChat({
   const languageState = useSyncExternalStore(language?.subscribe ?? unsubscribed, () => language?.state, () => undefined);
   const t = (text: CryptoChatString) => languageState?.strings.get(text) ?? text;
   const foreign = languageState?.enabled && languageState.shown.code !== "en" ? languageState.shown : undefined;
+
+  const deskName = cryptoDeskName(foreign ? languageState?.strings : undefined);
+  useEffect(() => {
+    if (!cryptoDesk || !foreign) return;
+    const originalTitle = document.title;
+    const originalLanguage = document.documentElement.lang;
+    const title = deskName + " · Templ";
+    const applyTitle = () => { if (document.title !== title) document.title = title; };
+    const observer = new MutationObserver(applyTitle);
+    observer.observe(document.head, { childList: true, characterData: true, subtree: true });
+    document.documentElement.lang = foreign.code;
+    applyTitle();
+    return () => {
+      observer.disconnect();
+      if (document.title === title) document.title = originalTitle;
+      if (document.documentElement.lang === foreign.code) document.documentElement.lang = originalLanguage;
+    };
+  }, [cryptoDesk, deskName, foreign]);
 
   const [accent, setAccent] = useState<WidgetAccent>();
   const container = useRef<HTMLDivElement>(null);
@@ -171,7 +189,7 @@ export function HostedSupportChat({
     };
   }, [workspace, name, nonce, frameRequired, retry, signInNetworks, ownSupport, cryptoDesk, language, languageControls]);
   return (
-    <SupportChatFrame workspace={workspace} accent={accent} label={cryptoDesk ? CRYPTO_DESK.name : `Support for ${name}`}
+    <SupportChatFrame workspace={workspace} accent={accent} label={cryptoDesk ? deskName : `Support for ${name}`}
       siteAppearance={ownSupport} lang={foreign?.code} dir={foreign?.dir}>
       {!cryptoDesk && state === "ready" && (
         <p className={styles.channelInfo}>
@@ -203,7 +221,7 @@ export function HostedSupportChat({
           ))}
         </div>
       )}
-      {state !== "ready" && <SupportChatLoading name={cryptoDesk ? CRYPTO_DESK.name : name}
+      {state !== "ready" && <SupportChatLoading name={cryptoDesk ? deskName : name}
         cryptoDesk={cryptoDesk}
         logo={cryptoDesk ? CRYPTO_DESK.logo : undefined}
         reducedMotionLogo={cryptoDesk ? CRYPTO_DESK.stillLogo : undefined}
