@@ -580,6 +580,7 @@ const FIRST_MESSAGES: [string, string | undefined][] = [
   ["Hallo, ich kann meine Coins nicht abheben", "de"],
   ["Warum ist meine Transaktion noch offen?", "de"],
   ["Ciao, non riesco a prelevare i miei soldi", "it"],
+  ["Mi aiutate?", "it"],
   ["Perché la mia transazione non è ancora confermata?", "it"],
   ["Merhaba, cüzdanımdan para çekemiyorum", "tr"],
   ["Cześć, nie mogę wypłacić środków z portfela", "pl"],
@@ -614,10 +615,10 @@ const FIRST_MESSAGES: [string, string | undefined][] = [
   ["كيف أشتري بيتكوين؟", "ar"],
   ["ฉันจะซื้อบิตคอยน์ได้อย่างไร", "th"],
   ["Bagaimana cara memulihkan dompet saya?", "id"],
-  ["Њива", undefined],
-  ["سلام", undefined],
-  ["Hola привет", undefined],
-  ["Не могу withdraw from my wallet", undefined],
+  ["Њива", "mk"],
+  ["سلام", "ar"],
+  ["Hola привет", "ru"],
+  ["Не могу withdraw from my wallet", "en"],
   ["😀👍", undefined],
   ["USDC ETH SOL", undefined],
   [ADDRESS, undefined],
@@ -641,7 +642,16 @@ simulate("first messages use language evidence before browser preferences", draw
     const noisy = words.join(draw.pick([" ", "  ", "\n"]));
     expect(firstMessageLanguage(noisy), noisy).toBe(code);
   }
+  for (const [text, browser, code] of [
+    ["hallo", "de-DE", "de"], ["hallo", "nl-NL", "nl"], ["salut", "ro-RO", "ro"],
+    ["سلام", "fa-IR", "fa"], ["سلام", "ur-PK", "ur"], ["سلام", "ja-JP", "ar"],
+    ["Њива", "sr-Cyrl", "sr-Cyrl"], ["Hola привет", "es-ES", "es"], ["Hola привет", "ru-RU", "ru"],
+    ["नमस्ते", "ne-NP", "ne"], ["ሰላም", "ti", "ti"], ["গ্যাস fee", "bn-BD", "bn"],
+    ["ayúdame", "en-US", "es"], ["BONJOUR!", "de-DE", "fr"], ["我的 wallet", "en-US", "zh-Hans"],
+  ]) expect(firstMessageLanguage(text, [browser]), text).toBe(code);
   for (const text of NOISE) expect(firstMessageLanguage(text), text).toBeUndefined();
+  for (const text of ["bitcoin?", "btc USDC", "https://bitcoin.org/", "OK"])
+    expect(firstMessageLanguage(text, ["de-DE"])).toBeUndefined();
   // Any text gives a listed language or none, the same way each time.
   const alphabet = ["a", "e", "ã", "ß", "ı", "и", "і", "ы", "ی", "ي", "ے", "日", "の", "한", "ก", "א", "ह", "😀", "0", " ", "\n", "`", "'"];
   for (let round = 0; round < 40; round++) {
@@ -664,7 +674,10 @@ const post = (body: object): RequestInit =>
   ({ method: "POST", credentials: "omit", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
 simulate("the first new message sets one guest's chat language once, behind any choice", async draw => {
-  const [text, code] = draw.pick(FIRST_MESSAGES.filter(([, code]) => code && code !== "en"));
+  const tie = draw.chance(0.5)
+    ? draw.pick([["سلام", "fa", "fa-IR"], ["salut", "ro", "ro-RO"], ["Hola привет", "es", "es-ES"]])
+    : undefined;
+  const [text, code] = tie ?? draw.pick(FIRST_MESSAGES.filter(([, code]) => code && code !== "en"));
   const files: string[] = [];
   const sent: Sent[] = [];
   const guest = credential(draw);
@@ -672,7 +685,9 @@ simulate("the first new message sets one guest's chat language once, behind any 
   let store = createCryptoChatLanguage(CRYPTO_SUPPORT_WORKSPACE, API, staticFiles(files));
   let transport = store.transport(service(() => true, sent));
   await enable(store);
-  await transport(`${BASE}/conversations/ask`, post({ text, clientId: "w-1" }));
+  const browser = tie && vi.spyOn(navigator, "languages", "get").mockReturnValue([tie[2]]);
+  try { await transport(`${BASE}/conversations/ask`, post({ text, clientId: "w-1" })); }
+  finally { browser?.mockRestore(); }
   // The language rides on the first request itself, before its interface loads.
   expect(preferred(sent.at(-1)!)).toBe(code);
   expect(JSON.parse(sent.at(-1)!.init!.body as string).text).toBe(text);
@@ -762,7 +777,7 @@ simulate("a saved choice, an earlier conversation or the policy turned off leave
   expect(store.state.shown.code).toBe(reason === "saved" ? "de" : "en");
 }, { runs: 14 });
 
-simulate("an unclear first message keeps English, and a failed first send is read again", async draw => {
+simulate("a language-neutral first message keeps English, and a failed first send is read again", async draw => {
   const sent: Sent[] = [];
   localStorage.setItem(GUEST, credential(draw));
   let failure: "status" | "network" | undefined = draw.pick(["status", "network"] as const);
