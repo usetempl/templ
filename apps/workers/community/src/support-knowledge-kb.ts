@@ -45,6 +45,9 @@ export type KnowledgeHitRow = {
   updatedAt: string;
   archivedAt?: string;
 };
+export function cryptoPromptPassage(hit: KnowledgeHitRow, sourceId = hit.sourceId) {
+  return { sourceId, kind: hit.kind, title: hit.title, excerpt: hit.excerpt, ...(hit.url && { url: hit.url }) };
+}
 const SOURCE_ID = /^kb-[0-9a-f]{16}$/;
 // eslint-disable-next-line no-control-regex
 const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
@@ -632,7 +635,8 @@ export async function selectKnowledgeContext(
     for (const row of candidates) {
       if (chosen.has(String(row.chunk_id))) continue;
       const hit = contextHit(row);
-      const size = new TextEncoder().encode(JSON.stringify(hit)).length + (chosen.size ? 1 : 0);
+      const promptHit = args.preferFaqs ? cryptoPromptPassage(hit) : hit;
+      const size = new TextEncoder().encode(JSON.stringify(promptHit)).length + (chosen.size ? 1 : 0);
       if (bytes + size > limit) continue;
       bytes += size;
       chosen.set(String(row.chunk_id), { source: String(row.id), seq: Number(row.chunk_seq), hit });
@@ -640,8 +644,9 @@ export async function selectKnowledgeContext(
   };
   if (args.preferFaqs) {
     // A translated question can share no search terms with the desk’s short FAQs.
-    // Reserve up to two thirds for them, leaving room for matching documentation.
-    take([...snapshot.matched.filter(row => row.kind === "faq"), ...snapshot.faqs], Math.floor(args.maxBytes * 2 / 3));
+    // Keep complete FAQs alongside space for matching long-form documentation.
+    const docsReserve = Math.min(8 * 1024, Math.floor(args.maxBytes / 3));
+    take([...snapshot.matched.filter(row => row.kind === "faq"), ...snapshot.faqs], args.maxBytes - docsReserve);
   }
   take([...snapshot.matched, ...snapshot.spread], args.maxBytes);
   const hits = [...chosen.values()]

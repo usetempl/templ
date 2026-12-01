@@ -75,6 +75,7 @@ async function diagnosePrepaidGptInput(
   ai: GptBinding,
   gatewayId: string,
   body: CountedRequest,
+  timeoutMs = 5_000,
 ): Promise<CountDiagnostic> {
   const diagnostic: CountDiagnostic = {
     inputTokens: null,
@@ -83,7 +84,7 @@ async function diagnosePrepaidGptInput(
     errorName: null,
   };
   if (!ai.gateway) return diagnostic;
-  const signal = AbortSignal.timeout(5_000);
+  const signal = AbortSignal.timeout(timeoutMs);
   try {
     diagnostic.reason = "transport-error";
     const response = await ai.gateway(gatewayId).run(
@@ -109,7 +110,7 @@ async function diagnosePrepaidGptInput(
           id: gatewayId,
           collectLog: false,
           skipCache: true,
-          requestTimeoutMs: 5_000,
+          requestTimeoutMs: timeoutMs,
           retries: { maxAttempts: 1 },
         },
       },
@@ -145,9 +146,10 @@ export async function countPrepaidGptInput(
   ai: GptBinding,
   gatewayId: string,
   body: CountedRequest,
+  timeoutMs?: number,
 ): Promise<number | null> {
   // An unavailable counting route never substitutes a guessed token count.
-  return (await diagnosePrepaidGptInput(ai, gatewayId, body)).inputTokens;
+  return (await diagnosePrepaidGptInput(ai, gatewayId, body, timeoutMs)).inputTokens;
 }
 const count = (value: unknown): number | null =>
   Number.isSafeInteger(value) && Number(value) >= 0 && Number(value) <= 1e12
@@ -255,7 +257,7 @@ export function prepaidGptCaller(input: GptOptions & { billing: RoomClient }): M
 
 export function fundedGptCaller(input: GptOptions, funding: GptFunding): ModelCaller {
   const expectedModel = input.model ?? PREPAID_GPT_MODEL;
-  return async ({ system, user, format = "answer", purpose = "other", onCostAttempt }) => {
+  return async ({ system, user, format = "answer", purpose = "other", onCostAttempt, deadlineAt }) => {
     const body = prepaidGptRequest(system, user, format, expectedModel, input.desk);
     const serialized = JSON.stringify(body),
       requestBytes = new TextEncoder().encode(serialized).length;
@@ -266,11 +268,16 @@ export function fundedGptCaller(input: GptOptions, funding: GptFunding): ModelCa
         usage: null,
         providerAttempted: false,
       };
+    const remainingMs = () => deadlineAt === undefined ? MANAGED_AGENT_LIMITS.callTimeoutMs : Math.min(MANAGED_AGENT_LIMITS.callTimeoutMs, deadlineAt - Date.now());
+    const missedWindow = { kind: "failed", reason: "pre-inference-deadline", usage: null, providerAttempted: false } as const;
+    if (remainingMs() <= 0) return missedWindow;
     const inputTokens = await countPrepaidGptInput(
       input.ai,
       input.gatewayId,
       body,
+      Math.min(5_000, Math.max(1, remainingMs())),
     );
+    if (remainingMs() <= 0) return missedWindow;
     const attemptId = crypto.randomUUID();
     let held;
     try {
@@ -298,6 +305,16 @@ export function fundedGptCaller(input: GptOptions, funding: GptFunding): ModelCa
         providerAttempted: false,
       };
 
+    const timeoutMs = remainingMs();
+    if (timeoutMs <= 0) {
+      // The hold succeeded, but no inference was submitted. Confirm a zero-cost settlement before allowing another call.
+      try {
+        const settled = await funding.settle({ attemptId, model: expectedModel, outcome: "failed",
+          usage: { inputTokens: 0, cachedInputTokens: 0, cacheWriteInputTokens: 0, outputTokens: 0 } });
+        if (settled.available) return missedWindow;
+      } catch { /* The hold's disposition is unconfirmed. */ }
+      return { kind: "failed", reason: "billing-settlement-pending", usage: null, providerAttempted: false };
+    }
     const started = Date.now();
     const base = {
       schemaVersion: 1 as const,
@@ -332,7 +349,7 @@ export function fundedGptCaller(input: GptOptions, funding: GptFunding): ModelCa
     let result: Record<string, unknown> = {},
       outcome: "completed" | "failed" = "failed",
       insufficientBalance = false;
-    const signal = AbortSignal.timeout(MANAGED_AGENT_LIMITS.callTimeoutMs);
+    const signal = AbortSignal.timeout(timeoutMs);
     try {
       result = record(
         await input.ai.run(
@@ -344,7 +361,7 @@ export function fundedGptCaller(input: GptOptions, funding: GptFunding): ModelCa
               id: input.gatewayId,
               collectLog: false,
               skipCache: true,
-              requestTimeoutMs: MANAGED_AGENT_LIMITS.callTimeoutMs,
+              requestTimeoutMs: timeoutMs,
               retries: { maxAttempts: 1 },
             },
           },
@@ -444,6 +461,8 @@ export function fundedGptCaller(input: GptOptions, funding: GptFunding): ModelCa
       standardUsage: model === expectedModel && standardTier ? usage : null,
     };
     if (refused) return { kind: "refusal", usage: {}, ...standard };
+    if (deadlineAt !== undefined && failure === "invalid-answer" && !settled.available)
+      return { kind: "failed", reason: "billing-settlement-pending", usage: null, ...standard };
     if (
       outcome !== "completed" ||
       !settled.available

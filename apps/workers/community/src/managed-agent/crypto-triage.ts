@@ -22,12 +22,13 @@ export function cryptoTopic(result: ModelResult | { kind: "stopped" }, expectedM
   return "other";
 }
 
+export const CRYPTO_OFF_TOPIC_REPLY = "This desk only answers crypto questions. Need help with a wallet or payment?";
 export const CRYPTO_READ_ONLY_REPLY = "I don’t have access to your wallet. I can help you read its public activity.";
 export const CRYPTO_SCAM_REPLY = "Open the chat menu and choose “Emergency help for a scam or hack” to contact Security Alliance. Keep your recovery phrase and private keys to yourself.";
 export const CRYPTO_CLARIFY_REPLY = "What were you trying to do, and what happened? Include the wallet or network and any error you saw.";
 export const CRYPTO_UNAVAILABLE_REPLY = "Support is unavailable. Try again.";
-export const INVESTMENT_REFUSAL = "I can explain how the tools work and what risks to consider. You decide whether to invest.";
-const fixedReplies = [CRYPTO_SCAM_REPLY, CRYPTO_CLARIFY_REPLY, CRYPTO_UNAVAILABLE_REPLY, INVESTMENT_REFUSAL, ...Object.values(CRYPTO_LOOKUP_REPLIES)];
+export const INVESTMENT_REFUSAL = "I can explain the risks, but I can’t pick investments for you. You could lose all the money you invest.";
+const fixedReplies = [CRYPTO_OFF_TOPIC_REPLY, CRYPTO_SCAM_REPLY, CRYPTO_CLARIFY_REPLY, CRYPTO_UNAVAILABLE_REPLY, INVESTMENT_REFUSAL, ...Object.values(CRYPTO_LOOKUP_REPLIES)];
 let translations: ServiceReplyTable | undefined;
 let replies: ReadonlyMap<string, string> | undefined;
 const checkedTranslations = () =>

@@ -4,18 +4,20 @@
     {
       "topic": "networks",
       "question": "Why does a reverted Ethereum transaction still cost gas?",
-      "answer": "A failed Ethereum transaction can still use gas because the network did work before it stopped. A revert undoes the changes. For a regular transaction, the sender still pays for that work in ETH. Look up the transaction ID to see its status and fee.",
+      "answer": "If an Ethereum swap shows Reverted or Failed, the swap was undone. You didn't exchange the input tokens. The network still did work, so the sender usually paid a fee in ETH. A separate approval that succeeded can still be active and have its own fee. Open the swap transaction in an explorer and check its status, fee and error. An expired deadline or a price outside your limit can cause a swap to fail. The fee alone doesn't tell you the cause.",
       "references": [
         "https://ethereum.org/developers/docs/gas/",
-        "https://ethereum.org/developers/docs/data-and-analytics/block-explorers/"
+        "https://ethereum.org/developers/docs/data-and-analytics/block-explorers/",
+        "https://support.uniswap.org/hc/en-us/articles/8643794102669-Price-Impact-vs-Price-Slippage"
       ]
     },
     {
       "topic": "safety",
       "question": "Does support need my recovery phrase to help me?",
-      "answer": "No. Anyone who has your recovery words or private key can take control of your wallet. If someone claiming to be support asks for them, stop replying. Open the service’s official app or site yourself to reach support.",
+      "answer": "No. Anyone with your recovery words or private key can take your funds. To set up your wallet, start with its official app or device and create it yourself. Support can explain the screens while you keep the words private. If someone claiming to be support asks for any of the words, stop replying. Open the service's official app or site yourself to reach support.",
       "references": [
-        "https://ethereum.org/security/"
+        "https://ethereum.org/security/",
+        "https://bitcoin.org/en/secure-your-wallet"
       ]
     },
     {
@@ -71,9 +73,10 @@
     {
       "topic": "wallets",
       "question": "Why can I see my Bitcoin balance in a watch-only wallet but cannot spend it?",
-      "answer": "Importing a Bitcoin address into BlueWallet lets you see its balance and receive payments. An address alone cannot sign a transaction. You cannot reconstruct the recovery words from it. To spend, use the original wallet or hardware device that holds the keys. If you lost that device, look for your own backup. Keep your recovery words and private keys to yourself.",
+      "answer": "A watch-only wallet shows your balance and incoming payments. If you added only a public address on a second phone, that phone can show the wallet but cannot spend its funds. The original wallet or hardware device holds the signing key. A public address cannot recreate it. If the original device is lost, its backup can restore access in the wallet maker’s verified app on a trusted device, or on a compatible hardware wallet. Keep the backup private and out of chats and websites.",
       "references": [
-        "https://bluewallet.io/watch-only/"
+        "https://bluewallet.io/watch-only/",
+        "https://trezor.io/guides/trezor-suite/getting-to-know-trezor-suite"
       ]
     },
     {
@@ -186,10 +189,20 @@
     {
       "topic": "networks",
       "question": "Can I deposit either USDC or USDC.e from Arbitrum into an exchange?",
-      "answer": "USDC on Arbitrum One and USDC.e have different token contracts. Circle issues the native USDC. USDC.e is a bridged version. An exchange that accepts one may not accept the other. Compare the network and the token contract in your wallet with the exchange’s deposit instructions. If the exchange only lists a ticker, ask its official support which contract it accepts before sending.",
+      "answer": "Check both the network and the token contract. On Arbitrum One, Circle issues native USDC, and USDC.e comes from the bridge. A name or ticker alone can't identify either one. Compare the token you hold with the contract published by Circle or the official bridge. Then check which contract the receiving exchange accepts on that network. Some accept only one version. If the exchange lists just USDC, ask its official support which contract it credits before sending.",
       "references": [
         "https://www.circle.com/multi-chain-usdc/arbitrum",
         "https://developers.circle.com/stablecoins/usdc-contract-addresses"
+      ]
+    },
+    {
+      "topic": "networks",
+      "question": "What should I check in a quote for exchanging bridged USDC.e for native USDC on the same network?",
+      "answer": "USDC.e can be a bridged token. Its name alone cannot prove which token you hold. Look up the input token’s contract address in the bridge’s official documentation. Compare the output contract with Circle’s native USDC address for the exact same network. Both can have similar names. The wallet’s quote shows the amount you would receive and the network fee. A typical swap needs the network’s fee token in that wallet on that network, unless the app sponsors the fee. If an app or exchange will receive the result, check which network and contract it accepts.",
+      "references": [
+        "https://www.circle.com/multi-chain-usdc/arbitrum",
+        "https://developers.circle.com/stablecoins/usdc-contract-addresses",
+        "https://support.uniswap.org/hc/en-us/articles/11306054635277-How-to-swap-tokens-using-the-Uniswap-Wallet"
       ]
     },
     {
@@ -258,7 +271,7 @@
     {
       "topic": "wallets",
       "question": "I restored my wallet on a new phone. Why is the address different and the balance zero?",
-      "answer": "Check the selected account and network against your old wallet or transaction history. Coins stay on the network when you change phones. A different address or a zero balance on the new phone alone cannot prove the funds are gone. If the old wallet used an optional recovery passphrase, the same backup words need the exact same passphrase to open that wallet. A different or missing passphrase opens a different wallet. This passphrase is optional and separate from an app password or PIN. A wallet maker cannot reset a lost recovery passphrase. Keep it and your backup words private.",
+      "answer": "A recovery passphrase, sometimes called an extra word, is optional. If you never set one, the original backup words open the standard wallet. If you did set one, you need those words and the exact same passphrase. Even a typo can open a different, empty wallet. The wallet maker can’t reset it. An app password or device PIN just unlocks that app or device. If a restored balance looks wrong, compare the public address, account and network with your old wallet. Use the wallet maker’s own recovery steps privately. Keep the backup and passphrase out of chats and websites.",
       "references": [
         "https://trezor.io/guides/backups-recovery/advanced-wallets/what-is-a-passphrase",
         "https://bluewallet.io/docs/import-passphrase/"
@@ -362,7 +375,7 @@
     {
       "topic": "exchanges",
       "question": "I sent crypto to my exchange on the wrong network. Can I get it back?",
-      "answer": "Two networks can use the same address format. Check the transaction on the network you used. If the address belongs to the exchange, only the exchange can credit or recover that deposit. Open its official support page from your account. Give them the transaction ID, asset, amount, network used and network requested. Recovery depends on the exchange. Repeating the payment cannot fix the first one.",
+      "answer": "Two networks can use the same address format. Open the transaction ID on the network you used and compare the full receiving address with the exchange's deposit address. A confirmed transfer can't be canceled. If the exchange controls that address, only it can credit or recover the deposit. Send its official support the transaction ID, asset, amount, address and both network names. Ask whether recovery is possible, the fee and the timing. Recovery isn't guaranteed. Another transfer won't fix the first one.",
       "references": [
         "https://www.binance.com/en/support/faq/4d1347b4d6d44564ba44ea785703a4fd",
         "https://help.coinbase.com/en/coinbase/getting-started/crypto-education/what-is-a-transaction-hash-hash-id"
@@ -432,10 +445,11 @@
     {
       "topic": "networks",
       "question": "A deposit page wants me to choose a network and I don't know which one to pick.",
-      "answer": "Open Receive or Deposit on the receiving side and look at the networks it accepts for that asset. Choose one the sender supports too. For example, if the receiving instructions say USDC on Solana, choose USDC and Solana on the sending side.",
+      "answer": "Open Deposit or Receive where the money should arrive. Check the exact asset, network and receiving address shown there. Choose the same asset and network on the sending side. For example, USDC on Solana must go to a deposit that accepts USDC on Solana. If the two sides have no network in common, stop. If you want to test with a small amount, check the deposit minimum and network fee first so the test can be credited.",
       "references": [
         "https://ethereum.org/bridges/",
-        "https://solana.com/learn/sending-and-receiving-sol"
+        "https://solana.com/learn/sending-and-receiving-sol",
+        "https://help.coinbase.com/en/coinbase/trading-and-funding/cryptocurrency-trading-pairs/send-and-receive-troubleshooting"
       ]
     },
     {
@@ -477,7 +491,7 @@
     {
       "topic": "networks",
       "question": "My Solana transaction failed but I was still charged a fee.",
-      "answer": "A failed Solana transaction can still cost the network fee. The transfer or swap in that failed transaction didn’t complete. Look up its signature, the transaction ID, and check the error before trying again.",
+      "answer": "If the Solana explorer shows Failed, the transfer or swap in that transaction was undone. You didn't trade the input tokens, but processing the attempt can still cost a fee in SOL. Open the signature, Solana's transaction ID, to check the fee and the error. A price change can cause a swap to fail its limit. Check the actual error before trying again.",
       "references": [
         "https://solana.com/docs/core/transactions",
         "https://solana.com/developers/docs/core/fees"
@@ -562,7 +576,7 @@
     {
       "topic": "defi",
       "question": "What actually happens when I swap one token for another?",
-      "answer": "A swap trades one token for another. Before confirming in your wallet, check the network, which token you’ll give up, the minimum amount you’ll receive and the fee. You can look up the transaction after it goes through. Getting or refreshing a quote only shows a price. If the quote expired, open your wallet activity or order history first to see whether you already submitted a swap and whether it is pending or complete.",
+      "answer": "A quote shows a possible price, minimum amount and estimated fees. Viewing or refreshing it doesn’t move tokens or cost an onchain gas fee. If it expires, you can get a fresh quote. A token approval gives permission but isn’t the trade. For a wallet swap, you decide whether to accept the trade in your own wallet. Open wallet activity and find the swap itself. Use its transaction ID to check the status before trying again. A pending swap can still change. A successful swap shows the amounts actually exchanged.",
       "references": [
         "https://support.uniswap.org/hc/en-us/articles/11306054635277-How-to-swap-tokens-using-the-Uniswap-Wallet",
         "https://support.uniswap.org/hc/en-us/articles/8120520483085-What-is-an-approval-transaction",
@@ -580,7 +594,7 @@
     {
       "topic": "defi",
       "question": "The app wants me to approve a token before it lets me swap.",
-      "answer": "An approval lets a named contract spend up to a set amount of a token. Check the token, spender and spending limit in your wallet. An approval alone does not complete the swap. An onchain approval can cost gas, and some apps also use a separate signature. OP Stack networks use the same ERC-20 token standard. Under that standard, a successful approve call must emit an Approval event that records the owner, spender and allowance at that moment. A Transfer event records token movement instead. A read that identifies no Approval event cannot establish that permission was granted, the spender, the amount approved or the amount still available. The token contract’s allowance query shows the current remaining limit for a specific owner and spender.",
+      "answer": "An approval lets a named contract spend up to a set amount of a token. An unlimited allowance can cover your entire current and future balance of that token on that network. It does not grant access to other tokens. Check the token, spender and spending limit in your wallet. An approval alone does not complete the swap. An onchain approval can cost gas, and some apps also use a separate signature. OP Stack networks use the same ERC-20 token standard. An Approval event records the owner, spender and allowance in effect when the token’s approval method succeeds. A Transfer event records token movement instead. A read that identifies no Approval event cannot establish that permission was granted, the spender, the amount approved or the amount still available. The token contract’s allowance query shows the current remaining limit for a specific owner and spender.",
       "references": [
         "https://eips.ethereum.org/EIPS/eip-20",
         "https://docs.optimism.io/app-developers/guides/building-apps",
@@ -633,7 +647,7 @@
     {
       "topic": "safety",
       "question": "Random tokens I never bought just showed up in my wallet. Is it safe to sell or claim them?",
-      "answer": "Leave the unexpected token alone. Simply receiving it doesn’t give its sender access to your other tokens. Ignore links in its name or description. Signing a claim on a fake site can put your real tokens at risk.",
+      "answer": "An unexpected NFT or token can just sit in your wallet. Receiving it doesn't give its sender access to your other assets. A link or QR code on it may lead to a fake claim page. Ignore the link. Never connect your wallet to a claim page. Never sign a claim to remove it. Use the wallet's built-in hide or report option if you want it out of view.",
       "references": [
         "https://help.phantom.com/articles/38409446731539",
         "https://ethereum.org/security/"
@@ -679,7 +693,7 @@
     {
       "topic": "safety",
       "question": "I disconnected my wallet from a sketchy site. Can it still take my tokens?",
-      "answer": "Yes, an existing token approval can still let a contract spend tokens after you disconnect. Review the approvals on that network and revoke the ones you no longer trust through your wallet’s official instructions. Revoking an onchain approval can cost a network fee.",
+      "answer": "Yes. Disconnecting closes the site connection. An existing approval still lets the named spender use the approved token on that network. An unlimited allowance can cover that token’s whole balance, including future deposits. Other tokens have their own permissions. In the wallet’s official approval checker, find the network, token and spender. Choosing Revoke prepares a transaction. The allowance ends if you accept the revocation in your own wallet and it succeeds onchain. A fee can apply. Revoking won’t return funds already spent.",
       "references": [
         "https://support.metamask.com/more-web3/learn/how-to-revoke-smart-contract-allowances-token-approvals/",
         "https://support.metamask.com/more-web3/dapps/disconnect-wallet-from-a-dapp/"
@@ -697,7 +711,7 @@
     {
       "topic": "safety",
       "question": "What is a safe way to back up my wallet offline?",
-      "answer": "For a wallet you back up with recovery words, write them down offline and keep the copy somewhere private and safe. An ordinary screenshot or cloud note can expose every account backed by those words.",
+      "answer": "Create the wallet yourself in its official app or on the hardware device. If it gives you recovery words, write them down in order on paper and keep the copy somewhere safe and private. Use the wallet's own backup check before relying on it. Anyone who gets those words can control the funds. Keep them out of chat, photos, email and cloud notes. Support can explain the screens while you keep the words to yourself.",
       "references": [
         "https://ethereum.org/security/",
         "https://bitcoin.org/en/secure-your-wallet"

@@ -2,7 +2,7 @@
   "licenseBasis": "a96c0d7ad57da7d605025b3cd98c1692d898bf02",
   "scope": "Templ web, support workers and shared chat and encryption code with self-host configuration.",
   "productionSources": {
-    "web": "f0c2fd059e9beaffc84a2180d5aff8d101643b01",
-    "workers": "b1b194836020a115f2182358e84b679d05cf3b69"
+    "web": "dd152651d78b82e4f1820950bed03cf35f82ccf0",
+    "workers": "0249c1d7c42d5f25f6dc64e8ac27d87d502eaebd"
   }
 }

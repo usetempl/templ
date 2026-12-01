@@ -1,6 +1,7 @@
+import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { groundedPassages } from "../src/managed-agent/grounded";
-import { addSource, recordFetch } from "../src/support-knowledge-kb";
+import { addSource, cryptoPromptPassage, recordFetch } from "../src/support-knowledge-kb";
 import { ensureSchema } from "../src/support-knowledge-schema";
 import { knowledgeTestDb } from "./knowledge-sqlite";
 
@@ -12,8 +13,11 @@ it("keeps desk FAQs available beside matching manuals when a translated question
   const db = knowledgeTestDb();
   ensureSchema(db, START);
   try {
-    const faqs = Array.from({ length: 52 }, (_, i) => {
-      const { id } = addSource(db, { kind: "faq", title: `Short member answer ${i}`, text: `Self-custody guide topic ${i}. The member keeps the account keys.` }, START);
+    const catalog = JSON.parse(readFileSync(new URL("../../../../packages/chat/knowledge/crypto-help-desk.json", import.meta.url), "utf8")).faqs as
+      { question: string; answer: string; references: string[] }[];
+    const faqs = catalog.map(faq => {
+      const text = [faq.answer, ...faq.references.map(url => "Reference: " + url)].join(" ");
+      const { id } = addSource(db, { kind: "faq", title: faq.question, text }, START);
       return `kb:${id}-1`;
     });
     const hidden = addSource(db, { kind: "faq", title: "Private exception", text: "Team answer.", visibility: "staff-only" }, START);
@@ -31,7 +35,7 @@ it("keeps desk FAQs available beside matching manuals when a translated question
       expect(selected.has(`kb:${hidden.id}-1`)).toBe(false);
       expect(context.hits.some(hit => hit.kind === "doc")).toBe(true);
       expect(context.version).toBe(neighbor.version);
-      expect(bytes(context.hits)).toBeLessThanOrEqual(BOUND);
+      expect(bytes(context.hits.map(hit => cryptoPromptPassage(hit)))).toBeLessThanOrEqual(BOUND);
     }
   } finally {
     db.raw.close();

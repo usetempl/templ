@@ -30,6 +30,7 @@ export type ModelRequest = {
   /** Internal task selector. Ordinary answers retain their pinned schema. */
   format?: "answer" | "handoff-learning";
   purpose?: WorkspaceCostEvent["purpose"];
+  deadlineAt?: number;
   onCostAttempt?: (consumer: (outcome: NonNullable<WorkspaceCostEvent["consumerOutcome"]>) => void) => void;
 };
 /** The model a GPT call requested, with its Standard usage once the provider confirmed that model. */

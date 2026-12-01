@@ -34,7 +34,7 @@ import { serviceReplyTable } from "../src/managed-agent/crypto-service-replies";
 import {
   CRYPTO_CLARIFY_REPLY,
   CRYPTO_REPLY_TRANSLATIONS,
-  CRYPTO_SCAM_REPLY,
+  CRYPTO_OFF_TOPIC_REPLY, CRYPTO_SCAM_REPLY,
   CRYPTO_TRIAGE_SYSTEM,
   CRYPTO_UNAVAILABLE_REPLY,
   INVESTMENT_REFUSAL,
@@ -60,7 +60,7 @@ const RECEIPT = "managed.grounded.receipt:";
 const LANGUAGE_RULE = "The reply language for this chat is";
 const bot = ("0x" + "4".repeat(40)) as ChatPrincipalId;
 const operator = ("0x" + "5".repeat(40)) as ChatPrincipalId;
-const FIXED = [CRYPTO_SCAM_REPLY, CRYPTO_CLARIFY_REPLY, CRYPTO_UNAVAILABLE_REPLY, INVESTMENT_REFUSAL, ...Object.values(CRYPTO_LOOKUP_REPLIES)];
+const FIXED = [CRYPTO_OFF_TOPIC_REPLY, CRYPTO_SCAM_REPLY, CRYPTO_CLARIFY_REPLY, CRYPTO_UNAVAILABLE_REPLY, INVESTMENT_REFUSAL, ...Object.values(CRYPTO_LOOKUP_REPLIES)];
 const SOURCES = [...FIXED, HOSTED_SOCIAL_REPLIES.offTopic];
 const TRANSLATED = CRYPTO_LANGUAGES.filter((language) => language.code !== "en");
 const INVALID: unknown[] = ["EN", "Fr", "fr-FR", "zh-hans", "pt", "xx", "", " fr", "fr\n", "en-US", 42, null, true, ["fr"], { code: "fr" }];
@@ -295,7 +295,7 @@ async function runDesk(draw: Rng, scenario: Scenario, terraOn = false, staff?: "
   const newer = draw.chance(0.25) ? undefined : draw.pick(CRYPTO_LANGUAGES.filter((language) => language.code !== sent)).code;
   const asked = draw.pick(TRANSLATED.filter((language) => language.code !== chosen));
   const verdict = draw.pick(["technical", "scam", "investing", "other"] as const);
-  const refusal = draw.pick([INVESTMENT_REFUSAL, HOSTED_SOCIAL_REPLIES.offTopic]);
+  const refusal = draw.pick([INVESTMENT_REFUSAL, CRYPTO_OFF_TOPIC_REPLY, HOSTED_SOCIAL_REPLIES.offTopic]);
   const db = knowledgeTestDb();
   ensureSchema(db, T);
   writeMeta(db, "room", roomId);
