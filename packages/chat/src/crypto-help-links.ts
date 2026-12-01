@@ -58,6 +58,7 @@ export const CRYPTO_PROVIDER_PAGES = {
   "blockscout-op-mainnet": { label: "Blockscout OP Mainnet", url: "https://explorer.optimism.io/" },
   "solana-foundation": { label: "Solana public RPC", url: "https://solana.com/developers/docs/references/clusters" },
   "publicnode-solana": { label: "PublicNode Solana", url: "https://solana.publicnode.com/" },
+  "helius-solana": { label: "Helius Solana", url: "https://www.helius.dev/solana-rpc-nodes" },
 } as const;
 export type CryptoProviderPage = (typeof CRYPTO_PROVIDER_PAGES)[keyof typeof CRYPTO_PROVIDER_PAGES];
 

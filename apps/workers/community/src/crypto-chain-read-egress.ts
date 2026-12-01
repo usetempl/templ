@@ -54,6 +54,11 @@ export const CRYPTO_PROVIDERS = Object.freeze({
     api: "rpc",
     base: "https://solana-rpc.publicnode.com",
   },
+  "helius-solana": {
+    chain: "solana",
+    api: "rpc",
+    base: "https://mainnet.helius-rpc.com",
+  },
 } as const);
 export type CryptoProviderId = keyof typeof CRYPTO_PROVIDERS;
 export type EsploraProvider = "mempool.space" | "blockstream.info";
@@ -61,7 +66,7 @@ type Registry = typeof CRYPTO_PROVIDERS;
 export type EthereumRpcProvider = { [K in CryptoProviderId]: Registry[K] extends { chain: CryptoEvmNetwork; api: "rpc" } ? K : never }[CryptoProviderId];
 type BlockscoutProvider = "blockscout" | "blockscout-op-mainnet";
 export type SqdProvider = "sqd-base" | "sqd-arbitrum";
-export type SolanaRpcProvider = "solana-foundation" | "publicnode-solana";
+export type SolanaRpcProvider = "solana-foundation" | "publicnode-solana" | "helius-solana";
 
 export const SOLANA_MAINNET_GENESIS =
   "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
@@ -109,6 +114,7 @@ const isolateState = createCryptoProviderState();
 
 export type CryptoChainReadDeps = {
   fetch?: CryptoFetch;
+  solanaArchiveKey?: string;
   now?: () => number;
   /** The whole lookup, in ms: default 8000, at most 10000. Each request also
    * stops after 4000 ms. */
@@ -147,6 +153,7 @@ export type CryptoSourceReport = {
 
 export type ReadContext = {
   readonly fetch: CryptoFetch;
+  readonly solanaArchiveKey?: string;
   readonly now: () => number;
   readonly deadlineAt: number;
   readonly state: CryptoProviderState;
@@ -164,6 +171,8 @@ export function readContext(deps: CryptoChainReadDeps = {}): ReadContext {
       : DEFAULT_DEADLINE_MS;
   return {
     fetch: deps.fetch ?? ((url, init) => fetch(url, init)),
+    solanaArchiveKey: typeof deps.solanaArchiveKey === "string" && /^[A-Za-z0-9_-]{8,256}$/.test(deps.solanaArchiveKey)
+      ? deps.solanaArchiveKey : undefined,
     now,
     deadlineAt: now() + span,
     state: deps.state ?? isolateState,
@@ -469,10 +478,13 @@ export const ETHEREUM_METHODS = Object.freeze([
   "eth_getTransactionReceipt",
   "eth_getBlockByHash",
 ] as const);
-export const SOLANA_METHODS = Object.freeze([
+const SOLANA_TRANSACTION_METHODS = [
   "getGenesisHash",
   "getSignatureStatuses",
   "getTransaction",
+] as const;
+export const SOLANA_METHODS = Object.freeze([
+  ...SOLANA_TRANSACTION_METHODS,
   "getSignaturesForAddress",
 ] as const);
 const RPC_MAX_BYTES: Record<RpcCall["method"], number> = {
@@ -539,11 +551,17 @@ export async function rpc(
   const { base, api, chain } = CRYPTO_PROVIDERS[provider];
   if (api !== "rpc") throw new CryptoEgressRefused("provider");
   const params = rpcParams(chain, call);
+  let url: string = base;
+  if (provider === "helius-solana") {
+    if (!ctx.solanaArchiveKey || !(SOLANA_TRANSACTION_METHODS as readonly string[]).includes(call.method))
+      throw new CryptoEgressRefused("archive scope");
+    url = base + "/?api-key=" + ctx.solanaArchiveKey;
+  }
   const id = ctx.nextId++;
   const reply = await send(
     ctx,
     provider,
-    base,
+    url,
     JSON.stringify({ jsonrpc: "2.0", id, method: call.method, params }),
     RPC_MAX_BYTES[call.method],
     false,

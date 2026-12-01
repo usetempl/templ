@@ -371,24 +371,20 @@ function txFacts(
   };
 }
 
-const voided = <T>(ctx: ReadContext, provider: EthereumRpcProvider): Observed<T> => ({
-  provider,
-  ok: false,
-  failure: fail(ctx, provider, { outcome: "invalid-response" }).failure,
-});
-
 async function observeTx(
   ctx: ReadContext,
   provider: EthereumRpcProvider,
   chain: CryptoEvmNetwork,
   hash: Hex,
 ): Promise<Observed<TxResult<EthereumTxFacts>>> {
-  if (await checkIdentity(ctx, provider)) return voided(ctx, provider);
+  const identity = await checkIdentity(ctx, provider);
+  if (identity) return { provider, ok: false, failure: identity };
   const [txReply, receiptReply] = await Promise.all([
     rpc(ctx, provider, { method: "eth_getTransactionByHash", hash }),
     rpc(ctx, provider, { method: "eth_getTransactionReceipt", hash }),
   ]);
-  if (!txReply.ok || !receiptReply.ok) return voided(ctx, provider);
+  if (!txReply.ok) return { provider, ok: false, failure: txReply.failure };
+  if (!receiptReply.ok) return { provider, ok: false, failure: receiptReply.failure };
   try {
     const tx = txReply.result === null ? null : rpcTx(txReply.result, chain);
     const receipt = receiptReply.result === null ? null : rpcReceipt(receiptReply.result);
@@ -413,15 +409,18 @@ async function observeTx(
       rpc(ctx, provider, { method: "eth_getBlockByHash", hash: receipt.blockHash }),
       rpc(ctx, provider, { method: "eth_blockNumber" }),
     ]);
-    if (!blockReply.ok || !tipReply.ok) return voided(ctx, provider);
+    if (!blockReply.ok) return { provider, ok: false, failure: blockReply.failure };
+    // The receipt and its block establish execution. Only the confirmation count needs the current head.
+    if (!tipReply.ok && !["http-error", "timeout", "skipped", "rate-limited", "cooling-down"].includes(tipReply.failure.outcome))
+      return { provider, ok: false, failure: tipReply.failure };
     const block = isRecord(blockReply.result) ? blockReply.result : invalid("block");
     if (
       hash32(block.hash) !== receipt.blockHash ||
       quantity(block.number) !== receipt.blockNumber
     )
       invalid("block");
-    const tip = quantity(tipReply.result);
-    if (tip < receipt.blockNumber) invalid("tip");
+    const tip = tipReply.ok ? quantity(tipReply.result) : null;
+    if (tip !== null && tip < receipt.blockNumber) invalid("tip");
     return {
       provider,
       ok: true,
@@ -429,7 +428,7 @@ async function observeTx(
     };
   } catch (error) {
     if (error instanceof CryptoEgressRefused) throw error;
-    return voided(ctx, provider);
+    return { provider, ok: false, failure: { outcome: "invalid-response" } };
   }
 }
 
@@ -447,13 +446,12 @@ export async function readEthereumTransaction(
     (a, b) => sameFacts(withoutTip(a), withoutTip(b)),
     (a, b) => {
       if (!a.found || !b.found) return a;
-      const counts = [a.tx.confirmations, b.tx.confirmations].filter(
-        (count): count is number => count !== null,
-      );
-      return { found: true, tx: { ...a.tx, confirmations: counts.length ? Math.min(...counts) : null } };
+      const confirmations = a.tx.confirmations === null || b.tx.confirmations === null
+        ? null : Math.min(a.tx.confirmations, b.tx.confirmations);
+      return { found: true, tx: { ...a.tx, confirmations } };
     },
   );
-  const sources = sourceReports(ctx, observed, (result) => result.found);
+  const sources = sourceReports(ctx, observed, (result) => result.found, "observation");
   const notes = txReadNotes(agreement, sources, value);
   if (value && !value.found) notes.add(chain === "ethereum" ? "ethereum-mainnet-only" : "selected-network-only");
   if (value?.found) {

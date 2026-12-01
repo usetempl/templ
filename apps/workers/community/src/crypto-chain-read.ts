@@ -238,7 +238,7 @@ export async function readCryptoTransaction(
       chain: "solana",
       id: parsed.signature,
       checkedAt: at,
-      ...(await readSolanaTransaction(ctx, parsed.signature)),
+      ...(await readSolanaTransaction(ctx, parsed.signature, "visitor")),
     };
   }
   // Only an untyped caller reaches this line.
@@ -337,7 +337,7 @@ export async function readNewestCryptoWalletTransaction(
     return { kind: "read", chain, id, checkedAt: at, ...read };
   }
   if (chain === "solana") {
-    const read = await readSolanaTransaction(ctx, id);
+    const read = await readSolanaTransaction(ctx, id, "wallet-history");
     if (read.agreement !== "agreed" || !read.result?.found) return null;
     const tx = read.result.tx;
     if (tx.slot !== height || tx.state !== newest.state || !(tx.feePayer === address ||

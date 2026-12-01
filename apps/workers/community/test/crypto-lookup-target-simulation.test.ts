@@ -42,6 +42,36 @@ simulate("uses the public address in the message or a current proof shared in th
   expect(resolveCryptoLookup("My wallet balance at 0x123456789abcde", verified.slice(0, 1))).toEqual({ kind: "clarify", reason: "need-address" });
   expect(resolveCryptoLookup("Check my wallet at https://nobody.invalid/address/" + address, verified)).toMatchObject({ kind: "none" });
   const id = random.text("abcdef0123456789",64);
+  const missingDeposits = [
+    "Envié USDC por Base a un exchange. El explorador dice que la transferencia fue exitosa, pero mi saldo no aparece. ¿Qué compruebo antes de volver a enviar?",
+    "My exchange deposit on Base is confirmed but my balance is still zero. What should I check?",
+    "My deposit at Coinbase on Base is missing.",
+    "Enviei USDC na Base para a corretora. A transferência foi confirmada mas meu saldo não apareceu. O que eu confiro?",
+    "Le transfert vers ma plateforme est confirmé, mais mon solde reste à zéro. Que vérifier ?",
+    "Die Transaktion an meine Börse ist bestätigt, aber mein Guthaben fehlt. Wie gehe ich vor?",
+    "我的交易已确认，交易所还没显示充值。我该检查什么？",
+    "My deposit is missing from the exchange, whose help page is https://exchange.example/help. What should I check?",
+  ];
+  for (const proofs of [[], verified]) {
+    for (const message of random.shuffle(missingDeposits)) expect(resolveCryptoLookup(message, proofs), message).toEqual({ kind: "none" });
+    expect(resolveCryptoLookup(missingDeposits[0] + " https://basescan.org/tx/0x" + id, proofs))
+      .toMatchObject({ kind: "lookup", from: "pasted", chain: "base", subject: "transaction", value: "0x" + id });
+    expect(resolveCryptoLookup(missingDeposits[0] + " 0x" + id, proofs)).toMatchObject({ kind: "clarify", reason: "need-explorer" });
+    expect(resolveCryptoLookup(missingDeposits[0] + " 0x" + id.slice(0, 40), proofs))
+      .toMatchObject({ kind: "lookup", from: "pasted", chain: "base", subject: "address" });
+  }
+  for (const text of [
+    "My deposit to the exchange is missing. Check my deposit on Base.",
+    "Mi saldo en Coinbase sigue en cero. Comprueba mi billetera en Base.",
+  ]) {
+    expect(resolveCryptoLookup(text, []), text).toMatchObject({ kind: "clarify", reason: "need-address" });
+    expect(resolveCryptoLookup(text, verified), text).toMatchObject({ kind: "lookup", from: "verified", value: address, chain: "base" });
+  }
+  expect(resolveCryptoLookup("I use Coinbase Wallet. What is my wallet balance on Base?", verified))
+    .toMatchObject({ kind: "lookup", from: "verified", value: address, chain: "base" });
+  expect(resolveCryptoLookup("Do not check my wallet. My exchange deposit is missing: https://basescan.org/tx/0x" + id, verified))
+    .toEqual({ kind: "none" });
+
   const signature = base58Encode(Uint8Array.from({ length: 64 }, () => random.int(0, 255)));
   expect(resolveCryptoLookup("https://solscan.io/tx/" + signature, [])).toMatchObject({ subject: "transaction", chain: "solana", value: signature });
   for (const text of [id, "tx 0x" + id, "Bitcoin transaction " + id, "Solana transaction " + signature]) {

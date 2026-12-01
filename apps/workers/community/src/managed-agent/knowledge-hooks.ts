@@ -63,6 +63,7 @@ export const GOLDEN_MANUAL_MS = 10 * 60_000;
 
 export type ManagedKnowledgeEnv = RunnerEnv &
   RoomClientEnv & {
+    CRYPTO_SOLANA_RPC_KEY?: string;
     SUPPORT_KNOWLEDGE?: DurableObjectNamespace;
     COST_METRICS?: DurableObjectNamespace;
   };
@@ -284,7 +285,9 @@ export async function runnerDeps(
     env,
     room,
     principal,
-    ...(room === "room:" + CRYPTO_SUPPORT_WORKSPACE ? { chainRead: cryptoChainReader() } : {}),
+    ...(room === "room:" + CRYPTO_SUPPORT_WORKSPACE
+      ? { chainRead: cryptoChainReader({ solanaArchiveKey: env.CRYPTO_SOLANA_RPC_KEY }) }
+      : {}),
     ...(env.AI &&
     /^[a-z0-9][a-z0-9-]{0,63}$/.test(env.MANAGED_AGENT_GATEWAY_ID ?? "")
       ? {

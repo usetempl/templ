@@ -24,7 +24,13 @@
       "change": "Explain the completed drafts and sent voice notes a visitor can replay or delete in the same browser, and the text retained in the case.",
       "reviewedBeforeSha256": "8eb3ac2821ff2e2ca62509f9d18c375ca0da1dd27d1c86ad3f25e5dc24f13e51",
       "reviewedAfterSha256": "164198031e591115c22686afb84cd82437bbd079778c035975ba9789881df182"
+    },
+    {
+      "date": "2026-11-30",
+      "change": "Name Helius as a possible recipient of the public transaction signature in a Crypto Help Solana transaction lookup. The request does not include chat messages.",
+      "reviewedBeforeSha256": "164198031e591115c22686afb84cd82437bbd079778c035975ba9789881df182",
+      "reviewedAfterSha256": "47bf448b92c6542cd70a717b123f52f77ae8182a658d9ace949cf5d7fd3a8010"
     }
   ],
-  "portablePageSha256": "164198031e591115c22686afb84cd82437bbd079778c035975ba9789881df182"
+  "portablePageSha256": "47bf448b92c6542cd70a717b123f52f77ae8182a658d9ace949cf5d7fd3a8010"
 }

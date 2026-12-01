@@ -427,9 +427,12 @@ const withoutCommitment = (result: TxResult<SolanaTxFacts>) =>
 export async function readSolanaTransaction(
   ctx: ReadContext,
   signature: string,
+  source: "visitor" | "wallet-history",
 ): Promise<TxReadBody<SolanaTxFacts>> {
+  const providers: readonly SolanaRpcProvider[] = source === "visitor" && ctx.solanaArchiveKey
+    ? ["helius-solana", "publicnode-solana"] : PROVIDERS;
   const observed = await Promise.all(
-    PROVIDERS.map((provider) => observeTx(ctx, provider, signature)),
+    providers.map((provider) => observeTx(ctx, provider, signature)),
   );
   const { agreement, value, observations } = agree(
     observed,

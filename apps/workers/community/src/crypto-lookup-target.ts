@@ -49,6 +49,9 @@ const specificWallet = /\b(?:(?:my|this|that|the verified|the shared|linked|veri
 const newestTransactionRequest = /\b(?:last|latest|newest|most recent)\s+(?:(?:bitcoin|ethereum|solana|base|arbitrum|eth|sol|btc)\s+)?(?:tx|transaction)\b|(?<![\p{L}\p{N}])(?:última|ultima|dernière|letzte[nrsm]?)\s+(?:transaç[ãa]o|transacci[oó]n|transaction|transaktion)\b|(?:最新|最后|最後)(?:の|的|一筆|一笔)?交易/iu;
 const newestFollowup = /^(?:(?:please (?:check|explain)|check|explain|show me) )?(?:the |my )?(?:latest|newest|most recent|last)(?: one| transaction| tx)?[.!? ]*$|^(?:(?:a|la|die) )?(?:última|ultima|dernière|letzte)(?: transação| transacción| transaction| transaktion)?[.!? ]*$/iu;
 const directRequest = /\b(?:look (?:at|up)|inspect|check|verifique|consulta|vérifie) (?:my|this|that|(?:a )?minha|(?:o )?meu|mi|mon|ma) (?:wallet|address|carteira|endereço|billetera|adresse|portefeuille)\b/iu;
+const exchangeAccount = /\b(?:exchanges?|corretoras?|plataformas?|plateformes?|b[oö]rsen?|(?:coinbase|binance|kraken)(?!\s+wallet\b))\b|交易所|取引所|거래소/iu;
+const depositOrCredit = /\b(?:deposits?|dep[oó]sitos?|dépôts?|einzahlungen?|saldo|solde|guthaben|balance|credited|acreditad[oa]|creditad[oa]|crédité)\b|充值|入金|到账|到帳|입금/iu;
+const asksForDepositLookup = /\b(?:check|inspect|look up|verifique|revise|revisa|comprueba|consulta|vérifie|prüfe) (?:my|this|that|meu|minha|este|esse|esta|essa|mi|mon|ma|ce|cette|mein(?:e[rm]?)?) (?:wallet|address|carteira|endereço|billetera|cartera|adresse|portefeuille|deposit|transaction|transfer(?:ência|encia)?|dep[oó]sito|transaç[ãa]o|transacci[oó]n|dépôt|transfert|transaktion|einzahlung)\b|\b(?:can|could|would) you (?:check|inspect|look (?:at|up)) (?:it|that|this)\b/iu;
 const noLookup = /\b(?:do not|don't|don’t|never|please avoid) (?:check|use|inspect|look|read|query|fetch)|\b(?:não|no) (?:consult[ea]|verifiqu?e|uses|busques)\b/i;
 const opaqueHex = /^(?:0x)?[0-9a-f]{64}$/i;
 const ethereumAddress = /^0x[0-9a-f]{40}$/i;
@@ -155,9 +158,13 @@ export function resolveCryptoLookup(text: string, verified: readonly CryptoWalle
       return resolveCryptoLookup(previousQuestion + "\non " + NETWORK_NAMES[networks[0]!], verified);
     }
   }
-  if (unsupportedLink) return activity.test(rest) ? { kind: "clarify", reason: "need-explorer" } : { kind: "none" };
   const myLatest = latestTransaction && /\b(?:my|minha|meu|mi|ma|mein(?:e[rm]?)?)\b|我的|私の/iu.test(rest);
-  if (!myLatest && !directRequest.test(rest) && (!specificWallet.test(rest) || !activity.test(rest))) return { kind: "none" };
+  const requestedWallet = myLatest || directRequest.test(rest);
+  // A verified address cannot establish whether an exchange credited its customer.
+  if (!requestedWallet && exchangeAccount.test(rest) && depositOrCredit.test(rest) && !asksForDepositLookup.test(rest))
+    return { kind: "none" };
+  if (unsupportedLink) return activity.test(rest) ? { kind: "clarify", reason: "need-explorer" } : { kind: "none" };
+  if (!requestedWallet && (!specificWallet.test(rest) || !activity.test(rest))) return { kind: "none" };
   if (selfService.test(rest)) return { kind: "none" };
   const misrouted = wrongNetwork.test(rest) || (networks.length > 1 && /\b(?:exchange|deposit|corretora|depósito)\b/iu.test(rest));
   if (misrouted && recoveryRequest.test(rest) && !lookupRequest.test(rest)) return { kind: "none" };

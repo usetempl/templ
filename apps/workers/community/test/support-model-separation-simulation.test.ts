@@ -155,8 +155,10 @@ simulate(
       const deps = await runnerDeps(db, {
         AI: ai,
         MANAGED_AGENT_GATEWAY_ID: "templ-support",
+        CRYPTO_SOLANA_RPC_KEY: "synthetic-solana-archive-test-key",
         ROOMS: features({}),
       } as unknown as ManagedKnowledgeEnv);
+      expect(typeof deps?.chainRead).toBe(room === DESK_ROOM ? "function" : "undefined");
       return { db, prepaidModel: deps!.prepaidModel! };
     };
     /** The customer's prepaid ledger, reached only by paid AI. */

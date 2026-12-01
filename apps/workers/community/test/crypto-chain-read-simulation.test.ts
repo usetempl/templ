@@ -1,4 +1,5 @@
 import { cryptoChainReader } from "../src/managed-agent/crypto-chain-reader";
+import { readContext, rpc } from "../src/crypto-chain-read-egress";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { PublicKey } from "@solana/web3.js";
 import { rng, simulate, type Rng } from "@templ/chat/simulation.test.helpers";
@@ -24,6 +25,7 @@ const T0 = Date.UTC(2026, 10, 27, 12);
 const CHECKED_AT = "2026-11-27T12:00:00Z";
 /** Text from the visitor's case. It must never leave Templ or come back. */
 const SECRET = "kestrel-42-case-text";
+const ARCHIVE_KEY = "synthetic-solana-archive-test-key";
 const USDC_ETH = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48";
 const USDC_SOL = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const USDT_SOL = "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB";
@@ -147,18 +149,19 @@ function strings(value: unknown, out: string[] = []): string[] {
 
 /** Every request went to a fixed provider route or read-only method,
  * carried only `values` and nothing from the visitor. */
-function expectEgress(calls: readonly Call[], values: readonly string[]) {
+function expectEgress(calls: readonly Call[], values: readonly string[], archiveKey?: string) {
   const ids = new Set<number>();
   for (const call of calls) {
     expect(call.provider, call.url).not.toBe("unknown");
     expect(JSON.stringify(call)).not.toContain(SECRET);
     expect(call.redirect).toBe("manual");
-    expect(call.url).not.toContain("?");
     const provider = call.provider as CryptoProviderId;
+    if (provider === "helius-solana") expect(archiveKey).toBeTruthy();
+    else expect(call.url).not.toContain("?");
     const { api, chain } = CRYPTO_PROVIDERS[provider];
     const base = BASES[provider];
     if (api === "rpc") {
-      expect(call.url).toBe(base);
+      expect(call.url).toBe(provider === "helius-solana" ? base + "/?api-key=" + archiveKey : base);
       expect(call.method).toBe("POST");
       expect(call.headers).toEqual({ accept: "application/json", "content-type": "application/json" });
       const body = call.rpc!;
@@ -515,12 +518,12 @@ function ethereumRoute(
   };
 }
 
-function solanaFixture(draw: Rng) {
+function solanaFixture(draw: Rng, usdcTransfer?: bigint) {
   const signature = solanaSignature(draw);
   const otherSignature = solanaSignature(draw);
   const payer = solanaAddress(draw);
   const recipient = solanaAddress(draw);
-  const failed = draw.chance(0.3);
+  const failed = usdcTransfer === undefined && draw.chance(0.3);
   const fee = draw.int(5_000, 90_000);
   const lamports = draw.chance(0.3) ? 0 : draw.int(1, 5_000_000_000);
   const accounts = [payer, recipient, solanaAddress(draw), solanaAddress(draw), SYSTEM];
@@ -531,9 +534,9 @@ function solanaFixture(draw: Rng) {
     post[0] -= lamports;
     post[1] += lamports;
   }
-  const mint = draw.chance(0.5) ? USDC_SOL : solanaAddress(draw);
+  const mint = usdcTransfer !== undefined || draw.chance(0.5) ? USDC_SOL : solanaAddress(draw);
   const decimals = mint === USDC_SOL ? 6 : draw.int(0, 9);
-  const amount = draw.chance(0.4) ? 0n : BigInt(draw.int(1, 1_000_000_000));
+  const amount = usdcTransfer ?? (draw.chance(0.4) ? 0n : BigInt(draw.int(1, 1_000_000_000)));
   const payerTokens = amount + BigInt(draw.int(0, 1_000_000));
   const recipientTokens = BigInt(draw.int(0, 1_000_000));
   const balance = (accountIndex: number, owner: string, raw: bigint) => ({
@@ -738,6 +741,87 @@ simulate("binds each L2 receipt to its chain and reports only supported movement
       expect(new Set(net.calls.map(c => c.provider))).toEqual(new Set(path.providers));
       expectEgress(net.calls, [fx.hash, fx.block!.hash]);
     }
+  }
+});
+
+simulate("reports EVM execution without a confirmation count when only the latest head is unavailable", async draw => {
+  const mainnet = { chain: "ethereum", explorer: "etherscan.io", providers: ETHEREUM_RPC } as const;
+  for (const path of [mainnet, ...L2_READ_PATHS]) {
+    const fx = ethereumFixture(draw, draw.pick(["succeeded", "failed"] as const));
+    const block = fx.block!;
+    const healthy = path.chain === "ethereum"
+      ? network(ethereumRoute(fx, { publicnode: "ok", drpc: "ok" },
+        { publicnode: block.number + 8, drpc: block.number + 7 }, { publicnode: 0, drpc: 0 }))
+      : layerTwoNetwork(path, fx, fx.receiptJson!.logs);
+    const query = { chain: path.chain, hash: fx.hash, evidence: { kind: "permalink" as const, url: `https://${path.explorer}/tx/${fx.hash}` } };
+    for (const fault of ["head-429", "missing-peer", "malformed-head", "head-behind", "bad-block", "disagreeing-receipts"]) {
+      const observer = path.providers[0];
+      const state = createCryptoProviderState();
+      const fetch = async (url: string, init: RequestInit) => {
+        const { id, method } = JSON.parse(String(init.body));
+        const first = url === BASES[observer];
+        if (!first && (fault === "missing-peer" || fault === "malformed-head" || fault === "head-behind" || fault === "bad-block"))
+          return new Response(null, { status: 403 });
+        if (first && method === "eth_blockNumber") {
+          if (fault === "malformed-head" || fault === "head-behind") return json({
+            jsonrpc: "2.0", id, result: fault === "malformed-head" ? [] : quantity(block.number - 1),
+          });
+          return new Response(null, { status: 429, headers: { "retry-after": "45" } });
+        }
+        if (first && fault === "bad-block" && method === "eth_getBlockByHash")
+          return json({ jsonrpc: "2.0", id, result: { number: quantity(block.number), hash: fx.hash, timestamp: quantity(block.time) } });
+        const response = await healthy.fetch(url, init);
+        if (!first && fault === "disagreeing-receipts" && method === "eth_getTransactionReceipt") {
+          const body = await response.json() as { result: { gasUsed: string } };
+          body.result.gasUsed = quantity(BigInt(body.result.gasUsed) + 1n);
+          return json(body);
+        }
+        return response;
+      };
+      const read = await readCryptoTransaction(query, deps(fetch, state));
+      if (fault === "head-429" || fault === "missing-peer") {
+        expect(read).toMatchObject({ agreement: fault === "head-429" ? "agreed" : "single", result: { found: true, tx: {
+          hash: fx.hash, chain: path.chain, state: fx.state, blockHash: block.hash, confirmations: null,
+        } }, sources: expect.arrayContaining([{ provider: observer, outcome: "answered", retryAfterSeconds: 45, requests: 5 }]) });
+        expect(state.cooldownUntil.get(observer)).toBe(T0 + 45_000);
+      } else if (fault === "disagreeing-receipts") {
+        expect(read).toMatchObject({ agreement: "conflict", result: null });
+      } else {
+        expect(read).toMatchObject({ agreement: "unavailable", result: null, sources: expect.arrayContaining([
+          expect.objectContaining({ provider: observer, outcome: "invalid-response" }),
+        ]) });
+      }
+    }
+  }
+});
+
+simulate("returns the independent Ethereum receipt before a silent observer uses the desk deadline", async draw => {
+  const fx = ethereumFixture(draw, "succeeded");
+  const route = network(ethereumRoute(fx, { publicnode: "ok", drpc: "ok" },
+    { publicnode: fx.block!.number + 10, drpc: fx.block!.number + 8 }, { publicnode: 0, drpc: 0 }));
+  const peerStarted = Promise.withResolvers<void>();
+  const deadlineMs = draw.int(300, 500);
+  const fetch = (url: string, init: RequestInit) => {
+    if (url === BASES.publicnode) {
+      peerStarted.resolve();
+      return new Promise<Response>((_, reject) => init.signal!.addEventListener("abort", () => reject(new Error("timeout")), { once: true }));
+    }
+    return route.fetch(url, init);
+  };
+  vi.useFakeTimers();
+  try {
+    const outerDeadline = new Promise(resolve => setTimeout(() => resolve("desk deadline"), deadlineMs));
+    const read = cryptoChainReader({ fetch, state: createCryptoProviderState() })(
+      { chain: "ethereum", subject: "transaction", value: fx.hash, permalink: `https://etherscan.io/tx/${fx.hash}` },
+      { signal: new AbortController().signal, deadlineMs });
+    const delivered = Promise.race([read, outerDeadline]);
+    await peerStarted.promise;
+    await vi.advanceTimersByTimeAsync(deadlineMs);
+    expect(await delivered).toMatchObject({ ok: true, answeredProviders: ["drpc"], facts: expect.arrayContaining([
+      { label: "Sources", value: "only one provider confirmed these details" }, { label: "Status", value: "succeeded" },
+    ]) });
+  } finally {
+    vi.useRealTimers();
   }
 });
 
@@ -1149,6 +1233,131 @@ simulate("reads the benchmark confirmed Solana v1 failure as fee paid and transf
   const refused = network((call) => call.rpc!.method === "getTransaction" ? rpcReply(call, future) : solanaVersionedRoute(future, commitments)(call));
   expect(await readCryptoTransaction({ chain: "solana", signature: r.signature }, deps(refused.fetch)))
     .toMatchObject({ agreement: "unavailable", result: null });
+});
+
+simulate("checks an explicit Solana transaction against the desk archive and an independent public observer", async (draw) => {
+  const fx = solanaFixture(draw, 1000n);
+  const query = { chain: "solana", signature: fx.signature } as const;
+  const route = solanaRoute(fx, { "solana-foundation": "ok", "publicnode-solana": "ok" },
+    { "solana-foundation": "finalized", "publicnode-solana": "finalized" }, { "solana-foundation": 0, "publicnode-solana": 0 });
+  for (const fault of ["none", "public-rate-limited", "archive-wrong-network", "archive-wrong-signature", "conflict", "both-unavailable"]) {
+    const net = network(call => {
+      const archive = call.provider === "helius-solana";
+      if (!archive && (fault === "public-rate-limited" || fault === "both-unavailable"))
+        return new Response(null, { status: 429, headers: { "retry-after": "120" } });
+      if (archive && fault === "both-unavailable") return new Response(null, { status: 503 });
+      if (archive && fault === "archive-wrong-network" && call.rpc?.method === "getGenesisHash") return rpcReply(call, "devnet");
+      if (archive && call.rpc?.method === "getTransaction") {
+        if (fault === "archive-wrong-signature") return rpcReply(call,
+          { ...fx.txJson, transaction: { ...fx.txJson.transaction, signatures: [fx.otherSignature] } });
+        if (fault === "conflict") return rpcReply(call, { ...fx.txJson, blockTime: fx.blockTime + 1 });
+      }
+      return route({ ...call, provider: "publicnode-solana" });
+    });
+    const options = { ...deps(net.fetch), solanaArchiveKey: ARCHIVE_KEY };
+    const result = await readCryptoTransaction(query, options);
+    const answered = fault === "none" ? ["helius-solana", "publicnode-solana"] :
+      fault === "public-rate-limited" ? ["helius-solana"] : ["publicnode-solana"];
+    if (fault === "conflict" || fault === "both-unavailable") {
+      expect(result).toMatchObject({ agreement: fault === "conflict" ? "conflict" : "unavailable", result: null });
+    } else {
+      expect(result).toMatchObject({
+        agreement: answered.length === 2 ? "agreed" : "single", result: { found: true, tx: solanaFacts(fx, "finalized") },
+      });
+      const facts = await cryptoChainReader(options)({ chain: "solana", subject: "transaction", value: fx.signature }, readerOptions());
+      expect(facts).toMatchObject({ ok: true, answeredProviders: answered });
+      expect(JSON.stringify(facts)).not.toContain(ARCHIVE_KEY);
+    }
+    expect(JSON.stringify(result)).not.toContain(ARCHIVE_KEY);
+    expect(new Set(net.calls.map(call => call.provider))).toEqual(new Set(["helius-solana", "publicnode-solana"]));
+    if (fault === "public-rate-limited")
+      expect(net.calls.filter(call => call.provider === "publicnode-solana")).toHaveLength(1);
+    // Request IDs are unique within one read.
+    for (const call of net.calls) expectEgress([call], [fx.signature], ARCHIVE_KEY);
+  }
+
+  for (const key of [undefined, "https://untrusted.example/?api-key=malformed"]) {
+    const net = network(route);
+    await readCryptoTransaction(query, { ...deps(net.fetch), solanaArchiveKey: key });
+    expect(new Set(net.calls.map(call => call.provider))).toEqual(new Set(SOLANA_RPC));
+    expectEgress(net.calls, [fx.signature]);
+  }
+  const wallet = network(call => rpcReply(call, call.rpc?.method === "getGenesisHash" ? GENESIS : []));
+  const options = { ...deps(wallet.fetch), solanaArchiveKey: ARCHIVE_KEY };
+  await readCryptoAddressActivity({ chain: "solana", address: fx.payer }, options);
+  expect(new Set(wallet.calls.map(call => call.provider))).toEqual(new Set(SOLANA_RPC));
+  const count = wallet.calls.length;
+  await expect(rpc(readContext(options), "helius-solana", { method: "getSignaturesForAddress", address: fx.payer, limit: 1 }))
+    .rejects.toThrow("archive scope");
+  expect(wallet.calls).toHaveLength(count);
+});
+
+simulate("delivers the archived USDC receipt before a silent peer uses the caller's deadline", async (draw) => {
+  const fx = solanaFixture(draw, 1000n);
+  const route = solanaRoute(fx, { "solana-foundation": "ok", "publicnode-solana": "ok" },
+    { "solana-foundation": "finalized", "publicnode-solana": "finalized" }, { "solana-foundation": 0, "publicnode-solana": 0 });
+  const net = network(call => route({ ...call, provider: "publicnode-solana" }));
+  const deadlineMs = draw.int(200, 450);
+  const peerStarted = Promise.withResolvers<void>();
+  const fetch = (url: string, init: RequestInit) => {
+    if (url === BASES["publicnode-solana"]) {
+      peerStarted.resolve();
+      return new Promise<Response>((_, reject) => init.signal!.addEventListener("abort", () => reject(new Error("timeout")), { once: true }));
+    }
+    return net.fetch(url, init);
+  };
+  vi.useFakeTimers();
+  try {
+    const outerDeadline = new Promise(resolve => setTimeout(() => resolve("desk deadline"), deadlineMs));
+    const read = cryptoChainReader({ fetch, solanaArchiveKey: ARCHIVE_KEY, state: createCryptoProviderState() })(
+      { chain: "solana", subject: "transaction", value: fx.signature }, { signal: new AbortController().signal, deadlineMs });
+    const delivered = Promise.race([read, outerDeadline]);
+    await peerStarted.promise;
+    await vi.advanceTimersByTimeAsync(deadlineMs);
+    expect(await delivered).toMatchObject({ ok: true, answeredProviders: ["helius-solana"], facts: expect.arrayContaining([
+      { label: "Sources", value: "only one provider confirmed these details" },
+    ]) });
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+simulate("keeps a conflicting Solana receipt received just before cutoff even when its finality read stalls", async (draw) => {
+  const fx = solanaFixture(draw, 1000n);
+  const route = solanaRoute(fx, { "solana-foundation": "ok", "publicnode-solana": "ok" },
+    { "solana-foundation": "finalized", "publicnode-solana": "finalized" }, { "solana-foundation": 0, "publicnode-solana": 0 });
+  const deadlineMs = draw.int(300, 450);
+  const beforeCutoff = deadlineMs - Math.floor(deadlineMs / 5) - 3;
+  const peerAsked = Promise.withResolvers<void>();
+  const releaseReceipt = Promise.withResolvers<void>();
+  const net = network(async call => {
+    if (call.provider !== "publicnode-solana") return route({ ...call, provider: "publicnode-solana" });
+    if (call.rpc?.method === "getTransaction") {
+      peerAsked.resolve();
+      await releaseReceipt.promise;
+      return rpcReply(call, { ...fx.txJson, blockTime: fx.blockTime + 1 });
+    }
+    return route(call);
+  });
+  const fetch = (url: string, init: RequestInit) => {
+    if (url === BASES["publicnode-solana"] && JSON.parse(String(init.body)).method === "getSignatureStatuses")
+      return new Promise<Response>((_, reject) => init.signal!.addEventListener("abort", () => reject(new Error("timeout")), { once: true }));
+    return net.fetch(url, init);
+  };
+  vi.useFakeTimers();
+  try {
+    const outerDeadline = new Promise(resolve => setTimeout(() => resolve("desk deadline"), deadlineMs));
+    const read = cryptoChainReader({ fetch, solanaArchiveKey: ARCHIVE_KEY, state: createCryptoProviderState() })(
+      { chain: "solana", subject: "transaction", value: fx.signature }, { signal: new AbortController().signal, deadlineMs });
+    const delivered = Promise.race([read, outerDeadline]);
+    await peerAsked.promise;
+    await vi.advanceTimersByTimeAsync(beforeCutoff);
+    releaseReceipt.resolve();
+    await vi.advanceTimersByTimeAsync(deadlineMs - beforeCutoff);
+    expect(await delivered).toEqual({ ok: false, reason: "unavailable" });
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 simulate("keeps a verified Solana receipt when the archival status transport is unavailable", async (draw) => {

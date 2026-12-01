@@ -10,6 +10,7 @@ import {
   type SolanaTxFacts,
 } from "../crypto-chain-read";
 import type { CryptoChainReader, CryptoChainReading } from "./crypto-chain-facts";
+import { isCryptoEvmNetwork } from "@templ/chat/crypto-lookup-networks";
 
 type Fact = { label: string; value: string };
 /** Item lists come after the caveats, so the fact limit drops items first. */
@@ -76,7 +77,8 @@ function txFacts(tx: TxFacts): Facts {
   if (tx.chain !== "solana")
     return {
       core: [
-        ...fact("Status", tx.state), ...fact("Action", evmActions[tx.action]), ...fact("Confirmations", tx.confirmations),
+        ...fact("Status", tx.state), ...fact("Action", evmActions[tx.action]),
+        ...fact("Confirmations", tx.confirmations ?? (tx.state === "pending" ? null : "unavailable")),
         ...fact("Block time", tx.blockTime),
         ...fact("ETH sent directly", tx.valueMoved ? `${tx.valueEth} ETH` : "none recorded"),
         ...fact("Fee", tx.feeEth === null ? null : `${tx.feeEth} ETH`),
@@ -170,7 +172,10 @@ function reading(read: Read, { core, items }: Facts): Extract<CryptoChainReading
  * trouble come back as a refusal or an unavailable read, never as a guess. */
 export function cryptoChainReader(deps: Omit<CryptoChainReadDeps, "deadlineMs"> = {}): CryptoChainReader {
   return async (target, { deadlineMs, signal, reserveExtraRead }) => {
-    const options = { ...deps, deadlineMs };
+    // Return the checked receipt before the runner's outer timer when its other observer stalls.
+    const returnMargin = target.subject === "transaction" && (target.chain === "solana" || isCryptoEvmNetwork(target.chain))
+      ? Math.min(100, Math.floor(deadlineMs / 5)) : 0;
+    const options = { ...deps, deadlineMs: deadlineMs - returnMargin };
     if (target.subject === "address") {
       const now = deps.now ?? Date.now;
       const stopAt = now() + deadlineMs;
