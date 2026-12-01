@@ -1,3 +1,6 @@
+import { knowledgeTestDb } from "./knowledge-sqlite";
+import { ensureSchema } from "../src/support-knowledge-schema";
+import { readCaseChainFacts } from "../src/managed-agent/crypto-chain-facts";
 import { cryptoChainReader } from "../src/managed-agent/crypto-chain-reader";
 import { readContext, rpc } from "../src/crypto-chain-read-egress";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
@@ -169,7 +172,8 @@ function expectEgress(calls: readonly Call[], values: readonly string[], archive
       expect(body.jsonrpc).toBe("2.0");
       expect(ids.has(body.id), "a reused request id").toBe(false);
       ids.add(body.id);
-      expect(chain === "solana" ? METHODS.solana : METHODS.ethereum).toContain(body.method);
+      if (body.method === "eth_getBlockByNumber") expect(provider).toBe("alchemy-ethereum");
+      else expect(chain === "solana" ? METHODS.solana : METHODS.ethereum).toContain(body.method);
       for (const text of strings(body.params))
         expect(values.includes(text) || OPTION_STRINGS.has(text), text).toBe(true);
     } else {
@@ -795,6 +799,73 @@ simulate("reports EVM execution without a confirmation count when only the lates
   }
 });
 
+simulate("uses a mined Ethereum receipt after two transport outages within the original call budget", async draw => {
+  const fx = ethereumFixture(draw, "succeeded");
+  const block = fx.block!;
+  const receipt = fx.receiptJson!;
+  const query = { chain: "ethereum", hash: fx.hash,
+    evidence: { kind: "permalink", url: "https://etherscan.io/tx/" + fx.hash } } as const;
+  const primary = ethereumRoute(fx, { drpc: "ok", publicnode: "ok" }, { drpc: block.number + 10, publicnode: block.number + 10 });
+  for (const mode of ["early-outage", "after-identity", "partial", "wrong-network", "bad-body", "not-found", "disagreement",
+    "missing-block-entry", "reorg", "wrong-log", "pending", "no-record", "expired", "disabled"]) {
+    let clock = T0;
+    const net = network(call => {
+      const method = call.rpc!.method;
+      if (call.provider !== "alchemy-ethereum") {
+        if (mode === "expired") clock = T0 + 9000;
+        if (mode === "after-identity" && method === "eth_chainId") return rpcReply(call, "0x1");
+        if (mode === "partial" && (method === "eth_chainId" || method === "eth_getTransactionReceipt"))
+          return primary(call);
+        if (mode === "wrong-network" && call.provider === "publicnode") return rpcReply(call, "0x5");
+        if (mode === "bad-body" && call.provider === "publicnode") return json({ message: "bad" });
+        if (mode === "not-found" || mode === "disagreement") {
+          if (mode === "disagreement" && call.provider === "publicnode") return primary(call);
+          return rpcReply(call, method === "eth_chainId" ? "0x1" : null);
+        }
+        return new Response(null, { status: 503, headers: { "retry-after": "45" } });
+      }
+      if (method === "eth_getTransactionByHash" && mode === "pending") return rpcReply(call, { ...fx.txJson, blockNumber: null, blockHash: null });
+      if (method === "eth_getTransactionByHash" && mode === "no-record") return rpcReply(call, null);
+      if (method === "eth_getTransactionReceipt") {
+        if (mode === "pending" || mode === "no-record") return rpcReply(call, null);
+        const logs = receipt.logs.map(log => ({ ...log, transactionHash: fx.hash, blockHash: block.hash, blockNumber: quantity(block.number) }));
+        if (mode === "wrong-log") logs.push({ address: USDC_ETH, topics: [], data: "0x", logIndex: "0xff", removed: false,
+          blockHash: block.hash, blockNumber: quantity(block.number), transactionHash: block.hash });
+        return rpcReply(call, { ...receipt, logs });
+      }
+      if (method === "eth_getBlockByNumber") {
+        expect(call.rpc!.params).toEqual([quantity(block.number), false]);
+        return rpcReply(call, { hash: mode === "reorg" ? fx.hash : block.hash, number: quantity(block.number),
+          timestamp: quantity(block.time), transactions: [mode === "missing-block-entry" ? block.hash : fx.hash] });
+      }
+      return primary({ ...call, provider: "publicnode" });
+    });
+    const read = await readCryptoTransaction(query, { ...deps(net.fetch, createCryptoProviderState(), () => clock),
+      ethereumReceiptFallback: mode !== "disabled" });
+    const backups = net.calls.filter(call => call.provider === "alchemy-ethereum");
+    expect(net.calls.length).toBeLessThanOrEqual(10);
+    expectEgress(net.calls, [fx.hash, block.hash, quantity(block.number)]);
+    if (mode === "early-outage" || mode === "after-identity") {
+      expect(read).toMatchObject({ kind: "read", agreement: "single", result: { found: true, tx: {
+        state: "succeeded", hash: fx.hash, feeWei: ethereumFacts(fx, null).feeWei,
+        confirmations: mode === "early-outage" ? 11 : null,
+      } }, sources: expect.arrayContaining([expect.objectContaining({ provider: "alchemy-ethereum", outcome: "answered" })]),
+      notes: expect.arrayContaining(["single-source"]) });
+      expect(backups).toHaveLength(mode === "early-outage" ? 5 : 4);
+    } else if (["missing-block-entry", "reorg", "wrong-log", "pending", "no-record"].includes(mode)) {
+      expect(backups.length).toBeGreaterThan(0);
+      expect(read).toMatchObject({ agreement: "unavailable", result: null, sources: expect.arrayContaining([
+        expect.objectContaining({ provider: "alchemy-ethereum",
+          outcome: mode === "pending" || mode === "no-record" ? "no-mined-receipt" : "invalid-response" }),
+      ]) });
+    } else {
+      expect(backups).toHaveLength(0);
+      expect(read).toMatchObject(mode === "not-found" ? { agreement: "agreed", result: { found: false } } :
+        { agreement: mode === "disagreement" ? "conflict" : "unavailable", result: null });
+    }
+  }
+});
+
 simulate("returns the independent Ethereum receipt before a silent observer uses the desk deadline", async draw => {
   const fx = ethereumFixture(draw, "succeeded");
   const route = network(ethereumRoute(fx, { publicnode: "ok", drpc: "ok" },
@@ -848,6 +919,37 @@ simulate("keeps a pending or reverted direct ETH request separate from the value
     expect(facts["ETH sent directly"]).toBe("none recorded");
     expect(facts.Action).toMatch(/request|attempt/i);
     expect(facts.Action).not.toMatch(/(?:sent|moved|arrived) a[n ]/i);
+  }
+});
+
+simulate("labels Circle USDC only for the reviewed Arbitrum One and OP Mainnet contracts", async draw => {
+  const arbitrumUsdc = "0xaf88d065e77c8cc2239327c5edb3a432268e5831";
+  const opUsdc = "0x0b2c639c533813f4aa9d7837caf62653d097ff85";
+  for (const path of L2_READ_PATHS) {
+    const fx = ethereumFixture(draw, "succeeded");
+    const reviewed = path.chain === "arbitrum" ? arbitrumUsdc : path.chain === "op-mainnet" ? opUsdc : null;
+    const addresses = [
+      [arbitrumUsdc, 1n], [opUsdc, 1n],
+      [arbitrumUsdc, 1234567890123456789n], [opUsdc, 1234567890123456789n],
+      ["0xff970a61a04b1ca14834a43f5de4533ebddb5cc8", 1n], // Bridged USDC.e on Arbitrum One.
+      ["0x7f5c764cbc14f9669b88837ca1490cca17c31607", 1n], // Bridged USDC.e on OP Mainnet.
+      ["0x" + hex(draw, 20), 1000000n],
+    ] as const;
+    const logs = addresses.map(([address, amount], index) => ({
+      address, topics: [TRANSFER, topic(fx.from), topic(fx.to)], data: word(amount), logIndex: quantity(index), removed: false,
+      symbol: "USDC", name: "USD Coin", decimals: 6,
+    }));
+    const net = layerTwoNetwork(path, fx, logs);
+    const read = await readCryptoTransaction({ chain: path.chain, hash: fx.hash, evidence: {
+      kind: "permalink", url: `https://${path.explorer}/tx/${fx.hash}`,
+    } }, deps(net.fetch));
+    expect(read).toMatchObject({ agreement: "agreed", result: { found: true, tx: {
+      action: "token-transfer-log", tokenTransfers: addresses.map(([address, raw]) => ({
+        token: address, amountRaw: String(raw), label: address === reviewed ? "USDC" : null,
+        amount: address === reviewed ? decimal(raw, 6) : null,
+      })),
+    } } });
+    expectEgress(net.calls, [fx.hash, fx.block!.hash]);
   }
 });
 
@@ -1050,16 +1152,15 @@ const factValue = (facts: readonly { label: string; value: string }[], label: st
 const readerOptions = () => ({ signal: new AbortController().signal, deadlineMs: 8_000 });
 
 const APPROVAL_FAULTS = ["event-amount", "event-owner", "event-spender", "event-emitter", "duplicate-event", "no-event"] as const;
-type ApprovalCase = "exact" | "unlimited" | "reverted" | (typeof APPROVAL_FAULTS)[number];
-function baseApprovalNetwork(draw: Rng, scenario: ApprovalCase) {
+type ApprovalCase = "exact" | "reverted" | (typeof APPROVAL_FAULTS)[number];
+function baseApprovalNetwork(draw: Rng, scenario: ApprovalCase, amount: bigint) {
   const b = BENCHMARK.base;
-  const amount = scenario === "unlimited" ? word(MAX_UINT) : b.amount;
-  const input = scenario === "unlimited" ? b.input.slice(0, 74) + word(MAX_UINT).slice(2) : b.input;
+  const input = b.input.slice(0, 74) + word(amount).slice(2);
   const stranger = () => "0x" + hex(draw, 20);
   const event = {
     address: scenario === "event-emitter" ? stranger() : b.contractAddress,
     topics: [APPROVAL, topic(scenario === "event-owner" ? stranger() : b.owner), topic(scenario === "event-spender" ? stranger() : b.spender)],
-    data: scenario === "event-amount" ? word(BigInt(draw.int(1, 104_999_999))) : amount,
+    data: word(scenario === "event-amount" ? amount + 1n : amount),
     blockHash: b.blockHash, blockNumber: quantity(b.blockNumber), blockTimestamp: quantity(b.blockTime),
     transactionHash: b.hash, transactionIndex: "0x8", logIndex: "0x12", removed: false,
   };
@@ -1094,11 +1195,16 @@ function baseApprovalNetwork(draw: Rng, scenario: ApprovalCase) {
 simulate("proves the benchmark Base approval only from matching calldata and Approval event", async (draw) => {
   const b = BENCHMARK.base;
   const permalink = `https://basescan.org/tx/${b.hash}`;
-  for (const scenario of ["exact", "unlimited", "reverted", draw.pick(APPROVAL_FAULTS)] as const) {
-    const net = baseApprovalNetwork(draw, scenario);
+  const positive = BigInt(b.amount);
+  for (const [scenario, amount] of [
+    ["exact", 0n], ["exact", positive], ["exact", MAX_UINT],
+    ["reverted", 0n], ["reverted", positive],
+    ["no-event", 0n], ["event-amount", 0n], [draw.pick(APPROVAL_FAULTS), positive],
+  ] as const) {
+    const net = baseApprovalNetwork(draw, scenario, amount);
     const read = await readCryptoTransaction({ chain: "base", hash: b.hash, evidence: { kind: "permalink", url: permalink } }, deps(net.fetch));
     expectEgress(net.calls, [b.hash, b.blockHash]);
-    const proven = scenario === "exact" || scenario === "unlimited";
+    const proven = scenario === "exact";
     expect(read).toMatchObject({ kind: "read", agreement: "agreed", result: { found: true, tx: {
       state: scenario === "reverted" ? "failed" : "succeeded",
       action: proven ? "token-approval" : "token-approval-request",
@@ -1106,9 +1212,7 @@ simulate("proves the benchmark Base approval only from matching calldata and App
       approval: proven
         ? {
             token: b.contractAddress, tokenLabel: "USDC", owner: b.owner, spender: b.spender, spenderLabel: "Permit2",
-            amountRaw: scenario === "unlimited" ? MAX_UINT.toString() : "105000000",
-            amount: scenario === "unlimited" ? decimal(MAX_UINT, 6) : "105",
-            unlimited: scenario === "unlimited",
+            amountRaw: amount.toString(), amount: decimal(amount, 6), unlimited: amount === MAX_UINT,
           }
         : null,
     } } });
@@ -1116,12 +1220,15 @@ simulate("proves the benchmark Base approval only from matching calldata and App
     const facts = factsOf(await cryptoChainReader(deps(net.fetch))({ chain: "base", subject: "transaction", value: b.hash, permalink }, readerOptions()));
     const permission = factValue(facts, "Spending permission");
     expect(permission).toBe(proven
-      ? `${scenario === "unlimited" ? "unlimited USDC" : "105 USDC"} for Permit2, a contract on Templ's reviewed list; the approve call and the token's Approval event match`
+      ? `${amount === MAX_UINT ? "unlimited" : decimal(amount, 6)} USDC for Permit2, a contract on Templ's reviewed list; the approve call and the token's Approval event match`
       : undefined);
     expect(factValue(facts, "Token transfers")).toBe("none recorded");
     expect(!!factValue(facts, "Verification")?.includes("event logs")).toBe(proven);
     expect(factValue(facts, "ETH sent directly")).toBe("none recorded");
-    expect(factValue(facts, "Action")).toMatch(proven ? /^gave a spender permission.*no tokens moved/ : /^asked a token contract/);
+    const action = factValue(facts, "Action");
+    if (!proven) expect(action).toBe("asked the token contract to set a spending limit");
+    else if (amount === 0n) expect(action).toBe("set this spender's allowance for this token to zero in this transaction");
+    else expect(action).toBe("set this spender's allowance for this token in this transaction");
     // The permission names the spender by its reviewed label only.
     for (const id of [b.spender, b.spender.slice(-8), b.contractAddress.slice(-8)]) expect(permission ?? "").not.toContain(id);
   }
@@ -1233,6 +1340,53 @@ simulate("reads the benchmark confirmed Solana v1 failure as fee paid and transf
   const refused = network((call) => call.rpc!.method === "getTransaction" ? rpcReply(call, future) : solanaVersionedRoute(future, commitments)(call));
   expect(await readCryptoTransaction({ chain: "solana", signature: r.signature }, deps(refused.fetch)))
     .toMatchObject({ agreement: "unavailable", result: null });
+});
+
+simulate("separates wrapped SOL in a token account from its backing lamports and the network fee", async draw => {
+  for (const [mint, program] of [
+    ["So11111111111111111111111111111111111111112", SPL_TOKEN],
+    ["9pan9bMn5HatX4EJdBwg9VgCa7Uz5HL8N1m5D3NdXejP", "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"],
+  ]) {
+    const fx = solanaFixture(draw, 1_000_000_000n);
+    const { meta } = fx.txJson;
+    for (const balance of [...meta.preTokenBalances, ...meta.postTokenBalances]) {
+      balance.mint = mint;
+      balance.programId = program;
+      balance.uiTokenAmount.decimals = 9;
+    }
+    meta.preTokenBalances[0].uiTokenAmount.amount = "2000000000";
+    meta.postTokenBalances[0].uiTokenAmount.amount = "1000000000";
+    meta.preTokenBalances[1].uiTokenAmount.amount = "0";
+    meta.postTokenBalances[1].uiTokenAmount.amount = "1000000000";
+    meta.preBalances = [5_000_000_000, 0, 2_002_039_280, 2_039_280, 1];
+    meta.postBalances = [5_000_000_000 - fx.fee, 0, 1_002_039_280, 1_002_039_280, 1];
+    const net = network(solanaRoute(fx, { "solana-foundation": "ok", "publicnode-solana": "ok" },
+      { "solana-foundation": "confirmed", "publicnode-solana": "finalized" }, { "solana-foundation": 0, "publicnode-solana": 0 }));
+    const readDeps = deps(net.fetch);
+    const target = { chain: "solana", subject: "transaction", value: fx.signature } as const;
+    const facts = factsOf(await cryptoChainReader(readDeps)(target, readerOptions()));
+    expect(facts).toContainEqual({ label: "Token change", value: `1 wrapped SOL (WSOL) for token owner ${fx.recipient}` });
+    expect(facts).toContainEqual({ label: "SOL change", value: `1 SOL for ${fx.accounts[3]} (this account backs wrapped SOL)` });
+    expect(factValue(facts, "Fee payer")).toBe(fx.payer);
+    expectEgress(net.calls, [fx.signature]);
+    const groundedStart = net.calls.length;
+    const db = knowledgeTestDb();
+    ensureSchema(db, T0);
+    const grounded = await readCaseChainFacts({
+      db, now: () => T0, read: cryptoChainReader(readDeps), thread: "tc-" + "a".repeat(32), seq: 1,
+      latest: { id: "1", revision: 1 }, remainingMs: 8000,
+      lookup: { chain: "solana", subject: "transaction", from: "pasted", target: fx.signature },
+    });
+    if (!("facts" in grounded)) throw new Error("Expected masked Solana facts");
+    expect(grounded.facts.text).toContain("Fee payer:");
+    expect(grounded.facts.text).toContain("1 wrapped SOL (WSOL) for token owner");
+    expect(grounded.facts.text).toContain("this account backs wrapped SOL");
+    for (const id of [fx.signature, ...fx.accounts]) expect(grounded.facts.text).not.toContain(id);
+    expectEgress(net.calls.slice(groundedStart), [fx.signature]);
+    for (const balance of [...meta.preTokenBalances, ...meta.postTokenBalances]) balance.uiTokenAmount.decimals = 2;
+    expect(await readCryptoTransaction({ chain: "solana", signature: fx.signature }, readDeps))
+      .toMatchObject({ agreement: "unavailable", result: null });
+  }
 });
 
 simulate("checks an explicit Solana transaction against the desk archive and an independent public observer", async (draw) => {
@@ -1570,6 +1724,33 @@ describe("public chain reads", () => {
       if (expected.result?.found && !tx.block) notes.add("unconfirmed-can-change");
       expect(new Set((read as { notes: string[] }).notes)).toEqual(notes);
       expect(JSON.stringify(read)).not.toContain(SECRET);
+    }
+  });
+
+  simulate("reports a confirmed Bitcoin payment when only its confirmation count is unavailable", async (draw) => {
+    const tx = bitcoinTx(draw, hex(draw, 32), true);
+    const query = { chain: "bitcoin", txid: tx.txid, evidence: { kind: "permalink", url: "https://mempool.space/tx/" + tx.txid } } as const;
+    const height = tx.block!.height;
+    for (const limited of [[...ESPLORA], [draw.pick(ESPLORA)]]) {
+      const net = network(call => {
+        if (!call.url.endsWith("/blocks/tip/height")) return json(esploraJson(tx));
+        return limited.some(provider => provider === call.provider)
+          ? new Response(null, { status: 429, headers: { "retry-after": "12" } })
+          : new Response(String(height + 3));
+      });
+      expect(await readCryptoTransaction(query, deps(net.fetch))).toMatchObject({
+        agreement: "agreed",
+        result: { found: true, tx: bitcoinFacts(tx, null) },
+        sources: ESPLORA.map(provider => ({ provider, outcome: "answered", requests: 2, ...(limited.includes(provider) ? { retryAfterSeconds: 12 } : {}) })),
+        notes: ["provider-wait"],
+      });
+      expectEgress(net.calls, [tx.txid]);
+    }
+    for (const bad of [String(height - 1), "unknown"]) {
+      const net = network(call => call.url.endsWith("/blocks/tip/height") ? new Response(bad) : json(esploraJson(tx)));
+      expect(await readCryptoTransaction(query, deps(net.fetch))).toMatchObject({
+        agreement: "unavailable", result: null, sources: ESPLORA.map(provider => ({ provider, outcome: "invalid-response" })),
+      });
     }
   });
 
@@ -1927,6 +2108,37 @@ describe("public chain reads", () => {
     expect(state.cooldownUntil.get("blockscout")).toBe(T0 + 30_000);
   });
 
+  simulate("binds Solana wallet changes to the first signature, slot and outcome in history", async draw => {
+    const fx = solanaFixture(draw, 1_000_000n);
+    const { signature, slot, payer: wallet, txJson } = fx;
+    const entry = { signature, slot, err: null, confirmationStatus: "finalized" };
+    for (const [change, expected] of [
+      [{}, true],
+      [{ transaction: { ...txJson.transaction, signatures: [fx.otherSignature, signature] } }, false],
+      [{ slot: slot + 1 }, false],
+      [{ meta: { ...txJson.meta, err: { InstructionError: [0, "InvalidAccountData"] } } }, false],
+    ] as const) {
+      const net = network(call => {
+        const { method, params } = call.rpc!;
+        if (method === "getGenesisHash") return rpcReply(call, GENESIS);
+        if (method === "getSignaturesForAddress") return rpcReply(call, params[0] === wallet ? [entry] : []);
+        if (method === "getTransaction") return rpcReply(call, { ...txJson, ...change });
+        throw new Error("Unexpected Solana request " + method);
+      });
+      const read = await readCryptoAddressActivity({ chain: "solana", address: wallet }, deps(net.fetch));
+      expect(read).toMatchObject({ agreement: "agreed", activity: { items: [
+        { signature, slot, state: "succeeded", change: expected ? { feePaid: true } : null },
+      ] } });
+    }
+    const missingOutcome = network(call => {
+      if (call.rpc!.method === "getGenesisHash") return rpcReply(call, GENESIS);
+      if (call.rpc!.method === "getSignaturesForAddress") return rpcReply(call, [{ signature, slot }]);
+      throw new Error("History with an unknown outcome cannot authorize a receipt");
+    });
+    expect(await readCryptoAddressActivity({ chain: "solana", address: wallet }, deps(missingOutcome.fetch)))
+      .toMatchObject({ agreement: "unavailable", activity: null });
+  });
+
   it("reads a Solana wallet with its reviewed token accounts and this wallet's own changes", async () => {
     const draw = rng(9);
     const wallet = solanaAddress(draw);
@@ -1998,6 +2210,12 @@ describe("public chain reads", () => {
     });
     const read = await readCryptoAddressActivity({ chain: "solana", address: wallet }, deps(net.fetch));
     expectEgress(net.calls, [wallet, usdcAccount, usdtAccount, s1, s2, s3]);
+    const historyFacts = factsOf(await cryptoChainReader(deps(net.fetch))({
+      chain: "solana", subject: "address", value: wallet,
+    }, readerOptions()));
+    const displayed = historyFacts.filter(fact => fact.label === "Transaction").map(fact => fact.value);
+    expect(displayed[1]).toContain("5 USDC, another account paid the fee");
+    expect(displayed[2]).toContain("this wallet paid the 5000 lamport fee");
     const reserve = vi.fn(async () => false);
     expect(await readNewestCryptoWalletTransaction(read, deps(net.fetch), reserve)).toBeNull();
     expect(reserve).toHaveBeenCalledOnce();

@@ -1,6 +1,6 @@
 {
   "af": {
-    "Which wallet should I check? Send its public address.": "Watter beursie moet ek nagaan? Stuur die openbare adres.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Stuur die beursie se openbare adres sodat ek sy openbare aktiwiteit kan nagaan. Met net ’n adres kan ek nie geld uit die beursie stuur nie.",
     "Which one should I check? Send only that address or explorer link.": "Watter een moet ek nagaan? Stuur net die betrokke adres of die skakel daarna in die blokkettingverkenner.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Op watter netwerk was dit? Ek kan Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet en Solana nagaan.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Maak die transaksie in jou beursie oop en plak die blokverkenner-skakel daarvan hier.",
@@ -15,7 +15,7 @@
     "I can help with questions about this app. What would you like to know?": "Ek kan help met vrae oor hierdie toep. Wat wil jy graag weet?"
   },
   "ak": {
-    "Which wallet should I check? Send its public address.": "Wallet bɛn na menhwɛ? Soma ne address a ɛda adi no.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Fa wallet no address a ɛda adi no mane me, na matumi ahwɛ wallet no dwumadi a ɛda adi no. Mentumi mfa address nko ara nyi sika mfi wallet no mu.",
     "Which one should I check? Send only that address or explorer link.": "Emu nea ɛwɔ he na menhwɛ? Soma saa address no anaa explorer link no nkutoo.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Na ɛwɔ network bɛn so? Metumi ahwɛ Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet ne Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Bue transaction no wɔ wo wallet mu, na fa ne block explorer link no bɛtare ha.",
@@ -30,7 +30,7 @@
     "I can help with questions about this app. What would you like to know?": "Metumi aboa wo wɔ nsɛmmisa a ɛfa app yi ho. Dɛn na wopɛ sɛ wuhu?"
   },
   "am": {
-    "Which wallet should I check? Send its public address.": "የትኛውን ዋሌት ልፈትሽ? ይፋዊ አድራሻውን ይላኩ።",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "ይፋዊ እንቅስቃሴውን ለመፈተሽ እንድችል የዋሌቱን ይፋዊ አድራሻ ይላኩልኝ። በአድራሻ ብቻ ገንዘብ ማንቀሳቀስ አልችልም።",
     "Which one should I check? Send only that address or explorer link.": "የትኛውን ልፈትሽ? የዚያን አድራሻ ወይም የብሎክቼይን መፈለጊያ አገናኝ ብቻ ይላኩ።",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "በየትኛው ኔትወርክ ላይ ነበር? እነዚህን መፈተሽ እችላለሁ፦ Bitcoin፣ Ethereum፣ Base፣ Arbitrum One፣ OP Mainnet እና Solana።",
     "Open the transaction in your wallet and paste its block explorer link here.": "ግብይቱን በዋሌትዎ ውስጥ ይክፈቱ እና የብሎክ ኤክስፕሎረር ሊንኩን እዚህ ይለጥፉ።",
@@ -45,7 +45,7 @@
     "I can help with questions about this app. What would you like to know?": "ስለዚህ መተግበሪያ ላሉዎት ጥያቄዎች መልስ መስጠት እችላለሁ። ምን ማወቅ ይፈልጋሉ?"
   },
   "ar": {
-    "Which wallet should I check? Send its public address.": "أي محفظة تريد مني فحصها؟ أرسل عنوانها العام.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "أرسل العنوان العام للمحفظة حتى أتمكن من فحص نشاطها العام. لا يمكنني نقل الأموال بالعنوان وحده.",
     "Which one should I check? Send only that address or explorer link.": "أيّ عنوان تريدني أن أفحصه؟ أرسل هذا العنوان وحده أو رابطه في مستكشف الشبكة.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "على أي شبكة كان ذلك؟ يمكنني التحقق من Bitcoin و Ethereum و Base و Arbitrum One و OP Mainnet و Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "افتح المعاملة في محفظتك، ثم الصق هنا رابط مستكشف البلوكشين الخاص بها.",
@@ -60,7 +60,7 @@
     "I can help with questions about this app. What would you like to know?": "يمكنني الإجابة عن أسئلتك حول هذا التطبيق. ما الذي تود معرفته؟"
   },
   "as": {
-    "Which wallet should I check? Send its public address.": "মই কোনটো ৱালেট চাম? তাৰ ৰাজহুৱা ঠিকনাটো পঠিয়াওক।",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "ৱালেটটোৰ ৰাজহুৱা ঠিকনাটো পঠিয়াওক, যাতে মই তাৰ ৰাজহুৱা কাৰ্যকলাপ চাব পাৰোঁ। কেৱল ঠিকনাটোৰে মই ৱালেটৰ পৰা টকা পঠিয়াব নোৱাৰোঁ।",
     "Which one should I check? Send only that address or explorer link.": "মই কোনটো চাম? কেৱল সেই ঠিকনাটো বা ব্লকচেইন এক্সপ্ল’ৰাৰৰ লিংকটো পঠিয়াওক।",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "এইটো কোন নেটৱৰ্কত আছিল? মই Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet আৰু Solana পৰীক্ষা কৰিব পাৰোঁ।",
     "Open the transaction in your wallet and paste its block explorer link here.": "আপোনাৰ ৱালেটত লেনদেনটো খোলক আৰু তাৰ ব্লক এক্সপ্ল'ৰাৰ লিংকটো ইয়াত পেষ্ট কৰক।",
@@ -75,7 +75,7 @@
     "I can help with questions about this app. What would you like to know?": "এই এপটোৰ বিষয়ে আপোনাৰ প্ৰশ্নৰ উত্তৰ দিব পাৰোঁ। আপুনি কি জানিব বিচাৰে?"
   },
   "az": {
-    "Which wallet should I check? Send its public address.": "Hansı pul kisəsini yoxlayım? Həmin pul kisəsinin açıq ünvanını göndərin.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Pul kisəsinin açıq ünvanını göndərin ki, onun açıq fəaliyyətini yoxlaya bilim. Təkcə ünvanla pul kisəsindən vəsait köçürə bilmərəm.",
     "Which one should I check? Send only that address or explorer link.": "Hansını yoxlayım? Yalnız həmin ünvanı və ya blokçeyn izləyicisindəki keçidi göndərin.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Bu hansı şəbəkədə idi? Mən Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet və Solana şəbəkələrini yoxlaya bilərəm.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Əməliyyatı cüzdanınızda açın və onun blok eksploreri keçidini bura yapışdırın.",
@@ -90,7 +90,7 @@
     "I can help with questions about this app. What would you like to know?": "Bu tətbiqlə bağlı suallarınızı cavablandıra bilərəm. Nəyi bilmək istərdiniz?"
   },
   "be": {
-    "Which wallet should I check? Send its public address.": "Які кашалёк праверыць? Дашліце яго публічны адрас.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Дашліце публічны адрас кашалька, і я праверу яго публічную актыўнасць. З адным толькі адрасам я не магу пераводзіць сродкі.",
     "Which one should I check? Send only that address or explorer link.": "Што менавіта праверыць? Дашліце толькі адпаведны адрас або спасылку з аглядальніка блокчэйна.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "У якой сетцы гэта было? Я магу праверыць Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet і Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Адкрыйце транзакцыю ў сваім кашальку і ўстаўце сюды спасылку на яе ў аглядальніку блокаў.",
@@ -105,7 +105,7 @@
     "I can help with questions about this app. What would you like to know?": "Магу адказаць на вашы пытанні пра гэты дадатак. Што вы хочаце даведацца?"
   },
   "bg": {
-    "Which wallet should I check? Send its public address.": "Кой портфейл да проверя? Изпратете публичния му адрес.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Изпратете публичния адрес на портфейла, за да проверя публичната му активност. Само с адрес не мога да прехвърлям средства.",
     "Which one should I check? Send only that address or explorer link.": "Кое да проверя? Изпратете само съответния адрес или връзка от блокчейн експлорър.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "В коя мрежа беше това? Мога да проверя Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet и Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Отворете транзакцията в портфейла си и поставете тук линка към нея в блок експлоръра.",
@@ -120,7 +120,7 @@
     "I can help with questions about this app. What would you like to know?": "Мога да отговоря на въпросите ви за това приложение. Какво искате да знаете?"
   },
   "bho": {
-    "Which wallet should I check? Send its public address.": "हम कवना वॉलेट के जाँच करीं? ओकर सार्वजनिक पता भेजीं।",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "वॉलेट के सार्वजनिक पता भेजीं, ताकि हम ओकर सार्वजनिक गतिविधि देख सकीं। खाली पता से हम वॉलेट से पइसा ना भेज सकीले।",
     "Which one should I check? Send only that address or explorer link.": "हम कवना के जाँच करीं? खाली ओही के पता भा एक्सप्लोरर लिंक भेजीं।",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "ई कवना नेटवर्क पर भइल रहे? हम Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet आ Solana के जाँच कर सकेनी।",
     "Open the transaction in your wallet and paste its block explorer link here.": "अपना वॉलेट में ट्रांजैक्शन खोलीं आ ओकर ब्लॉक एक्सप्लोरर लिंक इहाँ पेस्ट करीं।",
@@ -135,7 +135,7 @@
     "I can help with questions about this app. What would you like to know?": "हम एह ऐप के बारे में राउर सवालन के जवाब दे सकेनी। रउआ का जाने के चाहत बानी?"
   },
   "bn": {
-    "Which wallet should I check? Send its public address.": "কোন ওয়ালেটটি দেখব? ওই ওয়ালেটের পাবলিক ঠিকানা পাঠান।",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "ওয়ালেটের পাবলিক ঠিকানাটি পাঠান, যাতে আমি এর পাবলিক কার্যকলাপ দেখতে পারি। শুধু ঠিকানা দিয়ে আমি ওয়ালেট থেকে টাকা পাঠাতে পারি না।",
     "Which one should I check? Send only that address or explorer link.": "কোনটি দেখব? শুধু সেই ঠিকানা বা ব্লকচেইন এক্সপ্লোরারের লিংক পাঠান।",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "এটি কোন নেটওয়ার্কে ছিল? আমি Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet এবং Solana চেক করতে পারি।",
     "Open the transaction in your wallet and paste its block explorer link here.": "আপনার ওয়ালেটে লেনদেনটি খুলুন এবং এর ব্লক এক্সপ্লোরার লিংকটি এখানে পেস্ট করুন।",
@@ -150,7 +150,7 @@
     "I can help with questions about this app. What would you like to know?": "এই অ্যাপ নিয়ে আপনার প্রশ্নের উত্তর দিতে পারি। কী জানতে চান?"
   },
   "bs": {
-    "Which wallet should I check? Send its public address.": "Koji novčanik da provjerim? Pošalji njegovu javnu adresu.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Pošalji javnu adresu novčanika da provjerim njegovu javnu aktivnost. Samo s adresom ne mogu prebacivati sredstva.",
     "Which one should I check? Send only that address or explorer link.": "Koji novčanik da provjerim? Pošalji samo njegovu adresu ili link iz preglednika blockchaina.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Na kojoj mreži je to bilo? Mogu provjeriti mreže Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet i Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Otvorite transakciju u svom novčaniku i ovdje zalijepite njen link iz block explorera.",
@@ -165,7 +165,7 @@
     "I can help with questions about this app. What would you like to know?": "Mogu pomoći s pitanjima o ovoj aplikaciji. Šta te zanima?"
   },
   "ca": {
-    "Which wallet should I check? Send its public address.": "Quina cartera vols que comprovi? Envia’m-ne l’adreça pública.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Envia’m l’adreça pública de la cartera perquè en pugui comprovar l’activitat pública. Només amb una adreça no puc moure fons.",
     "Which one should I check? Send only that address or explorer link.": "Quina vols que comprovi? Envia’m només l’adreça d’aquesta cartera o el seu enllaç a l’explorador de blocs.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "A quina xarxa va ser? Puc comprovar Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet i Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Obre la transacció al teu moneder i enganxa aquí el seu enllaç de l'explorador de blocs.",
@@ -180,7 +180,7 @@
     "I can help with questions about this app. What would you like to know?": "Puc respondre les teves preguntes sobre aquesta aplicació. Què t’agradaria saber?"
   },
   "ceb": {
-    "Which wallet should I check? Send its public address.": "Unsang wallet ang akong susihon? Ipadala ang publikong adres niini.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Ipadala ang publikong adres sa wallet aron masusi nako ang publikong kalihokan niini. Dili ko makabalhin og pondo gamit lang ang adres.",
     "Which one should I check? Send only that address or explorer link.": "Hain niini ang akong susihon? Ipadala lang kana nga adres o link sa explorer.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Sa unsang network kadto nahitabo? Mahimo nakong susihon ang Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet ug Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Ablihi ang transaksyon sa imong wallet ug i-paste dinhi ang block explorer link niini.",
@@ -195,7 +195,7 @@
     "I can help with questions about this app. What would you like to know?": "Makatabang ko sa imong mga pangutana bahin niining app. Unsay gusto nimong mahibaloan?"
   },
   "ckb": {
-    "Which wallet should I check? Send its public address.": "کام جزدان بپشکنم؟ ناونیشانە گشتییەکەی بنێرە.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "ناونیشانە گشتییەکەی جزدانەکە بنێرە تا بتوانم چالاکییە گشتییەکەی بپشکنم. تەنها بە ناونیشان ناتوانم پارە لە جزدانەکە بنێرم.",
     "Which one should I check? Send only that address or explorer link.": "کامیان بپشکنم؟ تەنها ئەو ناونیشانە یان بەستەرەکەی لە گەڕۆکی بلۆکچەین بنێرە.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "لەسەر کام تۆڕ بوو؟ دەتوانم Bitcoin، Ethereum، Base، Arbitrum One، OP Mainnet و Solana بپشکنم.",
     "Open the transaction in your wallet and paste its block explorer link here.": "مامەڵەکە لە جزدانەکەتدا بکەرەوە و بەستەری بلۆک ئێکسپلۆرەرەکەی لێرە بلکێنە.",
@@ -210,7 +210,7 @@
     "I can help with questions about this app. What would you like to know?": "دەتوانم وەڵامی پرسیارەکانت دەربارەی ئەم ئەپە بدەمەوە. دەتەوێت چی بزانیت؟"
   },
   "cs": {
-    "Which wallet should I check? Send its public address.": "Kterou peněženku mám zkontrolovat? Pošlete její veřejnou adresu.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Pošlete veřejnou adresu peněženky a já zkontroluji její veřejnou aktivitu. Jen s adresou nemohu přesouvat žádné prostředky.",
     "Which one should I check? Send only that address or explorer link.": "Kterou mám zkontrolovat? Pošlete jen její adresu nebo odkaz na ni z průzkumníku blockchainu.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Na které síti to bylo? Můžu zkontrolovat sítě Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet a Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Otevřete transakci ve své peněžence a vložte sem odkaz na ni z průzkumníka bloků.",
@@ -225,7 +225,7 @@
     "I can help with questions about this app. What would you like to know?": "Můžu vám odpovědět na otázky k této aplikaci. Co vás zajímá?"
   },
   "cy": {
-    "Which wallet should I check? Send its public address.": "Pa waled ddylwn i ei gwirio? Anfonwch ei chyfeiriad cyhoeddus.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Anfonwch gyfeiriad cyhoeddus y waled er mwyn i mi wirio ei gweithgarwch cyhoeddus. Alla i ddim symud arian â chyfeiriad yn unig.",
     "Which one should I check? Send only that address or explorer link.": "Pa un ddylwn i ei gwirio? Anfonwch y cyfeiriad hwnnw neu ddolen o archwiliwr blociau yn unig.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Ar ba rwydwaith oedd hyn? Galla i wirio Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet a Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Agorwch y trafodiad yn eich waled a gludwch ei ddolen archwiliwr blociau yma.",
@@ -240,7 +240,7 @@
     "I can help with questions about this app. What would you like to know?": "Gallaf ateb eich cwestiynau am yr ap hwn. Beth hoffech chi ei wybod?"
   },
   "da": {
-    "Which wallet should I check? Send its public address.": "Hvilken wallet skal jeg tjekke? Send dens offentlige adresse.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Send walletens offentlige adresse, så jeg kan tjekke dens offentlige aktivitet. Jeg kan ikke flytte penge med en adresse alene.",
     "Which one should I check? Send only that address or explorer link.": "Hvilken skal jeg tjekke? Send kun adressen eller linket til den i en block explorer.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Hvilket netværk var det på? Jeg kan tjekke Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet og Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Åbn transaktionen i din wallet, og indsæt dens block explorer-link her.",
@@ -255,7 +255,7 @@
     "I can help with questions about this app. What would you like to know?": "Jeg kan svare på dine spørgsmål om appen. Hvad vil du gerne vide?"
   },
   "de": {
-    "Which wallet should I check? Send its public address.": "Welche Wallet soll ich prüfen? Schick mir ihre öffentliche Adresse.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Schick mir die öffentliche Adresse der Wallet, damit ich ihre öffentlichen Aktivitäten prüfen kann. Allein mit einer Adresse kann ich kein Geld bewegen.",
     "Which one should I check? Send only that address or explorer link.": "Welche soll ich prüfen? Schick mir nur diese Adresse oder den Explorer-Link dazu.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "In welchem Netzwerk war das? Ich kann Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet und Solana prüfen.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Öffne die Transaktion in deiner Wallet und füge ihren Block-Explorer-Link hier ein.",
@@ -270,7 +270,7 @@
     "I can help with questions about this app. What would you like to know?": "Ich kann deine Fragen zu dieser App beantworten. Was möchtest du wissen?"
   },
   "el": {
-    "Which wallet should I check? Send its public address.": "Ποιο πορτοφόλι να ελέγξω; Στείλτε τη δημόσια διεύθυνσή του.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Στείλτε τη δημόσια διεύθυνση του πορτοφολιού, για να ελέγξω τη δημόσια δραστηριότητά του. Μόνο με μια διεύθυνση δεν μπορώ να μετακινήσω χρήματα.",
     "Which one should I check? Send only that address or explorer link.": "Ποιο να ελέγξω; Στείλτε μόνο τη συγκεκριμένη διεύθυνση ή τον σύνδεσμό της σε block explorer.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Σε ποιο δίκτυο έγινε; Μπορώ να ελέγξω τα δίκτυα Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet και Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Ανοίξτε τη συναλλαγή στο πορτοφόλι σας και επικολλήστε εδώ τον σύνδεσμό της στον block explorer.",
@@ -285,7 +285,7 @@
     "I can help with questions about this app. What would you like to know?": "Μπορώ να απαντήσω σε ερωτήσεις για αυτή την εφαρμογή. Τι θα θέλατε να μάθετε;"
   },
   "es": {
-    "Which wallet should I check? Send its public address.": "¿Qué billetera quieres que revise? Envíame su dirección pública.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Envíame la dirección pública de la billetera para que pueda revisar su actividad pública. Solo con una dirección no puedo mover fondos.",
     "Which one should I check? Send only that address or explorer link.": "¿Cuál quieres que revise? Envíame solo esa dirección pública o el enlace del explorador.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "¿En qué red fue? Puedo revisar Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet y Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Abre la transacción en tu billetera y pega aquí su enlace del explorador de bloques.",
@@ -300,7 +300,7 @@
     "I can help with questions about this app. What would you like to know?": "Puedo responder tus preguntas sobre esta app. ¿Qué te gustaría saber?"
   },
   "et": {
-    "Which wallet should I check? Send its public address.": "Millist rahakotti peaksin kontrollima? Saada selle avalik aadress.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Saada rahakoti avalik aadress, et saaksin kontrollida selle avalikku tegevust. Ainult aadressiga ei saa ma raha liigutada.",
     "Which one should I check? Send only that address or explorer link.": "Millist neist peaksin kontrollima? Saada ainult selle aadress või vastav link plokiahela sirvijas.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Mis võrgus see oli? Saan kontrollida neid võrke: Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet ja Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Ava tehing oma rahakotis ja kleebi siia selle tehingu link plokiahela uurijast.",
@@ -315,7 +315,7 @@
     "I can help with questions about this app. What would you like to know?": "Saan vastata su küsimustele selle äpi kohta. Mida soovid teada?"
   },
   "eu": {
-    "Which wallet should I check? Send its public address.": "Zein diru-zorro begiratu behar dut? Bidali haren helbide publikoa.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Bidali diru-zorroaren helbide publikoa, haren jarduera publikoa egiaztatu ahal izateko. Helbide hutsarekin ezin ditut funtsak mugitu.",
     "Which one should I check? Send only that address or explorer link.": "Zein begiratu behar dut? Bidali helbide hori edo bloke-esploratzaileko esteka bakarrik.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Zein saretan izan zen? Sare hauek egiazta ditzaket: Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet eta Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Ireki transakzioa zure zorroan eta itsatsi hemen haren bloke-arakatzaileko esteka.",
@@ -330,7 +330,7 @@
     "I can help with questions about this app. What would you like to know?": "Aplikazio honi buruzko zalantzak argitzen lagun diezazuket. Zer jakin nahi duzu?"
   },
   "fa": {
-    "Which wallet should I check? Send its public address.": "کدام کیف پول را بررسی کنم؟ آدرس عمومی آن را بفرستید.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "آدرس عمومی کیف پول را بفرستید تا بتوانم فعالیت عمومی آن را بررسی کنم. فقط با داشتن آدرس نمی‌توانم پولی را جابه‌جا کنم.",
     "Which one should I check? Send only that address or explorer link.": "کدام مورد را بررسی کنم؟ فقط همان آدرس یا پیوند آن در مرورگر بلاک‌چین را بفرستید.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "در کدام شبکه بود؟ من می‌توانم Bitcoin، Ethereum، Base، Arbitrum One، OP Mainnet و Solana را بررسی کنم.",
     "Open the transaction in your wallet and paste its block explorer link here.": "تراکنش را در کیف پولتان باز کنید و لینک کاوشگر بلاکچین آن را اینجا جای‌گذاری کنید.",
@@ -345,7 +345,7 @@
     "I can help with questions about this app. What would you like to know?": "می‌توانم به پرسش‌هایتان دربارهٔ این برنامه پاسخ بدهم. چه چیزی می‌خواهید بدانید؟"
   },
   "fi": {
-    "Which wallet should I check? Send its public address.": "Minkä lompakon tarkistan? Lähetä sen julkinen osoite.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Lähetä lompakon julkinen osoite, niin voin tarkistaa sen julkiset tapahtumat. En voi siirtää varoja pelkän osoitteen avulla.",
     "Which one should I check? Send only that address or explorer link.": "Minkä niistä tarkistan? Lähetä vain kyseinen osoite tai linkki lohkoketjuselaimeen.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Missä verkossa se oli? Voin tarkistaa nämä verkot: Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet ja Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Avaa tapahtuma lompakossasi ja liitä sen lohkoketjuselaimen linkki tähän.",
@@ -360,7 +360,7 @@
     "I can help with questions about this app. What would you like to know?": "Voin vastata kysymyksiisi tästä sovelluksesta. Mitä haluaisit tietää?"
   },
   "fil": {
-    "Which wallet should I check? Send its public address.": "Aling wallet ang susuriin ko? Ipadala ang public address nito.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Ibahagi ang public address ng wallet para masuri ko ang pampublikong aktibidad nito. Hindi ko maililipat ang pondo gamit lang ang address.",
     "Which one should I check? Send only that address or explorer link.": "Alin ang susuriin ko? Ipadala lang ang address o explorer link na iyon.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Saang network nangyari ang transaksyon? Puwede ko itong tingnan sa Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet at Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Buksan ang transaksyon sa wallet mo at i-paste dito ang link nito sa block explorer.",
@@ -375,7 +375,7 @@
     "I can help with questions about this app. What would you like to know?": "Puwede kong sagutin ang mga tanong mo tungkol sa app na ito. Ano ang gusto mong malaman?"
   },
   "fr": {
-    "Which wallet should I check? Send its public address.": "Quel portefeuille dois-je examiner ? Envoyez son adresse publique.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Partagez l’adresse publique du portefeuille afin que je puisse consulter son activité publique. Je ne peux pas déplacer de fonds avec une simple adresse.",
     "Which one should I check? Send only that address or explorer link.": "Lequel dois-je examiner ? Envoyez uniquement l’adresse ou le lien correspondant dans un explorateur de blockchain.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Sur quel réseau était-ce ? Je peux vérifier Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet et Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Ouvrez la transaction dans votre portefeuille et collez ici le lien correspondant de l'explorateur de blocs.",
@@ -390,7 +390,7 @@
     "I can help with questions about this app. What would you like to know?": "Je peux répondre à vos questions sur cette application. Qu’aimeriez-vous savoir ?"
   },
   "ga": {
-    "Which wallet should I check? Send its public address.": "Cén sparán ba cheart dom a sheiceáil? Seol a sheoladh poiblí.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Roinn seoladh poiblí an sparáin ionas gur féidir liom a ghníomhaíocht phoiblí a sheiceáil. Ní féidir liom cistí a aistriú nuair nach bhfuil agam ach an seoladh.",
     "Which one should I check? Send only that address or explorer link.": "Cé acu ba cheart dom a sheiceáil? Ná seol ach an seoladh sin nó an nasc chuige i dtaiscéalaí an líonra.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Cén líonra a raibh sé air? Is féidir liom Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet agus Solana a sheiceáil.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Oscail an t-idirbheart i do sparán agus greamaigh a nasc taiscéalaí bloc anseo.",
@@ -405,7 +405,7 @@
     "I can help with questions about this app. What would you like to know?": "Is féidir liom do cheisteanna faoin aip seo a fhreagairt. Cad ba mhaith leat a fháil amach?"
   },
   "gd": {
-    "Which wallet should I check? Send its public address.": "Dè an sporan a bu chòir dhomh a sgrùdadh? Cuir an seòladh poblach aige.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Co-roinn seòladh poblach an sporain gus an urrainn dhomh a ghnìomhachd phoblach a sgrùdadh. Chan urrainn dhomh airgead a ghluasad le seòladh a-mhàin.",
     "Which one should I check? Send only that address or explorer link.": "Dè am fear a bu chòir dhomh a sgrùdadh? Na cuir ach an seòladh sin no an ceangal thuige ann an inneal-rannsachaidh an lìonraidh.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Dè an lìonra air an robh e? 'S urrainn dhomh sùil a thoirt air Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet agus Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Fosgail an tar-ghnìomh sa mhàileid agad agus cuir a cheangal bho rùraiche nam blocaichean an-seo.",
@@ -420,7 +420,7 @@
     "I can help with questions about this app. What would you like to know?": "’S urrainn dhomh do cheistean mun aplacaid seo a fhreagairt. Dè bu mhath leat fhaighinn a-mach?"
   },
   "gl": {
-    "Which wallet should I check? Send its public address.": "Que carteira queres que revise? Envía o seu enderezo público.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Comparte o enderezo público da carteira para que poida revisar a súa actividade pública. Só cun enderezo non podo mover fondos.",
     "Which one should I check? Send only that address or explorer link.": "Cal queres que revise? Envía só ese enderezo ou a ligazón do explorador de bloques.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "En que rede foi? Podo comprobar Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet e Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Abre a transacción na túa carteira e pega aquí a súa ligazón do explorador de bloques.",
@@ -435,7 +435,7 @@
     "I can help with questions about this app. What would you like to know?": "Podo responder ás túas preguntas sobre esta aplicación. Que che gustaría saber?"
   },
   "gu": {
-    "Which wallet should I check? Send its public address.": "હું કયું વૉલેટ તપાસું? તેનું જાહેર સરનામું મોકલો.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "વૉલેટનું જાહેર સરનામું મોકલો, જેથી હું તેની જાહેર પ્રવૃત્તિ તપાસી શકું. માત્ર સરનામાથી હું વૉલેટમાંથી પૈસા મોકલી શકું તેમ નથી.",
     "Which one should I check? Send only that address or explorer link.": "હું કયું તપાસું? ફક્ત એ જ સરનામું કે તેની એક્સપ્લોરર લિંક મોકલો.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "તે કયા નેટવર્ક પર હતું? હું Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet અને Solana તપાસી શકું છું.",
     "Open the transaction in your wallet and paste its block explorer link here.": "તમારા વૉલેટમાં ટ્રાન્ઝેક્શન ખોલો અને તેની બ્લોક એક્સપ્લોરર લિંક અહીં પેસ્ટ કરો.",
@@ -450,7 +450,7 @@
     "I can help with questions about this app. What would you like to know?": "આ ઍપ વિશેના પ્રશ્નોમાં હું મદદ કરી શકું છું. તમે શું જાણવા માગો છો?"
   },
   "ha": {
-    "Which wallet should I check? Send its public address.": "Wane walat zan duba? Aika adireshinsa na fili.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Aika adireshin walat na fili domin in duba ayyukansa na fili. Da adireshi kaɗai, ba zan iya tura kuɗi daga walat ɗin ba.",
     "Which one should I check? Send only that address or explorer link.": "Wanne zan duba? Aika adireshin da kake nufi ko mahaɗinsa a shafin binciken blockchain kawai.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "A kan wace network aka yi shi? Zan iya duba Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet da Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Ku buɗe ma'amalar a cikin walat ɗinku, sannan ku liƙa hanyar haɗinta ta block explorer a nan.",
@@ -465,7 +465,7 @@
     "I can help with questions about this app. What would you like to know?": "Zan iya amsa tambayoyi game da wannan manhaja. Me kake son sani?"
   },
   "haw": {
-    "Which wallet should I check? Send its public address.": "ʻO ka ʻeke kālā hea kaʻu e nānā ai? E hoʻouna mai i ka helu wahi lehulehu o ia ʻeke kālā.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "E hoʻouna mai i ka helu wahi lehulehu o ka ʻeke kālā i hiki iaʻu ke nānā i nā hana lehulehu o ia ʻeke kālā. ʻAʻole hiki iaʻu ke hoʻoneʻe i ke kālā me ka helu wahi wale nō.",
     "Which one should I check? Send only that address or explorer link.": "ʻO ka mea hea kaʻu e nānā ai? E hoʻouna mai i ia helu wahi a i ʻole ka loulou i ka ʻaoʻao nānā moʻo poloka, ʻo ia wale nō.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Ma ka pūnaewele hea ia i hana ʻia ai? Hiki iaʻu ke nānā iā Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet a me Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "E wehe i ka hoʻoili ma kāu ʻeke kālā, a e hoʻopili i kona loulou block explorer ma ʻaneʻi.",
@@ -480,7 +480,7 @@
     "I can help with questions about this app. What would you like to know?": "Hiki iaʻu ke pane i kāu mau nīnau no kēia polokalamu. He aha kāu e makemake ai e ʻike?"
   },
   "he": {
-    "Which wallet should I check? Send its public address.": "איזה ארנק לבדוק? צריך לשלוח את הכתובת הציבורית שלו.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "צריך לשלוח את הכתובת הציבורית של הארנק כדי שאוכל לבדוק את הפעילות הציבורית שלו. אין לי אפשרות להעביר כספים רק באמצעות הכתובת.",
     "Which one should I check? Send only that address or explorer link.": "איזה מהם לבדוק? יש לשלוח רק את הכתובת שלו או קישור לכתובת בסייר בלוקים.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "באיזו רשת זה היה? יש לי אפשרות לבדוק את Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet ו-Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "נא לפתוח את העסקה בארנק שלך ולהדביק כאן את הקישור שלה בסייר הבלוקים.",
@@ -495,7 +495,7 @@
     "I can help with questions about this app. What would you like to know?": "אשמח לענות על שאלות בנוגע לאפליקציה הזו. מה מעניין אותך לדעת?"
   },
   "hi": {
-    "Which wallet should I check? Send its public address.": "किस वॉलेट की जाँच करूँ? उसका सार्वजनिक पता भेजें।",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "वॉलेट का सार्वजनिक पता भेजें ताकि मैं उसकी सार्वजनिक गतिविधि की जाँच कर सकूँ। सिर्फ़ पते से वॉलेट से पैसे भेजना मेरे लिए संभव नहीं है।",
     "Which one should I check? Send only that address or explorer link.": "इनमें से किसकी जाँच करूँ? सिर्फ़ वही पता या ब्लॉक एक्सप्लोरर का लिंक भेजें।",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "यह किस नेटवर्क पर था? मेरे पास Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet और Solana की जाँच करने की सुविधा है।",
     "Open the transaction in your wallet and paste its block explorer link here.": "अपने वॉलेट में ट्रांज़ैक्शन खोलें और उसका ब्लॉक एक्सप्लोरर लिंक यहाँ पेस्ट करें।",
@@ -510,7 +510,7 @@
     "I can help with questions about this app. What would you like to know?": "मैं इस ऐप के बारे में आपके सवालों के जवाब दे सकता हूँ। आप क्या जानना चाहेंगे?"
   },
   "hr": {
-    "Which wallet should I check? Send its public address.": "Koji novčanik da provjerim? Pošalji njegovu javnu adresu.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Podijeli javnu adresu novčanika da mogu provjeriti njegovu javnu aktivnost. Samo pomoću adrese ne mogu prebacivati sredstva.",
     "Which one should I check? Send only that address or explorer link.": "Što od navedenog da provjerim? Pošalji samo odgovarajuću adresu ili poveznicu iz preglednika blokova.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Na kojoj je mreži to bilo? Mogu provjeriti ove mreže: Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet i Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Otvorite transakciju u svom novčaniku i ovdje zalijepite njezinu poveznicu iz preglednika blokova.",
@@ -525,7 +525,7 @@
     "I can help with questions about this app. What would you like to know?": "Mogu odgovoriti na tvoja pitanja o ovoj aplikaciji. Što te zanima?"
   },
   "ht": {
-    "Which wallet should I check? Send its public address.": "Ki bous pou m tcheke? Voye adrès piblik li.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Pataje adrès piblik bous la pou m ka tcheke aktivite piblik li. Ak adrès la sèlman, mwen pa ka voye lajan soti nan bous la.",
     "Which one should I check? Send only that address or explorer link.": "Kilès pou m tcheke? Voye sèlman adrès li oswa lyen ki mennen sou li nan eksploratè a.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Sou ki rezo li te ye? Mwen ka verifye Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet ak Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Louvri tranzaksyon an nan pòtfèy ou, epi kole lyen eksploratè blòk li a isit la.",
@@ -540,7 +540,7 @@
     "I can help with questions about this app. What would you like to know?": "Mwen ka reponn kesyon w sou aplikasyon sa a. Kisa ou ta renmen konnen?"
   },
   "hu": {
-    "Which wallet should I check? Send its public address.": "Melyik tárcát nézzem meg? Küldd el a nyilvános címét.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Oszd meg a tárca nyilvános címét, hogy megnézhessem a nyilvános tevékenységét. Pusztán egy címmel nem tudok pénzt mozgatni.",
     "Which one should I check? Send only that address or explorer link.": "Melyiket nézzem meg? Csak ahhoz küldj címet vagy blokkláncböngészőből származó linket.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Melyik hálózaton történt? A következőket tudom ellenőrizni: Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet és Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Nyisd meg a tranzakciót a tárcádban, és illeszd be ide a blokklánc-böngészős linkjét.",
@@ -555,7 +555,7 @@
     "I can help with questions about this app. What would you like to know?": "Segíthetek az alkalmazással kapcsolatos kérdésekben. Mit szeretnél tudni?"
   },
   "hy": {
-    "Which wallet should I check? Send its public address.": "Ո՞ր դրամապանակը ստուգեմ։ Ուղարկեք դրա հանրային հասցեն։",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Ուղարկեք դրամապանակի հանրային հասցեն, որպեսզի կարողանամ ստուգել դրա հանրային գործունեությունը։ Միայն հասցեով ես չեմ կարող միջոցներ փոխանցել։",
     "Which one should I check? Send only that address or explorer link.": "Ո՞րը ստուգեմ։ Ուղարկեք միայն դրա հասցեն կամ բլոկչեյնի դիտարկիչում դրա հղումը։",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Ո՞ր ցանցում էր դա։ Կարող եմ ստուգել Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet և Solana ցանցերը։",
     "Open the transaction in your wallet and paste its block explorer link here.": "Բացեք գործարքը ձեր դրամապանակում և այստեղ տեղադրեք դրա հղումը բլոկչեյնի դիտարկիչում։",
@@ -570,7 +570,7 @@
     "I can help with questions about this app. What would you like to know?": "Կարող եմ պատասխանել այս հավելվածի մասին ձեր հարցերին։ Ի՞նչ կցանկանաք իմանալ։"
   },
   "id": {
-    "Which wallet should I check? Send its public address.": "Dompet mana yang perlu saya periksa? Kirim alamat publiknya.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Bagikan alamat publik dompet agar saya dapat memeriksa aktivitas publiknya. Saya tidak dapat memindahkan dana hanya dengan alamat.",
     "Which one should I check? Send only that address or explorer link.": "Mana yang perlu saya periksa? Cukup kirim alamat atau tautan explorer yang dimaksud.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Itu di jaringan mana? Saya bisa memeriksa Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet, dan Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Buka transaksinya di dompet Anda, lalu tempel tautan block explorer-nya di sini.",
@@ -585,7 +585,7 @@
     "I can help with questions about this app. What would you like to know?": "Saya bisa menjawab pertanyaan Anda tentang aplikasi ini. Apa yang ingin Anda ketahui?"
   },
   "ig": {
-    "Which wallet should I check? Send its public address.": "Kedu akpa ego m ga-elele? Zipụ adreesị ọha ya.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Zipụ adreesị ọha nke akpa ego ahụ ka m nwee ike ilele ihe omume ya ndị dị n'ihu ọha. Enweghị m ike iji naanị adreesị zipụ ego site n'akpa ego ahụ.",
     "Which one should I check? Send only that address or explorer link.": "Kedu nke m ga-elele? Zipụ naanị adreesị ahụ ma ọ bụ njikọ ya na saịtị e ji elele netwọkụ ahụ.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Kedu netwọk ọ dị na ya? Enwere m ike inyocha Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet na Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Mepee transakshọn ahụ n'ime wallet gị, ma mado njikọ block explorer ya ebe a.",
@@ -600,7 +600,7 @@
     "I can help with questions about this app. What would you like to know?": "Enwere m ike ịza ajụjụ gị gbasara ngwa a. Gịnị ka ị chọrọ ịma?"
   },
   "is": {
-    "Which wallet should I check? Send its public address.": "Hvaða veski á ég að skoða? Sendu opinbert veskisfang þess.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Deildu opinbera veskisfanginu svo ég geti skoðað opinbera virkni veskisins. Ég get ekki fært fjármuni með veskisfanginu einu saman.",
     "Which one should I check? Send only that address or explorer link.": "Hvert þeirra á ég að skoða? Sendu bara veskisfangið eða hlekk á það í bálkakeðjuskoðara.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Á hvaða neti var þetta? Ég get athugað Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet og Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Opnaðu færsluna í veskinu þínu og límdu hér inn hlekkinn á hana í bálkakeðjuskoðara (block explorer).",
@@ -615,7 +615,7 @@
     "I can help with questions about this app. What would you like to know?": "Ég get svarað spurningum um þetta app. Hvað viltu vita?"
   },
   "it": {
-    "Which wallet should I check? Send its public address.": "Quale wallet devo controllare? Inviami il suo indirizzo pubblico.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Condividi l’indirizzo pubblico del wallet così posso controllarne l’attività pubblica. Con il solo indirizzo non posso spostare fondi.",
     "Which one should I check? Send only that address or explorer link.": "Quale devo controllare? Inviami solo l’indirizzo corrispondente o il link alla sua pagina sull’explorer.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Di quale rete si tratta? Posso controllare Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet e Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Apri la transazione nel tuo wallet e incolla qui il relativo link del block explorer.",
@@ -630,7 +630,7 @@
     "I can help with questions about this app. What would you like to know?": "Posso rispondere alle tue domande su questa app. Cosa vorresti sapere?"
   },
   "ja": {
-    "Which wallet should I check? Send its public address.": "確認したいウォレットの公開アドレスを送ってください。",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "公開されている取引状況を確認できるよう、ウォレットの公開アドレスを共有してください。アドレスだけでは、私が資金を移動することはできません。",
     "Which one should I check? Send only that address or explorer link.": "どれを確認しますか？対象のアドレスか、ブロックチェーンエクスプローラーのリンクだけを送ってください。",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "どのネットワークでしたか？Bitcoin、Ethereum、Base、Arbitrum One、OP Mainnet、Solanaでしたら確認できます。",
     "Open the transaction in your wallet and paste its block explorer link here.": "ウォレットで該当の取引を開き、ブロックエクスプローラーのリンクをここに貼り付けてください。",
@@ -645,7 +645,7 @@
     "I can help with questions about this app. What would you like to know?": "このアプリについてのご質問にお答えできます。何を知りたいですか？"
   },
   "jv": {
-    "Which wallet should I check? Send its public address.": "Dompet endi sing kudu takpriksa? Kirim alamat publike.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Kirim alamat publik dompete supaya aku bisa mriksa aktivitas publike. Mung nganggo alamat, aku ora bisa mindhah dana.",
     "Which one should I check? Send only that address or explorer link.": "Sing endi sing kudu takpriksa? Kirim mung alamat kuwi utawa pranalane ing explorer.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Punika wonten ing jaringan ingkang pundi? Kula saged mriksa Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet, lan Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Mangga bikak transaksinipun ing dompet panjenengan, lajeng tempelaken link block explorer-ipun ing ngriki.",
@@ -660,7 +660,7 @@
     "I can help with questions about this app. What would you like to know?": "Aku bisa mbantu njawab pitakon bab aplikasi iki. Sampeyan kepengin ngerti apa?"
   },
   "ka": {
-    "Which wallet should I check? Send its public address.": "რომელი საფულე შევამოწმო? გამომიგზავნეთ მისი საჯარო მისამართი.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "გამიზიარეთ საფულის საჯარო მისამართი, რათა მისი საჯარო აქტივობა შევამოწმო. მხოლოდ მისამართით საფულიდან თანხის გაგზავნა არ შემიძლია.",
     "Which one should I check? Send only that address or explorer link.": "რომელი შევამოწმო? გამომიგზავნეთ მხოლოდ შესაბამისი მისამართი ან ბლოკჩეინის ექსპლორერის ბმული.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "რომელ ქსელში იყო? შემიძლია შევამოწმო Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet და Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "გახსენით ტრანზაქცია თქვენს საფულეში და აქ ჩასვით მისი ბლოკ-ექსპლორერის ბმული.",
@@ -675,7 +675,7 @@
     "I can help with questions about this app. What would you like to know?": "შემიძლია ვუპასუხო თქვენს კითხვებს ამ აპის შესახებ. რისი გაგება გსურთ?"
   },
   "kk": {
-    "Which wallet should I check? Send its public address.": "Қай әмиянды тексерейін? Оның ашық мекенжайын жіберіңіз.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Әмиянның ашық мекенжайын жіберіңіз, сонда оның ашық белсенділігін тексере аламын. Тек мекенжай арқылы мен қаражат аудара алмаймын.",
     "Which one should I check? Send only that address or explorer link.": "Қайсысын тексерейін? Тек сол мекенжайды немесе блокчейн-эксплорер сілтемесін жіберіңіз.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Бұл қай желіде болды? Мен Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet және Solana желілерін тексере аламын.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Әмияныңызда транзакцияны ашып, оның блок-эксплорердегі сілтемесін осы жерге қойыңыз.",
@@ -690,7 +690,7 @@
     "I can help with questions about this app. What would you like to know?": "Осы қолданба туралы сұрақтарыңызға жауап бере аламын. Не білгіңіз келеді?"
   },
   "km": {
-    "Which wallet should I check? Send its public address.": "តើខ្ញុំគួរពិនិត្យកាបូបមួយណា? សូមផ្ញើអាសយដ្ឋានសាធារណៈរបស់កាបូបនោះ។",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "សូមផ្ញើអាសយដ្ឋានសាធារណៈរបស់កាបូប ដើម្បីឱ្យខ្ញុំអាចពិនិត្យមើលសកម្មភាពសាធារណៈរបស់កាបូបនោះ។ ដោយមានតែអាសយដ្ឋានប៉ុណ្ណោះ ខ្ញុំមិនអាចផ្ទេរប្រាក់ចេញពីកាបូបបានទេ។",
     "Which one should I check? Send only that address or explorer link.": "តើខ្ញុំគួរពិនិត្យមួយណា? សូមផ្ញើតែអាសយដ្ឋាននោះ ឬតំណពាក់ព័ន្ធពីគេហទំព័ររុករកប្លុកឆេន។",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "តើវានៅលើបណ្តាញមួយណា? ខ្ញុំអាចពិនិត្យ Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet និង Solana បាន។",
     "Open the transaction in your wallet and paste its block explorer link here.": "សូមបើកប្រតិបត្តិការនោះក្នុងកាបូបរបស់អ្នក រួចបិទភ្ជាប់តំណ block explorer របស់វានៅទីនេះ។",
@@ -705,7 +705,7 @@
     "I can help with questions about this app. What would you like to know?": "ខ្ញុំអាចឆ្លើយសំណួររបស់អ្នកអំពីកម្មវិធីនេះ។ តើអ្នកចង់ដឹងអ្វី?"
   },
   "kn": {
-    "Which wallet should I check? Send its public address.": "ಯಾವ ವಾಲೆಟ್ ಅನ್ನು ಪರಿಶೀಲಿಸಲಿ? ಅದರ ಸಾರ್ವಜನಿಕ ವಿಳಾಸವನ್ನು ಕಳುಹಿಸಿ.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "ವಾಲೆಟ್‌ನ ಸಾರ್ವಜನಿಕ ವಿಳಾಸವನ್ನು ಕಳುಹಿಸಿ, ಆಗ ನಾನು ಅದರ ಸಾರ್ವಜನಿಕ ಚಟುವಟಿಕೆಯನ್ನು ಪರಿಶೀಲಿಸಬಹುದು. ವಿಳಾಸ ಮಾತ್ರ ಇದ್ದರೆ ವಾಲೆಟ್‌ನಿಂದ ಹಣ ಕಳುಹಿಸಲು ನನಗೆ ಸಾಧ್ಯವಿಲ್ಲ.",
     "Which one should I check? Send only that address or explorer link.": "ಯಾವುದನ್ನು ಪರಿಶೀಲಿಸಲಿ? ಅದಕ್ಕೆ ಸಂಬಂಧಿಸಿದ ವಿಳಾಸ ಅಥವಾ ಎಕ್ಸ್‌ಪ್ಲೋರರ್ ಲಿಂಕ್ ಮಾತ್ರ ಕಳುಹಿಸಿ.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "ಅದು ಯಾವ ನೆಟ್‌ವರ್ಕ್‌ನಲ್ಲಿತ್ತು? ನಾನು Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet ಮತ್ತು Solana ಅನ್ನು ಪರಿಶೀಲಿಸಬಹುದು.",
     "Open the transaction in your wallet and paste its block explorer link here.": "ನಿಮ್ಮ ವಾಲೆಟ್‌ನಲ್ಲಿ ವಹಿವಾಟನ್ನು ತೆರೆಯಿರಿ ಮತ್ತು ಅದರ ಬ್ಲಾಕ್ ಎಕ್ಸ್‌ಪ್ಲೋರರ್ ಲಿಂಕ್ ಅನ್ನು ಇಲ್ಲಿ ಪೇಸ್ಟ್ ಮಾಡಿ.",
@@ -720,7 +720,7 @@
     "I can help with questions about this app. What would you like to know?": "ಈ ಆ್ಯಪ್ ಬಗ್ಗೆ ನಿಮ್ಮ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಬಲ್ಲೆ. ನೀವು ಏನು ತಿಳಿದುಕೊಳ್ಳಲು ಬಯಸುತ್ತೀರಿ?"
   },
   "ko": {
-    "Which wallet should I check? Send its public address.": "어느 지갑을 확인할까요? 해당 지갑의 공개 주소를 보내 주세요.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "지갑의 공개 주소를 보내 주세요. 그러면 해당 지갑의 공개 활동 내역을 확인할 수 있습니다. 주소만으로는 제가 자금을 옮길 수 없습니다.",
     "Which one should I check? Send only that address or explorer link.": "어떤 항목을 확인할까요? 해당 주소나 블록체인 탐색기 링크만 보내 주세요.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "어떤 네트워크였나요? 저는 Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet, Solana를 확인해 드릴 수 있어요.",
     "Open the transaction in your wallet and paste its block explorer link here.": "지갑에서 해당 거래를 연 다음, 그 거래의 블록 익스플로러 링크를 여기에 붙여 넣어 주세요.",
@@ -735,7 +735,7 @@
     "I can help with questions about this app. What would you like to know?": "이 앱에 관한 질문에 답해 드릴 수 있어요. 무엇이 궁금하세요?"
   },
   "ku": {
-    "Which wallet should I check? Send its public address.": "Ez kîjan berîkê kontrol bikim? Navnîşana wê ya giştî bişîne.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Navnîşana giştî ya berîkê bişîne, da ku ez karibim çalakiya wê ya giştî kontrol bikim. Tenê bi navnîşanê ez nikarim pereyan ji berîkê bişînim.",
     "Which one should I check? Send only that address or explorer link.": "Ez kîjanê kontrol bikim? Tenê wê navnîşanê an lînka wê ya li geroka blokzincîrê bişîne.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Ew li ser kîjan torê bû? Ez dikarim Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet û Solana kontrol bikim.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Di cizdanê xwe de danûstandinê vekin û lînka wê ya block explorerê li vir pêve bikin.",
@@ -750,7 +750,7 @@
     "I can help with questions about this app. What would you like to know?": "Ez dikarim bersiva pirsên te yên li ser vê sepanê bidim. Dixwazî çi bizanibî?"
   },
   "ky": {
-    "Which wallet should I check? Send its public address.": "Кайсы капчыкты текшерейин? Анын ачык дарегин жөнөтүңүз.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Капчыктын ачык дарегин жөнөтүңүз, ошондо мен анын ачык аракеттерин текшере алам. Бир гана дарек менен мен капчыктан акча жөнөтө албайм.",
     "Which one should I check? Send only that address or explorer link.": "Кайсынысын текшерейин? Ошол даректи же блокчейн-эксплорердеги шилтемени гана жөнөтүңүз.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Ал кайсы тармакта болгон? Мен Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet жана Solana тармактарын текшере алам.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Капчыгыңыздан транзакцияны ачып, анын блок эксплорердеги шилтемесин ушул жерге чаптаңыз.",
@@ -765,7 +765,7 @@
     "I can help with questions about this app. What would you like to know?": "Бул колдонмо тууралуу суроолоруңузга жооп бере алам. Эмнени билгиңиз келет?"
   },
   "lb": {
-    "Which wallet should I check? Send its public address.": "Wéi eng Wallet soll ech iwwerpréiwen? Schéck hir ëffentlech Adress.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Schéck déi ëffentlech Adress vun der Wallet, fir datt ech hir ëffentlech Aktivitéit iwwerpréiwe kann. Mat enger Adress eleng kann ech keng Suen aus der Wallet verschécken.",
     "Which one should I check? Send only that address or explorer link.": "Wéi eng soll ech iwwerpréiwen? Schéck just déi Adress oder deen Explorer-Link.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Op wéi engem Netzwierk war et? Ech ka Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet a Solana nokucken.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Maacht d'Transaktioun an Ärem Wallet op a füügt hire Block-Explorer-Link hei an.",
@@ -780,7 +780,7 @@
     "I can help with questions about this app. What would you like to know?": "Ech kann deng Froen zu dëser App beäntweren. Wat wëlls du wëssen?"
   },
   "lg": {
-    "Which wallet should I check? Send its public address.": "Nkebere waleti ki? Weereza endagiriro yaayo ey’olukale.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Weereza endagiriro ya waleti ey’olukale nsobole okukebera ebikolebwa ku waleti eyo eby’olukale. Sisobola kusindika ssente okuva mu waleti nga nnina endagiriro yokka.",
     "Which one should I check? Send only that address or explorer link.": "Nkebere ki? Weereza endagiriro eyo yokka oba linki ya explorer.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Kyali ku mukutu ki? Nsobola okukebera Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet ne Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Ggulawo transaction eyo mu waleti yo, oluvannyuma oteeke wano linki yaayo eya block explorer.",
@@ -795,7 +795,7 @@
     "I can help with questions about this app. What would you like to know?": "Nsobola okuddamu ebibuuzo ebikwata ku pulogulaamu eno. Oyagala kumanya ki?"
   },
   "lo": {
-    "Which wallet should I check? Send its public address.": "ໃຫ້ກວດກະເປົາເງິນໃດ? ສົ່ງທີ່ຢູ່ສາທາລະນະຂອງກະເປົານັ້ນມາ.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "ກະລຸນາສົ່ງທີ່ຢູ່ສາທາລະນະຂອງກະເປົາເງິນມາ ເພື່ອໃຫ້ຂ້ອຍກວດເບິ່ງການເຄື່ອນໄຫວສາທາລະນະຂອງກະເປົານັ້ນໄດ້. ມີແຕ່ທີ່ຢູ່ຢ່າງດຽວ ຂ້ອຍບໍ່ສາມາດໂອນເງິນອອກຈາກກະເປົາໄດ້.",
     "Which one should I check? Send only that address or explorer link.": "ໃຫ້ກວດອັນໃດ? ສົ່ງມາສະເພາະທີ່ຢູ່ ຫຼື ລິ້ງຈາກເວັບຄົ້ນຫາຂໍ້ມູນບລັອກເຊນຂອງອັນນັ້ນ.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "ມັນຢູ່ໃນເຄືອຂ່າຍໃດ? ຂ້ອຍສາມາດກວດສອບ Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet ແລະ Solana ໄດ້.",
     "Open the transaction in your wallet and paste its block explorer link here.": "ກະລຸນາເປີດທຸລະກຳໃນກະເປົາເງິນຂອງທ່ານ ແລ້ວວາງລິ້ງ block explorer ຂອງທຸລະກຳນັ້ນໃສ່ບ່ອນນີ້.",
@@ -810,7 +810,7 @@
     "I can help with questions about this app. What would you like to know?": "ຂ້ອຍສາມາດຕອບຄຳຖາມຂອງທ່ານກ່ຽວກັບແອັບນີ້ໄດ້. ທ່ານຢາກຮູ້ຫຍັງ?"
   },
   "lt": {
-    "Which wallet should I check? Send its public address.": "Kurią piniginę turėčiau patikrinti? Atsiųskite jos viešąjį adresą.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Atsiųskite piniginės viešąjį adresą, kad galėčiau patikrinti jos viešą veiklą. Vien su adresu lėšų pervesti negaliu.",
     "Which one should I check? Send only that address or explorer link.": "Ką patikrinti? Atsiųskite tik tą adresą arba nuorodą iš blokų grandinės naršyklės.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Kuriame tinkle tai buvo? Galiu patikrinti šiuos tinklus: Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet ir Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Atidarykite transakciją savo piniginėje ir čia įklijuokite jos blokų naršyklės nuorodą.",
@@ -825,7 +825,7 @@
     "I can help with questions about this app. What would you like to know?": "Galiu atsakyti į jūsų klausimus apie šią programėlę. Ką norėtumėte sužinoti?"
   },
   "lv": {
-    "Which wallet should I check? Send its public address.": "Kuru maku pārbaudīt? Atsūti tā publisko adresi.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Atsūti maka publisko adresi, lai es varētu pārbaudīt tā publisko aktivitāti. Tikai ar adresi es nevaru pārvietot līdzekļus.",
     "Which one should I check? Send only that address or explorer link.": "Kuru pārbaudīt? Atsūti tikai to adresi vai blokķēdes pārlūka saiti.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Kurā tīklā tas bija? Es varu pārbaudīt šādus tīklus: Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet un Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Atveriet darījumu savā makā un ielīmējiet šeit tā bloku pārlūka saiti.",
@@ -840,7 +840,7 @@
     "I can help with questions about this app. What would you like to know?": "Varu atbildēt uz jautājumiem par šo lietotni. Ko vēlies uzzināt?"
   },
   "mg": {
-    "Which wallet should I check? Send its public address.": "Poketra iza no hojereko? Alefaso ny adiresiny ampahibemaso.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Alefaso ny adiresy ampahibemason’ny poketra mba hahafahako mijery ny hetsika ampahibemaso ao aminy. Tsy afaka mandefa vola avy ao amin’ny poketra aho raha adiresy fotsiny no ananako.",
     "Which one should I check? Send only that address or explorer link.": "Iza amin’ireo no hojereko? Io adiresy io na ny rohiny ao amin’ny explorer ihany no alefaso.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Tamin'ny tambajotra inona izany? Afaka manamarina Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet ary Solana aho.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Sokafy ao amin'ny poketranao (wallet) ilay fifanakalozana, dia apetaho eto ny rohiny ao amin'ny block explorer.",
@@ -855,7 +855,7 @@
     "I can help with questions about this app. What would you like to know?": "Afaka mamaly ny fanontanianao momba ity rindranasa ity aho. Inona no tianao ho fantatra?"
   },
   "mi": {
-    "Which wallet should I check? Send its public address.": "Ko tēhea pūkoro hei tirotiro māku? Tukuna mai tōna wāhitau tūmatanui.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Tukuna mai te wāhitau tūmatanui o te wāreti kia tirotiro ai au i ōna mahi tūmatanui. Kāore e taea e au te tuku moni mai i te wāreti mā te wāhitau anake.",
     "Which one should I check? Send only that address or explorer link.": "Ko tēhea hei tirotiro māku? Tukuna mai ko taua wāhitau anake, ko tōna hononga ki te pae tirotiro whatunga anake rānei.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "I runga i tēhea whatunga? Ka āhei au ki te tirotiro i a Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet me Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Huakina te whakawhitinga i roto i tō pūkoro (wallet), kātahi ka whakapiria mai tōna hononga block explorer ki konei.",
@@ -870,7 +870,7 @@
     "I can help with questions about this app. What would you like to know?": "Ka taea e au te whakautu i ō pātai mō tēnei taupānga. He aha tāu pātai?"
   },
   "mk": {
-    "Which wallet should I check? Send its public address.": "Кој паричник да го проверам? Испрати ја неговата јавна адреса.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Испрати ја јавната адреса на паричникот за да можам да ја проверам неговата јавна активност. Само со адреса не можам да префрлам средства.",
     "Which one should I check? Send only that address or explorer link.": "Што од наведеното да проверам? Испрати ја само соодветната адреса или врска до записот во блокчејн-прелистувач.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "На која мрежа беше? Можам да проверам Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet и Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Отворете ја трансакцијата во вашиот паричник и залепете го овде нејзиниот линк од блок-експлорерот.",
@@ -885,7 +885,7 @@
     "I can help with questions about this app. What would you like to know?": "Можам да одговорам на твоите прашања за оваа апликација. Што сакаш да знаеш?"
   },
   "ml": {
-    "Which wallet should I check? Send its public address.": "ഏത് വാലറ്റാണ് പരിശോധിക്കേണ്ടത്? അതിന്റെ പൊതു വിലാസം അയയ്ക്കൂ.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "വാലറ്റിന്റെ പൊതു വിലാസം അയയ്ക്കൂ, എങ്കിൽ അതിലെ പൊതു പ്രവർത്തനങ്ങൾ എനിക്ക് പരിശോധിക്കാം. വിലാസം മാത്രം ഉപയോഗിച്ച് എനിക്ക് വാലറ്റിൽ നിന്ന് പണം അയയ്ക്കാൻ കഴിയില്ല.",
     "Which one should I check? Send only that address or explorer link.": "ഏതാണ് പരിശോധിക്കേണ്ടത്? അതിന്റെ വിലാസമോ എക്‌സ്‌പ്ലോറർ ലിങ്കോ മാത്രം അയയ്ക്കൂ.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "അത് ഏത് നെറ്റ്‌വർക്കിലായിരുന്നു? എനിക്ക് Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet, Solana എന്നിവ പരിശോധിക്കാൻ കഴിയും.",
     "Open the transaction in your wallet and paste its block explorer link here.": "നിങ്ങളുടെ വാലറ്റിൽ ആ ഇടപാട് തുറന്ന്, അതിന്റെ ബ്ലോക്ക് എക്സ്പ്ലോറർ ലിങ്ക് ഇവിടെ പേസ്റ്റ് ചെയ്യുക.",
@@ -900,7 +900,7 @@
     "I can help with questions about this app. What would you like to know?": "ഈ ആപ്പിനെക്കുറിച്ചുള്ള ചോദ്യങ്ങൾക്ക് ഞാൻ മറുപടി നൽകാം. എന്താണ് അറിയേണ്ടത്?"
   },
   "mn": {
-    "Which wallet should I check? Send its public address.": "Аль хэтэвчийг шалгах вэ? Нийтийн хаягийг нь илгээнэ үү.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Хэтэвчийн нийтийн хаягийг илгээнэ үү, тэгвэл би түүний нийтэд ил үйл ажиллагааг шалгаж чадна. Зөвхөн хаягаар би хэтэвчээс мөнгө шилжүүлж чадахгүй.",
     "Which one should I check? Send only that address or explorer link.": "Алийг нь шалгах вэ? Тухайн хаяг эсвэл блокчейн хөтөч дээрх холбоосыг нь л илгээнэ үү.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Энэ аль сүлжээн дээр байсан бэ? Би Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet болон Solana сүлжээг шалгаж чадна.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Хэтэвчээсээ тухайн гүйлгээг нээгээд, блок эксплорерын холбоосыг нь энд буулгана уу.",
@@ -915,7 +915,7 @@
     "I can help with questions about this app. What would you like to know?": "Би энэ аппын талаарх асуултад тань хариулж чадна. Та юу мэдэхийг хүсэж байна вэ?"
   },
   "mr": {
-    "Which wallet should I check? Send its public address.": "मी कोणते वॉलेट तपासू? त्याचा सार्वजनिक पत्ता पाठवा.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "वॉलेटचा सार्वजनिक पत्ता पाठवा, म्हणजे मी त्यावरील सार्वजनिक हालचाली तपासू शकेन. फक्त पत्त्याच्या आधारे मी वॉलेटमधून पैसे पाठवू शकत नाही.",
     "Which one should I check? Send only that address or explorer link.": "मी यापैकी कोणते तपासू? फक्त त्याचा पत्ता किंवा ब्लॉकचेन एक्सप्लोररची लिंक पाठवा.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "ते कोणत्या नेटवर्कवर होते? मला Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet आणि Solana तपासता येतात.",
     "Open the transaction in your wallet and paste its block explorer link here.": "तुमच्या वॉलेटमध्ये तो व्यवहार उघडा आणि त्याची ब्लॉक एक्सप्लोरर लिंक येथे पेस्ट करा.",
@@ -930,7 +930,7 @@
     "I can help with questions about this app. What would you like to know?": "या अ‍ॅपबद्दल तुम्हाला काय जाणून घ्यायचे आहे? तुमच्या प्रश्नांची उत्तरे द्यायला मी इथे आहे."
   },
   "ms": {
-    "Which wallet should I check? Send its public address.": "Dompet mana yang patut saya semak? Hantar alamat awamnya.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Hantar alamat awam dompet itu supaya saya boleh menyemak aktiviti awamnya. Saya tidak boleh memindahkan dana dengan alamat sahaja.",
     "Which one should I check? Send only that address or explorer link.": "Yang mana satu patut saya semak? Hantar hanya alamat itu atau pautan penjelajah bloknya.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Rangkaian mana yang digunakan? Saya boleh menyemak Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet dan Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Buka transaksi itu dalam dompet anda dan tampal pautan peneroka bloknya di sini.",
@@ -945,7 +945,7 @@
     "I can help with questions about this app. What would you like to know?": "Saya boleh jawab soalan tentang aplikasi ini. Apa yang anda ingin tahu?"
   },
   "mt": {
-    "Which wallet should I check? Send its public address.": "Liema wallet tridni niċċekkja? Ibgħat l-indirizz pubbliku tiegħu.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Ibgħat l-indirizz pubbliku tal-wallet biex inkun nista’ niċċekkja l-attività pubblika tiegħu. B’indirizz biss ma nistax nibgħat flus mill-wallet.",
     "Which one should I check? Send only that address or explorer link.": "Liema minnhom tridni niċċekkja? Ibgħat biss dak l-indirizz jew dak il-link tal-explorer.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Liema netwerk intuża? Nista' niċċekkja Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet u Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Iftaħ it-tranżazzjoni fil-wallet tiegħek u ippejstja hawn il-link tagħha tal-block explorer.",
@@ -960,7 +960,7 @@
     "I can help with questions about this app. What would you like to know?": "Nista’ nwieġeb il-mistoqsijiet tiegħek dwar din l-app. X’tixtieq tkun taf?"
   },
   "my": {
-    "Which wallet should I check? Send its public address.": "ဘယ်ဝေါလက်ကို စစ်ပေးရမလဲ။ အဲဒီဝေါလက်ရဲ့ အများမြင်နိုင်တဲ့ လိပ်စာကို ပို့ပါ။",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "ဝေါလက်ရဲ့ အများမြင်နိုင်တဲ့ လိပ်စာကို ပို့ပေးပါ၊ ဒါမှ အဲဒီဝေါလက်ရဲ့ အများမြင်နိုင်တဲ့ လုပ်ဆောင်မှုတွေကို စစ်ပေးနိုင်မှာပါ။ လိပ်စာတစ်ခုတည်းနဲ့တော့ ဝေါလက်ထဲက ငွေကို ဒီဘက်က လွှဲလို့မရပါဘူး။",
     "Which one should I check? Send only that address or explorer link.": "ဘယ်တစ်ခုကို စစ်ပေးရမလဲ။ အဲဒီလိပ်စာ ဒါမှမဟုတ် explorer လင့်ခ်ကိုပဲ ပို့ပါ။",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "ဘယ်ကွန်ရက်မှာ ဖြစ်ခဲ့တာလဲ။ Bitcoin၊ Ethereum၊ Base၊ Arbitrum One၊ OP Mainnet နဲ့ Solana တို့ကို စစ်ဆေးပေးနိုင်ပါတယ်။",
     "Open the transaction in your wallet and paste its block explorer link here.": "သင့်ဝေါလက်ထဲမှာ ငွေလွှဲမှုကို ဖွင့်ပြီး အဲဒီက block explorer လင့်ခ်ကို ဒီမှာ ကူးထည့်ပေးပါ။",
@@ -975,7 +975,7 @@
     "I can help with questions about this app. What would you like to know?": "ဒီအက်ပ်နဲ့ပတ်သက်တဲ့ မေးခွန်းတွေကို ဖြေပေးနိုင်ပါတယ်။ ဘာသိချင်ပါသလဲ။"
   },
   "nb": {
-    "Which wallet should I check? Send its public address.": "Hvilken lommebok skal jeg sjekke? Send den offentlige adressen.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Send meg den offentlige adressen til lommeboken, så kan jeg sjekke den offentlige aktiviteten der. Jeg kan ikke flytte midler med bare en adresse.",
     "Which one should I check? Send only that address or explorer link.": "Hvilken skal jeg sjekke? Send bare den aktuelle adressen eller lenken fra blokkutforskeren.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Hvilket nettverk var det på? Jeg kan sjekke Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet og Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Åpne transaksjonen i lommeboken din, og lim inn lenken til den i blokkutforskeren her.",
@@ -990,7 +990,7 @@
     "I can help with questions about this app. What would you like to know?": "Jeg kan svare på spørsmål om denne appen. Hva vil du vite?"
   },
   "ne": {
-    "Which wallet should I check? Send its public address.": "कुन वालेट जाँच गरूँ? त्यसको सार्वजनिक ठेगाना पठाउनुहोस्।",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "वालेटको सार्वजनिक ठेगाना पठाउनुहोस्, ताकि म त्यसको सार्वजनिक गतिविधि जाँच गर्न सकूँ। ठेगानाले मात्र म वालेटबाट पैसा पठाउन सक्दिनँ।",
     "Which one should I check? Send only that address or explorer link.": "कुनचाहिँ जाँच गरूँ? त्यही ठेगाना वा ब्लकचेन एक्सप्लोररको लिङ्क मात्र पठाउनुहोस्।",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "यो कुन नेटवर्कमा थियो? म Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet र Solana जाँच गर्न सक्छु।",
     "Open the transaction in your wallet and paste its block explorer link here.": "आफ्नो वालेटमा त्यो कारोबार खोल्नुहोस् र त्यसको ब्लक एक्सप्लोरर लिङ्क यहाँ पेस्ट गर्नुहोस्।",
@@ -1005,7 +1005,7 @@
     "I can help with questions about this app. What would you like to know?": "म यो एपबारे तपाईंका प्रश्नको जवाफ दिन सक्छु। तपाईं के जान्न चाहनुहुन्छ?"
   },
   "nl": {
-    "Which wallet should I check? Send its public address.": "Welke wallet zal ik controleren? Stuur het openbare adres.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Stuur het openbare adres van de wallet, zodat ik de openbare activiteit ervan kan controleren. Met alleen een adres kan ik geen geld uit de wallet versturen.",
     "Which one should I check? Send only that address or explorer link.": "Welke zal ik controleren? Stuur alleen het adres of de link naar de block explorer.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Op welk netwerk was dat? Ik kan Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet en Solana controleren.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Open de transactie in je wallet en plak de bijbehorende blockexplorer-link hier.",
@@ -1020,7 +1020,7 @@
     "I can help with questions about this app. What would you like to know?": "Ik kan je helpen met vragen over deze app. Wat wil je weten?"
   },
   "nn": {
-    "Which wallet should I check? Send its public address.": "Kva lommebok skal eg sjekke? Send den offentlege adressa til lommeboka.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Send den offentlege adressa til lommeboka, så kan eg sjekke den offentlege aktiviteten der. Eg kan ikkje flytte midlar med berre ei adresse.",
     "Which one should I check? Send only that address or explorer link.": "Kva skal eg sjekke? Send berre den aktuelle adressa eller lenkja frå blokkutforskaren.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Kva nettverk var det på? Eg kan sjekke Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet og Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Opne transaksjonen i lommeboka di, og lim inn lenkja til han i blokkutforskaren her.",
@@ -1035,7 +1035,7 @@
     "I can help with questions about this app. What would you like to know?": "Eg kan svare på spørsmål om denne appen. Kva vil du vite?"
   },
   "ny": {
-    "Which wallet should I check? Send its public address.": "Ndi chikwama chiti chomwe ndiyang’ane? Tumizani adiresi yake yapoyera.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Tumizani adiresi yapoyera ya chikwamacho kuti ndiyang’ane zochitika zake zapoyera. Ndi adiresi yokha, sindingathe kutumiza ndalama kuchokera m’chikwamacho.",
     "Which one should I check? Send only that address or explorer link.": "Ndiyang’ane chiti? Tumizani adiresi imeneyo yokha, kapena ulalo wa explorer.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Zinachitika pa netiweki iti? Ndingathe kuyang'ana pa Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet ndi Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Tsegulani transaction imeneyo mu wallet yanu, kenako matani linki yake ya block explorer pano.",
@@ -1050,7 +1050,7 @@
     "I can help with questions about this app. What would you like to know?": "Ndingayankhe mafunso anu okhudza pulogalamuyi. Mukufuna kudziwa chiyani?"
   },
   "om": {
-    "Which wallet should I check? Send its public address.": "Boorsaa kam haa ilaalu? Teessoo boorsaa sanaa kan namni hundi arguu danda’u ergi.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Teessoo boorsichaa kan namni hundi arguu danda’u naaf ergi, akkan sochii isaa kan ifatti mul’atu ilaaluuf. Teessoo qofaan ani maallaqa boorsicha keessaa erguu hin danda’u.",
     "Which one should I check? Send only that address or explorer link.": "Isa kam haa ilaalu? Teessoo sana ykn geessituu marsariitii neetworkii ittiin sakatta’an qofa ergi.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Neetworkii kam irratti ture? Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet fi Solana ilaaluu nan danda'a.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Waaleetii keessan keessatti tiraanzaakshinicha banaa, achiis liinkii block explorer isaa asitti maxxansaa.",
@@ -1065,7 +1065,7 @@
     "I can help with questions about this app. What would you like to know?": "Gaaffiiwwan waa’ee appii kanaa siif deebisuu nan danda’a. Maal beekuu barbaadda?"
   },
   "or": {
-    "Which wallet should I check? Send its public address.": "ମୁଁ କେଉଁ ୱାଲେଟ୍ ଯାଞ୍ଚ କରିବି? ତାହାର ସାର୍ବଜନୀନ ଠିକଣା ପଠାନ୍ତୁ।",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "ୱାଲେଟ୍‌ର ସାର୍ବଜନୀନ ଠିକଣା ପଠାନ୍ତୁ, ଯେପରି ମୁଁ ତାହାର ସାର୍ବଜନୀନ କାର୍ଯ୍ୟକଳାପ ଯାଞ୍ଚ କରିପାରିବି। କେବଳ ଠିକଣା ଥାଇ ମୁଁ ୱାଲେଟ୍‌ରୁ ଟଙ୍କା ପଠାଇପାରିବି ନାହିଁ।",
     "Which one should I check? Send only that address or explorer link.": "ମୁଁ କେଉଁଟି ଯାଞ୍ଚ କରିବି? କେବଳ ସେହି ଠିକଣା କିମ୍ବା ବ୍ଲକଚେନ୍ ଏକ୍ସପ୍ଲୋରର୍‌ର ଲିଙ୍କ୍ ପଠାନ୍ତୁ।",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "ଏହା କେଉଁ ନେଟୱର୍କରେ ଥିଲା? ମୁଁ Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet ଏବଂ Solana ଯାଞ୍ଚ କରିପାରିବି।",
     "Open the transaction in your wallet and paste its block explorer link here.": "ଆପଣଙ୍କ ୱାଲେଟରେ କାରବାରଟି ଖୋଲନ୍ତୁ ଏବଂ ଏହାର ବ୍ଲକ୍ ଏକ୍ସପ୍ଲୋରର୍ ଲିଙ୍କ୍ ଏଠାରେ ପେଷ୍ଟ କରନ୍ତୁ।",
@@ -1080,7 +1080,7 @@
     "I can help with questions about this app. What would you like to know?": "ମୁଁ ଏହି ଆପ୍ ବିଷୟରେ ଆପଣଙ୍କ ପ୍ରଶ୍ନର ଉତ୍ତର ଦେଇପାରିବି। ଆପଣ କ’ଣ ଜାଣିବାକୁ ଚାହାନ୍ତି?"
   },
   "pa": {
-    "Which wallet should I check? Send its public address.": "ਕਿਹੜੇ ਵਾਲਿਟ ਦੀ ਜਾਂਚ ਕਰਾਂ? ਉਸ ਦਾ ਜਨਤਕ ਪਤਾ ਭੇਜੋ।",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "ਵਾਲਿਟ ਦਾ ਜਨਤਕ ਪਤਾ ਭੇਜੋ ਤਾਂ ਜੋ ਮੈਂ ਉਸ ਦੀ ਜਨਤਕ ਗਤੀਵਿਧੀ ਦੀ ਜਾਂਚ ਕਰ ਸਕਾਂ। ਸਿਰਫ਼ ਪਤੇ ਨਾਲ ਮੇਰੇ ਲਈ ਵਾਲਿਟ ਵਿੱਚੋਂ ਪੈਸੇ ਭੇਜਣਾ ਸੰਭਵ ਨਹੀਂ ਹੈ।",
     "Which one should I check? Send only that address or explorer link.": "ਕਿਸ ਦੀ ਜਾਂਚ ਕਰਾਂ? ਸਿਰਫ਼ ਉਸੇ ਦਾ ਪਤਾ ਜਾਂ ਬਲਾਕਚੇਨ ਐਕਸਪਲੋਰਰ ਦਾ ਲਿੰਕ ਭੇਜੋ।",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "ਇਹ ਕਿਹੜੇ ਨੈੱਟਵਰਕ 'ਤੇ ਸੀ? ਮੈਂ Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet ਅਤੇ Solana ਚੈੱਕ ਕਰ ਸਕਦਾ ਹਾਂ।",
     "Open the transaction in your wallet and paste its block explorer link here.": "ਆਪਣੇ ਵਾਲਿਟ ਵਿੱਚ ਟ੍ਰਾਂਜ਼ੈਕਸ਼ਨ ਖੋਲ੍ਹੋ ਅਤੇ ਉਸਦਾ ਬਲਾਕ ਐਕਸਪਲੋਰਰ ਲਿੰਕ ਇੱਥੇ ਪੇਸਟ ਕਰੋ।",
@@ -1095,7 +1095,7 @@
     "I can help with questions about this app. What would you like to know?": "ਮੈਂ ਇਸ ਐਪ ਬਾਰੇ ਤੁਹਾਡੇ ਸਵਾਲਾਂ ਦੇ ਜਵਾਬ ਦੇ ਸਕਦਾ ਹਾਂ। ਤੁਸੀਂ ਕੀ ਜਾਣਨਾ ਚਾਹੁੰਦੇ ਹੋ?"
   },
   "pl": {
-    "Which wallet should I check? Send its public address.": "Który portfel mam sprawdzić? Wyślij jego adres publiczny.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Wyślij adres publiczny portfela, a sprawdzę jego publiczną aktywność. Mając sam adres, nie mogę wysłać środków z portfela.",
     "Which one should I check? Send only that address or explorer link.": "Który mam sprawdzić? Wyślij tylko jego adres lub link z eksploratora bloków.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "W jakiej sieci to było? Mogę sprawdzić sieci Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet i Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Otwórz transakcję w swoim portfelu i wklej tutaj link do niej z eksploratora bloków.",
@@ -1110,7 +1110,7 @@
     "I can help with questions about this app. What would you like to know?": "Mogę odpowiedzieć na pytania dotyczące tej aplikacji. Co chcesz wiedzieć?"
   },
   "ps": {
-    "Which wallet should I check? Send its public address.": "کوم والټ وګورم؟ عامه پته یې راولېږئ.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "د والټ عامه پته راولېږئ، څو زه یې عامه فعالیت وګورم. یوازې په پته زه له والټ څخه پیسې نه شم لېږلای.",
     "Which one should I check? Send only that address or explorer link.": "کوم یو وګورم؟ یوازې د هماغه پته یا د بلاکچېن اکسپلورر لینک راولېږئ.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "دا په کومې شبکې کې وه؟ زه کولی شم Bitcoin، Ethereum، Base، Arbitrum One، OP Mainnet او Solana وګورم.",
     "Open the transaction in your wallet and paste its block explorer link here.": "په خپل والټ کې راکړه ورکړه پرانیزئ او د هغې د بلاک اکسپلورر لینک دلته پیسټ کړئ.",
@@ -1125,7 +1125,7 @@
     "I can help with questions about this app. What would you like to know?": "زه د دې اپ په اړه ستاسو پوښتنو ته ځواب درکولی شم. غواړئ په څه پوه شئ؟"
   },
   "pt-BR": {
-    "Which wallet should I check? Send its public address.": "Qual carteira devo consultar? Envie o endereço público dela.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Compartilhe o endereço público da carteira para que eu possa consultar a atividade pública dela. Só com o endereço, não consigo movimentar fundos.",
     "Which one should I check? Send only that address or explorer link.": "Qual devo consultar? Envie apenas esse endereço ou o link do explorador de blocos.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Em qual rede foi? Posso verificar Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet e Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Abra a transação na sua carteira e cole aqui o link dela no explorador de blocos.",
@@ -1140,7 +1140,7 @@
     "I can help with questions about this app. What would you like to know?": "Posso tirar suas dúvidas sobre este aplicativo. O que você gostaria de saber?"
   },
   "pt-PT": {
-    "Which wallet should I check? Send its public address.": "Que carteira devo consultar? Envie o endereço público da carteira.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Partilhe o endereço público da carteira para eu poder consultar a atividade pública dessa carteira. Apenas com o endereço, não consigo movimentar fundos.",
     "Which one should I check? Send only that address or explorer link.": "Qual devo consultar? Envie apenas o endereço ou a ligação correspondente no explorador de blocos.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Em que rede foi? Posso verificar Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet e Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Abra a transação na sua carteira e cole aqui o respetivo link do explorador de blocos.",
@@ -1155,7 +1155,7 @@
     "I can help with questions about this app. What would you like to know?": "Posso esclarecer dúvidas sobre esta aplicação. O que gostaria de saber?"
   },
   "ro": {
-    "Which wallet should I check? Send its public address.": "Ce portofel să verific? Trimite adresa lui publică.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Trimite adresa publică a portofelului, ca să îi pot verifica activitatea publică. Doar cu o adresă nu pot muta fonduri.",
     "Which one should I check? Send only that address or explorer link.": "Pe care să o verific? Trimite doar adresa respectivă sau linkul de pe exploratorul blockchain.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Pe ce rețea a fost? Pot verifica Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet și Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Deschide tranzacția în portofelul tău și lipește aici linkul ei din exploratorul de blocuri.",
@@ -1170,7 +1170,7 @@
     "I can help with questions about this app. What would you like to know?": "Te pot ajuta cu întrebări despre această aplicație. Ce ai vrea să știi?"
   },
   "ru": {
-    "Which wallet should I check? Send its public address.": "Какой кошелёк проверить? Пришлите его публичный адрес.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Пришлите публичный адрес кошелька, и я проверю его публичную активность. Зная только адрес, я не могу переводить средства с кошелька.",
     "Which one should I check? Send only that address or explorer link.": "Какой адрес проверить? Пришлите только этот адрес или ссылку на него в обозревателе блокчейна.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "В какой сети это было? Я могу проверить Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet и Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Откройте транзакцию в своём кошельке и вставьте сюда ссылку на неё в обозревателе блоков.",
@@ -1185,7 +1185,7 @@
     "I can help with questions about this app. What would you like to know?": "Я могу ответить на вопросы об этом приложении. Что вы хотите узнать?"
   },
   "rw": {
-    "Which wallet should I check? Send its public address.": "Ngenzure iyihe kofi? Ohereza aderesi yayo rusange.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Ohereza aderesi rusange y’ikofi kugira ngo ndebe ibikorwa byayo bigaragarira bose. Mfite aderesi yonyine, sinshobora kohereza amafaranga avuye muri iyo kofi.",
     "Which one should I check? Send only that address or explorer link.": "Ngenzure ikihe? Ohereza iyo aderesi gusa cyangwa ihuza ryayo ryo kuri explorer.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Byakorewe ku wuhe muyoboro? Nshobora kugenzura Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet na Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Fungura ihererekanya muri wallet yawe, hanyuma ukomeke hano linki yaryo yo kuri block explorer.",
@@ -1200,7 +1200,7 @@
     "I can help with questions about this app. What would you like to know?": "Nshobora gusubiza ibibazo byawe kuri iyi porogaramu. Ni iki wifuza kumenya?"
   },
   "sa": {
-    "Which wallet should I check? Send its public address.": "किं वॉलेट् परीक्षेयम्? तस्य सार्वजनिकसङ्केतं प्रेषयतु।",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "वॉलेट् इत्यस्य सार्वजनिकसङ्केतं प्रेषयतु, येन अहं तस्य सार्वजनिकव्यवहारं परीक्षितुं शक्नुयाम्। केवलं सङ्केतेन अहं तस्मात् धनं प्रेषयितुं न शक्नोमि।",
     "Which one should I check? Send only that address or explorer link.": "किं परीक्षेयम्? केवलं तस्य सङ्केतं वा ब्लॉकचेन-एक्स्प्लोरर्-लिङ्कं वा प्रेषयतु।",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "तत् कस्मिन् जाले (नेटवर्क्) आसीत्? अहं Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet तथा Solana इत्येतानि परीक्षितुं शक्नोमि।",
     "Open the transaction in your wallet and paste its block explorer link here.": "स्वस्य वॉलेट्-मध्ये तं व्यवहारम् उद्घाटयतु, ततः तस्य ब्लॉक्-एक्स्प्लोरर्-सम्पर्कसूत्रम् (लिङ्क्) अत्र लेपयतु।",
@@ -1215,7 +1215,7 @@
     "I can help with questions about this app. What would you like to know?": "अस्य अनुप्रयोगस्य विषये प्रश्नानाम् उत्तरं दातुं शक्नोमि। किं ज्ञातुम् इच्छति?"
   },
   "sd": {
-    "Which wallet should I check? Send its public address.": "ڪهڙو والٽ چيڪ ڪريان؟ ان جو عوامي پتو موڪليو.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "والٽ جو عوامي پتو موڪليو ته جيئن آءٌ ان جي عوامي سرگرمي چيڪ ڪري سگهان. رڳو پتي سان والٽ مان پئسا موڪلڻ منهنجي لاءِ ممڪن ناهي.",
     "Which one should I check? Send only that address or explorer link.": "ڪهڙو چيڪ ڪريان؟ رڳو اهو پتو يا بلاڪ چين ايڪسپلورر جي لنڪ موڪليو.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "اهو ڪهڙي نيٽ ورڪ تي هو؟ مان Bitcoin، Ethereum، Base، Arbitrum One، OP Mainnet ۽ Solana چيڪ ڪري سگهان ٿو.",
     "Open the transaction in your wallet and paste its block explorer link here.": "پنهنجي والٽ ۾ ٽرانزيڪشن کوليو ۽ ان جي بلاڪ ايڪسپلورر لنڪ هتي پيسٽ ڪريو.",
@@ -1230,7 +1230,7 @@
     "I can help with questions about this app. What would you like to know?": "مان هن ايپ بابت توهان جي سوالن جا جواب ڏئي سگهان ٿو. توهان ڇا ڄاڻڻ چاهيو ٿا؟"
   },
   "si": {
-    "Which wallet should I check? Send its public address.": "මම පරීක්ෂා කරන්න ඕනෑ මොන පසුම්බියද? එහි පොදු ලිපිනය එවන්න.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "පසුම්බියේ පොදු ලිපිනය එවන්න, එවිට මට එහි පොදු ක්‍රියාකාරකම් පරීක්ෂා කරන්න පුළුවන්. ලිපිනයක් පමණක් තිබීමෙන් මට පසුම්බියෙන් මුදල් යවන්න බැහැ.",
     "Which one should I check? Send only that address or explorer link.": "මම පරීක්ෂා කරන්න ඕනෑ මොකක්ද? ඒ ලිපිනය හෝ බ්ලොක්චේන් ගවේෂක සබැඳිය පමණක් එවන්න.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "එය සිදු වුණේ කුමන ජාලයේද? මට Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet සහ Solana පරීක්ෂා කළ හැකියි.",
     "Open the transaction in your wallet and paste its block explorer link here.": "ඔබගේ වොලට් එකේ එම ගනුදෙනුව විවෘත කර, එහි බ්ලොක් එක්ස්ප්ලෝරර් සබැඳිය මෙතැන අලවන්න.",
@@ -1245,7 +1245,7 @@
     "I can help with questions about this app. What would you like to know?": "මේ යෙදුම ගැන ඔබේ ප්‍රශ්නවලට මට පිළිතුරු දෙන්න පුළුවන්. ඔබට දැනගන්න ඕන මොනවාද?"
   },
   "sk": {
-    "Which wallet should I check? Send its public address.": "Ktorú peňaženku mám skontrolovať? Pošlite jej verejnú adresu.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Pošlite verejnú adresu peňaženky a skontrolujem jej verejnú aktivitu. Iba s adresou nemôžem presúvať prostriedky z peňaženky.",
     "Which one should I check? Send only that address or explorer link.": "Ktorú mám skontrolovať? Pošlite len jej adresu alebo odkaz z prieskumníka blockchainu.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "V ktorej sieti to bolo? Môžem skontrolovať siete Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet a Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Otvorte transakciu vo svojej peňaženke a vložte sem odkaz na ňu z prieskumníka blokov.",
@@ -1260,7 +1260,7 @@
     "I can help with questions about this app. What would you like to know?": "Môžem vám pomôcť s otázkami o tejto aplikácii. Čo vás zaujíma?"
   },
   "sl": {
-    "Which wallet should I check? Send its public address.": "Katero denarnico naj preverim? Pošljite njen javni naslov.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Pošljite javni naslov denarnice, da lahko preverim njeno javno dejavnost. Samo z naslovom ne morem premikati sredstev.",
     "Which one should I check? Send only that address or explorer link.": "Kaj naj preverim? Pošljite samo ustrezni naslov ali povezavo do zapisa v raziskovalcu blokov.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "V katerem omrežju je bilo to? Preverim lahko omrežja Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet in Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Odprite transakcijo v svoji denarnici in sem prilepite njeno povezavo iz raziskovalca blokov.",
@@ -1275,7 +1275,7 @@
     "I can help with questions about this app. What would you like to know?": "Lahko vam odgovorim na vprašanja o tej aplikaciji. Kaj vas zanima?"
   },
   "sm": {
-    "Which wallet should I check? Send its public address.": "O lē fea atotupe e te manaʻo ou te siaki? Lafo mai lona tuatusi lautele.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Lafo mai le tuatusi lautele o le atotupe ina ia mafai ona ou siaki ana gaoioiga lautele. E lē mafai ona ou lafoina tupe mai le atotupe i na o se tuatusi.",
     "Which one should I check? Send only that address or explorer link.": "O lē fea e te manaʻo ou te siaki? Lafo mai na o lenā tuatusi po o se soʻotaga mai se ʻupega tafaʻilagi e siaki ai fefaʻatauaʻiga.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "O le fea feso'ota'iga (network) na faia ai? E mafai ona ou siaki le Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet ma le Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Tatala le fefa'atauaiga i totonu o lau atotupe (wallet), ona fa'apipi'i mai lea i'inei o lona link mai le block explorer.",
@@ -1290,7 +1290,7 @@
     "I can help with questions about this app. What would you like to know?": "E mafai ona ou tali atu i au fesili e uiga i lenei polokalame. O le ā se mea e te fia iloa?"
   },
   "sn": {
-    "Which wallet should I check? Send its public address.": "Nditarise wallet ipi? Tumira kero yayo yeruzhinji.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Tumira kero yeruzhinji yewallet kuti nditarise zviitiko zvayo zvinoonekwa neruzhinji. Handikwanisi kutumira mari kubva muwallet ndiine kero chete.",
     "Which one should I check? Send only that address or explorer link.": "Nditarise ipi? Tumira kero yacho chete kana chinongedzo chayo chepaexplorer.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Zvakaitwa panetiweki ipi? Ndinokwanisa kutarisa Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet neSolana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Vhura transaction yacho muwallet yako, wobva wanamira pano link yayo yeblock explorer.",
@@ -1305,7 +1305,7 @@
     "I can help with questions about this app. What would you like to know?": "Ndinogona kupindura mibvunzo yako nezveapp iyi. Chii chaungada kuziva?"
   },
   "so": {
-    "Which wallet should I check? Send its public address.": "Boorsadee ayaan hubiyaa? Soo dir cinwaankeeda guud.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Soo dir cinwaanka guud ee boorsada si aan u hubiyo dhaqdhaqaaqeeda guud. Cinwaanka oo keliya iima suurtagelinayo inaan lacag ka diro boorsada.",
     "Which one should I check? Send only that address or explorer link.": "Kee ayaan hubiyaa? Soo dir oo keliya cinwaankaas ama xiriiriyaha cinwaankaas ee bogga xogta shabakadda.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Shabakaddee baa la isticmaalay? Waxaan hubin karaa Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet iyo Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Ka fur macaamilka gudaha wallet-kaaga, ka dibna halkan ku dheji linkigiisa block explorer-ka.",
@@ -1320,7 +1320,7 @@
     "I can help with questions about this app. What would you like to know?": "Waxaan kaa caawin karaa su’aalaha ku saabsan barnaamijkan. Maxaad rabtaa inaad ogaato?"
   },
   "sq": {
-    "Which wallet should I check? Send its public address.": "Cilin portofol të kontrolloj? Dërgo adresën e tij publike.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Dërgo adresën publike të portofolit që të kontrolloj aktivitetin e tij publik. Vetëm me një adresë nuk mund të lëviz fonde.",
     "Which one should I check? Send only that address or explorer link.": "Cilën adresë të kontrolloj? Dërgo vetëm atë adresë ose lidhjen e saj në eksploruesin e blloqeve.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Në cilin rrjet ishte? Mund të kontrolloj Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet dhe Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Hapni transaksionin në portofolin tuaj dhe ngjitni këtu lidhjen e tij nga eksploruesi i blloqeve.",
@@ -1335,7 +1335,7 @@
     "I can help with questions about this app. What would you like to know?": "Mund t’u përgjigjem pyetjeve për këtë aplikacion. Çfarë dëshiron të dish?"
   },
   "sr-Cyrl": {
-    "Which wallet should I check? Send its public address.": "Који новчаник да проверим? Пошаљите његову јавну адресу.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Пошаљите јавну адресу новчаника да проверим његову јавну активност. Само са адресом не могу да пребацим средства из новчаника.",
     "Which one should I check? Send only that address or explorer link.": "Који новчаник да проверим? Пошаљите само ту адресу или линк са блокчејн претраживача.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "На којој мрежи је то било? Могу да проверим Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet и Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Отворите трансакцију у свом новчанику и овде налепите њен линк из блок експлорера.",
@@ -1350,7 +1350,7 @@
     "I can help with questions about this app. What would you like to know?": "Могу да одговорим на питања о овој апликацији. Шта вас занима?"
   },
   "sr-Latn": {
-    "Which wallet should I check? Send its public address.": "Koji novčanik da proverim? Pošaljite njegovu javnu adresu.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Pošaljite javnu adresu novčanika da proverim njegovu javnu aktivnost. Samo sa adresom ne mogu da prebacim sredstva iz novčanika.",
     "Which one should I check? Send only that address or explorer link.": "Šta od toga da proverim? Pošaljite samo tu adresu ili link iz blokčejn eksplorera.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Na kojoj mreži je to bilo? Mogu da proverim Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet i Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Otvorite transakciju u svom novčaniku i ovde nalepite njen link iz blok eksplorera.",
@@ -1365,7 +1365,7 @@
     "I can help with questions about this app. What would you like to know?": "Mogu da odgovorim na pitanja o ovoj aplikaciji. Šta vas zanima?"
   },
   "st": {
-    "Which wallet should I check? Send its public address.": "Ke hlahlobe sepache sefe? Romela aterese ea sona ea phatlalatsa.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Romela aterese ea phatlalatsa ea sepache e le hore ke hlahlobe liketsahalo tsa sona tsa phatlalatsa. Ka aterese feela, nke ke ka khona ho romela chelete ho tsoa sepacheng.",
     "Which one should I check? Send only that address or explorer link.": "Ke hlahlobe efe? Romela aterese eo feela kapa sehokelo sa eona ho explorer.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "E ne e le ho marang-rang afe? Nka hlahloba Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet le Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Bula transekshene ka hara wallet ya hao, ebe o manamisa lehokela la yona la block explorer mona.",
@@ -1380,7 +1380,7 @@
     "I can help with questions about this app. What would you like to know?": "Nka araba lipotso tsa hao ka app ena. U ka rata ho tseba eng?"
   },
   "su": {
-    "Which wallet should I check? Send its public address.": "Dompét mana nu kedah dipariksa? Kirimkeun alamat publikna.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Kirimkeun alamat publik dompétna supados abdi tiasa mariksa kagiatan publikna. Ku alamat wungkul, abdi teu tiasa mindahkeun dana tina dompét éta.",
     "Which one should I check? Send only that address or explorer link.": "Nu mana nu kedah dipariksa? Kirimkeun alamat atanapi tautan explorer nu dimaksud wungkul.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Éta téh dina jaringan anu mana? Abdi tiasa mariksa Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet sareng Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Buka transaksina dina dompét anjeun, teras témpélkeun tautan block explorer-na di dieu.",
@@ -1395,7 +1395,7 @@
     "I can help with questions about this app. What would you like to know?": "Abdi tiasa ngajawab patarosan ngeunaan aplikasi ieu. Naon nu badé ditaroskeun?"
   },
   "sv": {
-    "Which wallet should I check? Send its public address.": "Vilken plånbok ska jag kolla? Skicka den offentliga adressen.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Skicka plånbokens offentliga adress så att jag kan kolla dess offentliga aktivitet. Jag kan inte flytta några pengar med bara en adress.",
     "Which one should I check? Send only that address or explorer link.": "Vilken ska jag kolla? Skicka bara adressen eller länken till den i blockutforskaren.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Vilket nätverk var det på? Jag kan kontrollera Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet och Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Öppna transaktionen i din plånbok och klistra in dess blockutforskarlänk här.",
@@ -1410,7 +1410,7 @@
     "I can help with questions about this app. What would you like to know?": "Jag kan svara på dina frågor om appen. Vad vill du veta?"
   },
   "sw": {
-    "Which wallet should I check? Send its public address.": "Niangalie pochi gani? Tuma anwani yake ya umma.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Tuma anwani ya umma ya pochi ili niweze kuangalia shughuli zake za umma. Siwezi kuhamisha fedha kwa kutumia anwani pekee.",
     "Which one should I check? Send only that address or explorer link.": "Niangalie ipi? Tuma anwani hiyo pekee au kiungo chake kwenye tovuti ya kukagua blockchain.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Ilikuwa kwenye mtandao gani? Ninaweza kuangalia Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet na Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Fungua muamala huo kwenye pochi yako kisha ubandike hapa kiungo chake cha kichunguzi cha bloku.",
@@ -1425,7 +1425,7 @@
     "I can help with questions about this app. What would you like to know?": "Ninaweza kujibu maswali yako kuhusu programu hii. Ungependa kujua nini?"
   },
   "ta": {
-    "Which wallet should I check? Send its public address.": "எந்த வாலட்டைச் சரிபார்க்க வேண்டும்? அதன் பொது முகவரியை அனுப்புங்கள்.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "அதன் பொதுச் செயல்பாடுகளை நான் சரிபார்க்க, வாலட்டின் பொது முகவரியைப் பகிருங்கள். முகவரியை மட்டும் வைத்து என்னால் வாலட்டிலிருந்து பணத்தை அனுப்ப முடியாது.",
     "Which one should I check? Send only that address or explorer link.": "எதைச் சரிபார்க்க வேண்டும்? அதற்கான முகவரி அல்லது எக்ஸ்ப்ளோரர் இணைப்பை மட்டும் அனுப்புங்கள்.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "அது எந்த நெட்வொர்க்கில் நடந்தது? Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet மற்றும் Solana ஆகியவற்றை என்னால் சரிபார்க்க முடியும்.",
     "Open the transaction in your wallet and paste its block explorer link here.": "உங்கள் வாலட்டில் அந்தப் பரிவர்த்தனையைத் திறந்து, அதன் பிளாக் எக்ஸ்ப்ளோரர் இணைப்பை இங்கே ஒட்டவும்.",
@@ -1440,7 +1440,7 @@
     "I can help with questions about this app. What would you like to know?": "இந்தச் செயலியைப் பற்றிய உங்கள் கேள்விகளுக்குப் பதிலளிக்க முடியும். என்ன தெரிந்துகொள்ள விரும்புகிறீர்கள்?"
   },
   "te": {
-    "Which wallet should I check? Send its public address.": "ఏ వాలెట్‌ను తనిఖీ చేయాలి? దాని పబ్లిక్ చిరునామాను పంపండి.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "దాని పబ్లిక్ కార్యకలాపాలను నేను తనిఖీ చేయడానికి వాలెట్ పబ్లిక్ చిరునామాను పంపండి. కేవలం చిరునామాతో నేను వాలెట్ నుండి డబ్బు పంపలేను.",
     "Which one should I check? Send only that address or explorer link.": "వాటిలో ఏది తనిఖీ చేయాలి? దాని చిరునామా లేదా ఎక్స్‌ప్లోరర్ లింక్ మాత్రమే పంపండి.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "అది ఏ నెట్‌వర్క్‌లో జరిగింది? నేను Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet మరియు Solana లను చెక్ చేయగలను.",
     "Open the transaction in your wallet and paste its block explorer link here.": "మీ వాలెట్‌లో ఆ లావాదేవీని తెరిచి, దాని బ్లాక్ ఎక్స్‌ప్లోరర్ లింక్‌ను ఇక్కడ పేస్ట్ చేయండి.",
@@ -1455,7 +1455,7 @@
     "I can help with questions about this app. What would you like to know?": "ఈ యాప్ గురించి మీ ప్రశ్నలకు జవాబివ్వగలను. మీరు ఏం తెలుసుకోవాలనుకుంటున్నారు?"
   },
   "tg": {
-    "Which wallet should I check? Send its public address.": "Кадом ҳамёнро санҷам? Суроғаи оммавии онро фиристед.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Суроғаи оммавии ҳамёнро фиристед, то ман фаъолияти оммавии онро санҷам. Танҳо бо суроға ман наметавонам аз ҳамён маблағ интиқол диҳам.",
     "Which one should I check? Send only that address or explorer link.": "Кадомашро санҷам? Танҳо ҳамон суроға ё пайванди онро аз блок-эксплорер фиристед.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Он дар кадом шабака буд? Ман Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet ва Solana-ро тафтиш карда метавонам.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Транзаксияро дар ҳамёни худ кушоед ва пайванди блок-эксплорери онро ба ин ҷо гузоред.",
@@ -1470,7 +1470,7 @@
     "I can help with questions about this app. What would you like to know?": "Метавонам ба саволҳои шумо дар бораи ин барнома ҷавоб диҳам. Чиро донистан мехоҳед?"
   },
   "th": {
-    "Which wallet should I check? Send its public address.": "ให้ตรวจสอบกระเป๋าเงินไหน ส่งที่อยู่สาธารณะของกระเป๋านั้นมาได้เลย",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "ส่งที่อยู่สาธารณะของกระเป๋าเงินมาได้เลย เพื่อให้เราตรวจสอบความเคลื่อนไหวที่เปิดเผยต่อสาธารณะของกระเป๋านั้นได้ ลำพังแค่ที่อยู่ เราไม่สามารถโอนเงินออกจากกระเป๋าได้",
     "Which one should I check? Send only that address or explorer link.": "ให้ตรวจสอบรายการไหน ส่งมาเฉพาะที่อยู่หรือลิงก์จากเว็บตรวจสอบบล็อกเชนของรายการนั้น",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "ธุรกรรมนั้นอยู่บนเครือข่ายไหน ฉันตรวจสอบได้ทั้ง Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet และ Solana",
     "Open the transaction in your wallet and paste its block explorer link here.": "เปิดธุรกรรมนั้นในกระเป๋าเงินของคุณ แล้ววางลิงก์บล็อกเอ็กซ์พลอเรอร์ของธุรกรรมนั้นที่นี่",
@@ -1485,7 +1485,7 @@
     "I can help with questions about this app. What would you like to know?": "ฉันช่วยตอบคำถามเกี่ยวกับแอปนี้ได้ คุณอยากรู้อะไรบ้าง"
   },
   "ti": {
-    "Which wallet should I check? Send its public address.": "ኣየናይ ቦርሳ ክፍትሽ? ህዝባዊ ኣድራሻኡ ስደድ።",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "ህዝባዊ ንጥፈታቱ ምእንቲ ክፍትሽ፡ ናይቲ ቦርሳ ህዝባዊ ኣድራሻ ስደድ። ብኣድራሻ ጥራይ ካብቲ ቦርሳ ገንዘብ ክሰድድ ኣይክእልን እየ።",
     "Which one should I check? Send only that address or explorer link.": "ኣየናይ ክፍትሽ? ነቲ ኣድራሻ ወይ ናይ መፈተሺ ብሎክቸይን መላግቦ ጥራይ ስደድ።",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "ኣብ ኣየናይ ኔትወርክ እዩ ነይሩ? ኣነ Bitcoin፣ Ethereum፣ Base፣ Arbitrum One፣ OP Mainnet ከምኡ'ውን Solana ክፍትሽ እኽእል እየ።",
     "Open the transaction in your wallet and paste its block explorer link here.": "ኣብ ዋሌትኩም ነቲ ትራንዛክሽን ክፈቱ፣ ናይ ብሎክ ኤክስፕሎረር ሊንኩ ድማ ኣብዚ ለጥፉ።",
@@ -1500,7 +1500,7 @@
     "I can help with questions about this app. What would you like to know?": "ብዛዕባዚ ኣፕ ዘለካ ሕቶታት ክምልሰልካ እኽእል። እንታይ ክትፈልጥ ትደሊ?"
   },
   "tk": {
-    "Which wallet should I check? Send its public address.": "Haýsy gapjygy barlaýyn? Onuň açyk salgysyny iberiň.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Gapjygyň açyk salgysyny iberiň, şonda men onuň açyk amallaryny barlap bilerin. Diňe salgynyň özi bilen men gapjykdan pul geçirip bilmeýärin.",
     "Which one should I check? Send only that address or explorer link.": "Haýsysyny barlaýyn? Diňe şol salgyny ýa-da blokçeýn gözleg sahypasyndaky baglanyşygy iberiň.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Ol haýsy torda boldy? Men Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet we Solana torlaryny barlap bilýärin.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Gapjygyňyzda tranzaksiýany açyň we onuň blok eksplorer baglanyşygyny şu ýere goýuň.",
@@ -1515,7 +1515,7 @@
     "I can help with questions about this app. What would you like to know?": "Bu programma baradaky soraglaryňyza jogap berip bilerin. Näme bilmek isleýärsiňiz?"
   },
   "tr": {
-    "Which wallet should I check? Send its public address.": "Hangi cüzdanı kontrol edeyim? Cüzdanın herkese açık adresini gönderin.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Cüzdanın herkese açık adresini paylaşın, böylece herkese açık hareketlerini kontrol edebilirim. Yalnızca adresle cüzdandan para gönderemem.",
     "Which one should I check? Send only that address or explorer link.": "Hangisini kontrol edeyim? Yalnızca o adresi veya blok zinciri gezgini bağlantısını gönderin.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "İşlem hangi ağdaydı? Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet ve Solana ağlarını kontrol edebilirim.",
     "Open the transaction in your wallet and paste its block explorer link here.": "İşlemi cüzdanınızda açın ve blok gezgini bağlantısını buraya yapıştırın.",
@@ -1530,7 +1530,7 @@
     "I can help with questions about this app. What would you like to know?": "Bu uygulamayla ilgili sorularınızı yanıtlayabilirim. Ne öğrenmek istersiniz?"
   },
   "tt": {
-    "Which wallet should I check? Send its public address.": "Кайсы янчыкны тикшерим? Аның ачык адресын җибәрегез.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Янчыкның ачык адресын җибәрегез, шулай итеп мин аның ачык гамәлләрен тикшерә алырмын. Адрес белән генә мин янчыктан акча күчерә алмыйм.",
     "Which one should I check? Send only that address or explorer link.": "Кайсын тикшерим? Шул адресны яки блокчейн эксплорерындагы сылтаманы гына җибәрегез.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Ул кайсы челтәрдә булды? Мин Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet һәм Solana челтәрләрен тикшерә алам.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Транзакцияне капчыгыгызда ачыгыз һәм аның блок-эксплорер сылтамасын монда куегыз.",
@@ -1545,7 +1545,7 @@
     "I can help with questions about this app. What would you like to know?": "Бу кушымта турында сорауларыгызга җавап бирә алам. Нәрсә белергә телисез?"
   },
   "ug": {
-    "Which wallet should I check? Send its public address.": "قايسى ھەمياننى تەكشۈرەي؟ ئۇنىڭ ئوچۇق ئادرېسىنى ئەۋەتىڭ.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "ھەمياننىڭ ئوچۇق ئادرېسىنى ئەۋەتىڭ، شۇنداق بولغاندا ئۇنىڭ ئوچۇق پائالىيىتىنى تەكشۈرەلەيمەن. پەقەت ئادرېس بىلەنلا ھەمياندىن پۇل يۆتكىيەلمەيمەن.",
     "Which one should I check? Send only that address or explorer link.": "قايسىسىنى تەكشۈرەي؟ پەقەت شۇ ئادرېسنى ياكى بلوك زەنجىرىنى كۆرۈش تور بېكىتىدىكى ئۇلانمىسىنى ئەۋەتىڭ.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "ئۇ قايسى توردا ئىدى؟ مەن Bitcoin، Ethereum، Base، Arbitrum One، OP Mainnet ۋە Solana نى تەكشۈرەلەيمەن.",
     "Open the transaction in your wallet and paste its block explorer link here.": "ھەميانىڭىزدا مۇئامىلىنى ئېچىپ، ئۇنىڭ بلوك كۆرگۈچ ئۇلانمىسىنى بۇ يەرگە چاپلاڭ.",
@@ -1560,7 +1560,7 @@
     "I can help with questions about this app. What would you like to know?": "بۇ ئەپ ھەققىدىكى سوئاللىرىڭىزغا جاۋاب بېرەلەيمەن. نېمىنى بىلگۈڭىز بار؟"
   },
   "uk": {
-    "Which wallet should I check? Send its public address.": "Який гаманець перевірити? Надішліть його публічну адресу.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Надішліть публічну адресу гаманця, і я перевірю його публічну активність. Маючи лише адресу, я не можу переказувати кошти з гаманця.",
     "Which one should I check? Send only that address or explorer link.": "Що саме перевірити? Надішліть лише потрібну адресу або посилання з оглядача блокчейну.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "У якій мережі це було? Я можу перевірити Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet і Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Відкрийте транзакцію у своєму гаманці та вставте сюди посилання на неї в оглядачі блокчейну.",
@@ -1575,7 +1575,7 @@
     "I can help with questions about this app. What would you like to know?": "Можу відповісти на ваші запитання про цей застосунок. Що ви хочете дізнатися?"
   },
   "ur": {
-    "Which wallet should I check? Send its public address.": "میں کون سا والیٹ چیک کروں؟ اس کا عوامی پتا بھیجیں۔",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "والیٹ کا عوامی پتا بھیجیں تاکہ میں اس کی عوامی سرگرمی چیک کر سکوں۔ صرف پتے سے میرے لیے والیٹ سے رقم بھیجنا ممکن نہیں۔",
     "Which one should I check? Send only that address or explorer link.": "میں کون سا چیک کروں؟ صرف وہی پتا یا ایکسپلورر لنک بھیجیں۔",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "یہ کس نیٹ ورک پر تھا؟ میں Bitcoin، Ethereum، Base، Arbitrum One، OP Mainnet اور Solana چیک کر سکتا ہوں۔",
     "Open the transaction in your wallet and paste its block explorer link here.": "اپنے والٹ میں ٹرانزیکشن کھولیں اور اس کا بلاک ایکسپلورر لنک یہاں پیسٹ کریں۔",
@@ -1590,7 +1590,7 @@
     "I can help with questions about this app. What would you like to know?": "میں اس ایپ کے بارے میں آپ کے سوالوں کے جواب دے سکتا ہوں۔ آپ کیا جاننا چاہیں گے؟"
   },
   "uz": {
-    "Which wallet should I check? Send its public address.": "Qaysi hamyonni tekshiray? Uning ochiq manzilini yuboring.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Hamyonning ochiq manzilini yuboring, shunda men uning ochiq faoliyatini tekshira olaman. Faqat manzilning oʻzi bilan men hamyondan pul oʻtkaza olmayman.",
     "Which one should I check? Send only that address or explorer link.": "Qaysi birini tekshiray? Faqat o‘sha manzilni yoki blokcheyn eksploreridagi havolani yuboring.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Bu qaysi tarmoqda edi? Men Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet va Solana tarmoqlarini tekshira olaman.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Hamyoningizda tranzaksiyani oching va uning blok-eksplorerdagi havolasini shu yerga joylashtiring.",
@@ -1605,7 +1605,7 @@
     "I can help with questions about this app. What would you like to know?": "Bu ilova haqidagi savollaringizga javob bera olaman. Nimani bilmoqchisiz?"
   },
   "vi": {
-    "Which wallet should I check? Send its public address.": "Bạn muốn tôi kiểm tra ví nào? Hãy gửi địa chỉ công khai của ví đó.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Hãy gửi địa chỉ công khai của ví để tôi có thể kiểm tra hoạt động công khai của ví đó. Chỉ với địa chỉ thì tôi không thể chuyển tiền khỏi ví.",
     "Which one should I check? Send only that address or explorer link.": "Bạn muốn tôi kiểm tra mục nào? Chỉ gửi địa chỉ hoặc liên kết tra cứu blockchain tương ứng.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Giao dịch đó nằm trên mạng nào vậy? Tôi có thể kiểm tra Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet và Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Hãy mở giao dịch trong ví của bạn rồi dán liên kết trình khám phá khối của giao dịch đó vào đây.",
@@ -1620,7 +1620,7 @@
     "I can help with questions about this app. What would you like to know?": "Tôi có thể giải đáp thắc mắc của bạn về ứng dụng này. Bạn muốn biết gì?"
   },
   "xh": {
-    "Which wallet should I check? Send its public address.": "Ndijonge siphi isipaji? Thumela idilesi yaso kawonke-wonke.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Thumela idilesi yesipaji kawonke-wonke ukuze ndikwazi ukujonga imisebenzi yaso ebonakala kuwonke-wonke. Andikwazi ukuthumela imali ephuma kwisipaji ngedilesi kuphela.",
     "Which one should I check? Send only that address or explorer link.": "Ndijonge eyiphi? Thumela loo dilesi okanye ikhonkco layo le-explorer kuphela.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Ibikweyiphi inethiwekhi? Ndingajonga ezi nethiwekhi: Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet kunye ne-Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Vula intengiselwano kwi-wallet yakho, uze uncamathisele apha ilinki yayo ye-block explorer.",
@@ -1635,7 +1635,7 @@
     "I can help with questions about this app. What would you like to know?": "Ndingaphendula imibuzo yakho ngale app. Yintoni ongathanda ukuyazi?"
   },
   "yi": {
-    "Which wallet should I check? Send its public address.": "וואָס פֿאַר אַ בײַטל זאָל איך נאָכקוקן? שיקט זײַן עפֿנטלעכן אַדרעס.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "שיקט דעם עפֿנטלעכן אַדרעס פֿונעם בײַטל, כּדי איך זאָל קענען נאָכקוקן זײַן עפֿנטלעכע אַקטיוויטעט. מיט בלויז אַן אַדרעס קען איך נישט שיקן קיין געלט פֿונעם בײַטל.",
     "Which one should I check? Send only that address or explorer link.": "וועלכן זאָל איך נאָכקוקן? שיקט נאָר דעם אַדרעס אָדער דעם לינק צום בלאָקטשיין־עקספּלאָרער.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "אויף וועלכער נעץ איז עס געווען? איך קען קאָנטראָלירן Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet און Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "עפֿנט די טראַנסאַקציע אין אײַער טײַסטער און קלעפּט דאָ אַרײַן דעם בלאָק־עקספּלאָרער־לינק דערפֿון.",
@@ -1650,7 +1650,7 @@
     "I can help with questions about this app. What would you like to know?": "איך קען ענטפֿערן אויף אײַערע פֿראַגעס וועגן דער אַפּ. וואָס ווילט איר וויסן?"
   },
   "yo": {
-    "Which wallet should I check? Send its public address.": "Àpò owó wo ni kí n ṣàyẹ̀wò? Fi àdírẹ́sì gbangba rẹ̀ ránṣẹ́.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Fi àdírẹ́sì gbangba àpò owó náà ránṣẹ́ kí n lè ṣàyẹ̀wò àwọn ìgbòkègbodò rẹ̀ tó wà ní gbangba. N kò lè fi àdírẹ́sì nìkan gbé owó kúrò nínú àpò owó náà.",
     "Which one should I check? Send only that address or explorer link.": "Èwo ni kí n ṣàyẹ̀wò? Fi àdírẹ́sì yẹn tàbí ìjápọ̀ rẹ̀ lórí ojúlé àyẹ̀wò nẹ́tíwọ́ọ̀kì nìkan ránṣẹ́.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Orí nẹ́tíwọ́ọ̀kì wo ló wà? Mo lè ṣàyẹ̀wò Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet àti Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Ṣí ìdúnàádúrà náà nínú àpamọ́wọ́ rẹ, kí o sì lẹ líǹkì block explorer rẹ̀ mọ́ ibí yìí.",
@@ -1665,7 +1665,7 @@
     "I can help with questions about this app. What would you like to know?": "Mo lè dáhùn àwọn ìbéèrè rẹ nípa áàpù yìí. Kí lo fẹ́ mọ̀?"
   },
   "zh-Hans": {
-    "Which wallet should I check? Send its public address.": "你想让我查哪个钱包？请发送该钱包的公开地址。",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "请发送该钱包的公开地址，方便我查看它的公开活动记录。仅凭地址，我无法转走钱包里的资金。",
     "Which one should I check? Send only that address or explorer link.": "你想让我查哪一个？只需发送对应的地址或区块浏览器链接。",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "请问是在哪个网络上？我可以查询 Bitcoin、Ethereum、Base、Arbitrum One、OP Mainnet 和 Solana。",
     "Open the transaction in your wallet and paste its block explorer link here.": "请在您的钱包中打开这笔交易，然后把它的区块浏览器链接粘贴到这里。",
@@ -1680,7 +1680,7 @@
     "I can help with questions about this app. What would you like to know?": "我可以解答关于这个应用的问题。你想了解什么？"
   },
   "zh-Hant": {
-    "Which wallet should I check? Send its public address.": "你想查哪個錢包？請傳送該錢包的公開地址。",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "請傳送該錢包的公開地址，方便我查看它的公開活動紀錄。只憑地址，我無法轉走錢包裡的資金。",
     "Which one should I check? Send only that address or explorer link.": "你想查哪一個？請只傳送要查的地址或區塊鏈瀏覽器連結。",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "請問是在哪個網路上進行的？我可以查詢 Bitcoin、Ethereum、Base、Arbitrum One、OP Mainnet 和 Solana。",
     "Open the transaction in your wallet and paste its block explorer link here.": "請在錢包中開啟這筆交易，然後把它的區塊鏈瀏覽器連結貼到這裡。",
@@ -1695,7 +1695,7 @@
     "I can help with questions about this app. What would you like to know?": "我可以回答關於這個 App 的問題。你想知道什麼？"
   },
   "zu": {
-    "Which wallet should I check? Send its public address.": "Ngihlole siphi isikhwama? Thumela ikheli laso elisesidlangalaleni.",
+    "Share the wallet’s public address so I can check its public activity. I can’t move funds with just an address.": "Thumela ikheli lesikhwama elisesidlangalaleni ukuze ngikwazi ukuhlola umsebenzi waso osesidlangalaleni. Angikwazi ukuthumela imali ephuma esikhwameni ngekheli kuphela.",
     "Which one should I check? Send only that address or explorer link.": "Yikuphi okufanele ngikuhlole? Thumela lelo kheli noma leso sixhumanisi se-explorer kuphela.",
     "Which network was it on? I can check Bitcoin, Ethereum, Base, Arbitrum One, OP Mainnet and Solana.": "Kwenzeke kuyiphi inethiwekhi? Ngingahlola i-Bitcoin, i-Ethereum, i-Base, i-Arbitrum One, i-OP Mainnet ne-Solana.",
     "Open the transaction in your wallet and paste its block explorer link here.": "Vula ukuthengiselana ku-wallet yakho, bese unamathisela lapha isixhumanisi sakho se-block explorer.",

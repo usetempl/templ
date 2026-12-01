@@ -30,6 +30,7 @@ export const CRYPTO_PROVIDERS = Object.freeze({
     base: "https://ethereum-rpc.publicnode.com",
   },
   drpc: { chain: "ethereum", api: "rpc", base: "https://eth.drpc.org" },
+  "alchemy-ethereum": { chain: "ethereum", api: "rpc", base: "https://eth-mainnet.g.alchemy.com/public" },
   blockscout: {
     chain: "ethereum",
     api: "blockscout",
@@ -115,6 +116,7 @@ const isolateState = createCryptoProviderState();
 export type CryptoChainReadDeps = {
   fetch?: CryptoFetch;
   solanaArchiveKey?: string;
+  ethereumReceiptFallback?: boolean;
   now?: () => number;
   /** The whole lookup, in ms: default 8000, at most 10000. Each request also
    * stops after 4000 ms. */
@@ -125,6 +127,7 @@ export type CryptoChainReadDeps = {
 export type CryptoSourceOutcome =
   | "answered"
   | "not-found"
+  | "no-mined-receipt"
   | "rate-limited"
   | "cooling-down"
   | "timeout"
@@ -134,6 +137,9 @@ export type CryptoSourceOutcome =
   | "invalid-response"
   | "wrong-network"
   | "skipped";
+export const isCryptoTransportFailure = (outcome: CryptoSourceOutcome) =>
+  ["http-error", "rpc-error", "rate-limited", "cooling-down", "timeout", "skipped"].includes(outcome);
+
 export type Failure =
   | { outcome: "rate-limited" | "cooling-down"; retryAfterSeconds: number }
   | {
@@ -461,6 +467,7 @@ export async function sqdHistory(ctx: ReadContext, provider: SqdProvider, addres
 export type RpcCall =
   | { method: "eth_chainId" }
   | { method: "eth_blockNumber" }
+  | { method: "eth_getBlockByNumber"; height: number }
   | { method: "getGenesisHash" }
   | {
       method:
@@ -477,6 +484,7 @@ export const ETHEREUM_METHODS = Object.freeze([
   "eth_getTransactionByHash",
   "eth_getTransactionReceipt",
   "eth_getBlockByHash",
+  "eth_getBlockByNumber",
 ] as const);
 const SOLANA_TRANSACTION_METHODS = [
   "getGenesisHash",
@@ -496,6 +504,7 @@ const RPC_MAX_BYTES: Record<RpcCall["method"], number> = {
   eth_getTransactionReceipt: 1_000_000,
   // Transaction hashes only, never full transactions.
   eth_getBlockByHash: 250_000,
+  eth_getBlockByNumber: 250_000,
   getSignatureStatuses: 10_000,
   getTransaction: 1_000_000,
   getSignaturesForAddress: 200_000,
@@ -511,6 +520,9 @@ function rpcParams(chain: CryptoChain, call: RpcCall): unknown[] {
     case "eth_blockNumber":
     case "getGenesisHash":
       return [];
+    case "eth_getBlockByNumber":
+      if (!Number.isSafeInteger(call.height) || call.height < 0) throw new CryptoEgressRefused("height");
+      return ["0x" + call.height.toString(16), false];
     case "eth_getTransactionByHash":
     case "eth_getTransactionReceipt":
     case "eth_getBlockByHash":
@@ -550,6 +562,9 @@ export async function rpc(
 ): Promise<{ ok: true; result: unknown } | { ok: false; failure: Failure }> {
   const { base, api, chain } = CRYPTO_PROVIDERS[provider];
   if (api !== "rpc") throw new CryptoEgressRefused("provider");
+  if ((call.method === "eth_getBlockByNumber" && provider !== "alchemy-ethereum") ||
+      (call.method === "eth_getBlockByHash" && provider === "alchemy-ethereum"))
+    throw new CryptoEgressRefused("block method");
   const params = rpcParams(chain, call);
   let url: string = base;
   if (provider === "helius-solana") {

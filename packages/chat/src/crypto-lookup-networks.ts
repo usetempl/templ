@@ -1,39 +1,18 @@
 import type { CryptoNetwork } from "./crypto-help-links";
+export * from "./crypto-explorer-networks";
 
-export const cryptoEvmChainIds = {
-  ethereum: 1,
-  base: 8453,
-  arbitrum: 42161,
-  "op-mainnet": 10,
-} as const;
+const mentionedChain: Record<CryptoNetwork, RegExp> = {
+  ethereum: /\b(?:ethereum|ether|eth)\b|以太坊/iu,
+  base: /\b(?:basescan|base (?:mainnet|chain|network|l2)|(?:on|onto|via|na|no|en|em|sur|auf) base)\b|^base[.!?]?$/iu,
+  arbitrum: /\b(?:arbitrum(?: one)?|arbiscan)\b/iu,
+  "op-mainnet": /\b(?:optimism|op mainnet)\b/iu,
+  bitcoin: /\b(?:bitcoin|btc|satoshis?)\b|比特币|比特幣/iu,
+  solana: /\b(?:solana|sol)\b|索拉纳/iu,
+};
 
-export type CryptoEvmNetwork = keyof typeof cryptoEvmChainIds;
-
-export function cryptoEvmNetworkForId(id: number | undefined): CryptoEvmNetwork | undefined {
-  return (Object.keys(cryptoEvmChainIds) as CryptoEvmNetwork[]).find(network => cryptoEvmChainIds[network] === id);
-}
-
-export function isCryptoEvmNetwork(chain: string): chain is CryptoEvmNetwork {
-  return Object.prototype.hasOwnProperty.call(cryptoEvmChainIds, chain);
-}
-
-const explorers = {
-  "etherscan.io": "ethereum",
-  "www.etherscan.io": "ethereum",
-  "eth.blockscout.com": "ethereum",
-  "basescan.org": "base",
-  "base.blockscout.com": "base",
-  "arbiscan.io": "arbitrum",
-  "arbitrum.blockscout.com": "arbitrum",
-  "optimistic.etherscan.io": "op-mainnet",
-  "optimism.blockscout.com": "op-mainnet",
-  "explorer.optimism.io": "op-mainnet",
-  "mempool.space": "bitcoin",
-  "blockstream.info": "bitcoin",
-  "explorer.solana.com": "solana",
-  "solscan.io": "solana",
-} as const satisfies Record<string, CryptoNetwork>;
-
-export function cryptoExplorerNetwork(host: string): CryptoNetwork | undefined {
-  return Object.prototype.hasOwnProperty.call(explorers, host) ? explorers[host as keyof typeof explorers] : undefined;
+export function mentionedCryptoNetworks(text: string): CryptoNetwork[] {
+  const namesBase = /\bBase\b(?!\s+(?:fees?|layer|currency|asset)\b)/u.test(text) ||
+    /\b(?:or|and|ou|o|y|et|oder|und) base\b/i.test(text);
+  return (Object.keys(mentionedChain) as CryptoNetwork[]).filter(chain =>
+    mentionedChain[chain].test(text.trim()) || (chain === "base" && namesBase));
 }

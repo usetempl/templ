@@ -212,6 +212,24 @@ function protocolIn(question: string) {
   return matches[0]?.url;
 }
 
+type CachedDirectory = { until: number; index: string };
+const directoryCache = new WeakMap<KnowledgeDb, Map<string, CachedDirectory>>();
+
+function reserveResearch(db: KnowledgeDb, now: number) {
+  const hour = Math.floor(now / 3_600_000);
+  const key = "crypto.research.hour";
+  return db.transaction(() => {
+    const stored = JSON.parse(readMeta(db, key) ?? "null") as {
+      hour: number;
+      count: number;
+    } | null;
+    const count = stored?.hour === hour ? stored.count : 0;
+    if (count >= 20) return false;
+    writeMeta(db, key, JSON.stringify({ hour, count: count + 1 }));
+    return true;
+  });
+}
+
 export async function researchCryptoDocs(
   db: KnowledgeDb,
   room: string,
@@ -229,28 +247,38 @@ export async function researchCryptoDocs(
   const directory = namedGuide ?? directories.find(([pattern]) => pattern.test(question))?.[1];
   if (!direct && (!directory || !topicTerms(question).length)) return;
   if (direct && exists(direct)) return;
-  const hour = Math.floor(now / 3_600_000);
-  const key = "crypto.research.hour";
-  const reserved = db.transaction(() => {
-    const stored = JSON.parse(readMeta(db, key) ?? "null") as {
-      hour: number;
-      count: number;
-    } | null;
-    const count = stored?.hour === hour ? stored.count : 0;
-    if (count >= 20) return false;
-    writeMeta(db, key, JSON.stringify({ hour, count: count + 1 }));
-    return true;
-  });
-  if (!reserved) return;
+  let reserved = false;
   let url = direct;
   if (!url && directory) {
-    const index = await safeFetch(directory, {
-      maxBytes: 750_000, timeoutMs: 3500, maxRedirects: 1, sameHost: true, allowQuery: false,
-    }, dependencies);
-    if (index.status === 200)
-      url = selectResearchPage(directory, new TextDecoder().decode(index.body), question);
+    let cache = directoryCache.get(db);
+    if (!cache) {
+      cache = new Map();
+      directoryCache.set(db, cache);
+    }
+    const cached = cache.get(directory);
+    let index: string;
+    if (cached && cached.until > now) {
+      index = cached.index;
+    } else {
+      reserved = reserveResearch(db, now);
+      if (!reserved) return;
+      const response = await safeFetch(directory, {
+        maxBytes: 750_000, timeoutMs: 3500, maxRedirects: 1, sameHost: true, allowQuery: false,
+      }, dependencies);
+      index = response.status === 200 ? new TextDecoder().decode(response.body) : "";
+      // Only fixed public directories enter memory. Visitor questions and results never form cache keys.
+      if (response.status === 200 && response.body.length <= 100_000) {
+        cache.set(directory, { until: now + 600_000, index });
+      } else if ([403, 404, 429, 503].includes(response.status)) {
+        cache.set(directory, { until: now + 60_000, index: "" });
+      } else {
+        cache.delete(directory);
+      }
+    }
+    if (!index) return;
+    url = selectResearchPage(directory, index, question);
   }
-  if (!url || exists(url)) return;
+  if (!url || exists(url) || (!reserved && !reserveResearch(db, now))) return;
   const sourceUrl = url;
   const page = await fetchPage(url, null, dependencies, false, false, url === protocol ? "exact" : true);
   if (page.kind !== "text") return;

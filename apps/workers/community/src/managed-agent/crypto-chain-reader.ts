@@ -9,8 +9,9 @@ import {
   type EthereumTxFacts,
   type SolanaTxFacts,
 } from "../crypto-chain-read";
+import { isWrappedSolMint } from "../crypto-chain-read-solana";
+import { isCryptoTransportFailure } from "../crypto-chain-read-egress";
 import type { CryptoChainReader, CryptoChainReading } from "./crypto-chain-facts";
-import { isCryptoEvmNetwork } from "@templ/chat/crypto-lookup-networks";
 
 type Fact = { label: string; value: string };
 /** Item lists come after the caveats, so the fact limit drops items first. */
@@ -35,8 +36,8 @@ function btc(sats: string) {
 const sats = (value: string) => `${value} sats`;
 
 const evmActions = {
-  "token-approval": "gave a spender permission to use tokens; no tokens moved from the permission itself",
-  "token-approval-request": "asked a token contract to give spending permission",
+  "token-approval": "set this spender's allowance for this token in this transaction",
+  "token-approval-request": "asked the token contract to set a spending limit",
   "contract-creation": "requested creation of a contract",
   "token-transfer-log": "contract emitted a token transfer event",
   "native-value": "requested a direct ETH transfer",
@@ -66,7 +67,7 @@ function txFacts(tx: TxFacts): Facts {
   if (tx.chain === "bitcoin")
     return {
       core: [
-        ...fact("Status", tx.state), ...fact("Confirmations", tx.confirmations),
+        ...fact("Status", tx.state), ...fact("Confirmations", tx.confirmations ?? (tx.state === "confirmed" ? "unavailable" : null)),
         ...fact("Block", tx.blockHeight), ...fact("Block time", tx.blockTime),
         ...fact("Fee", `${tx.feeBtc} BTC (${sats(tx.feeSats)}, ${tx.feeRateSatVb} sat/vB)`),
         ...fact("Total output", `${tx.totalOutBtc} BTC`),
@@ -77,7 +78,10 @@ function txFacts(tx: TxFacts): Facts {
   if (tx.chain !== "solana")
     return {
       core: [
-        ...fact("Status", tx.state), ...fact("Action", evmActions[tx.action]),
+        ...fact("Status", tx.state),
+        ...fact("Action", tx.approval?.amountRaw === "0"
+          ? "set this spender's allowance for this token to zero in this transaction"
+          : evmActions[tx.action]),
         ...fact("Confirmations", tx.confirmations ?? (tx.state === "pending" ? null : "unavailable")),
         ...fact("Block time", tx.blockTime),
         ...fact("ETH sent directly", tx.valueMoved ? `${tx.valueEth} ETH` : "none recorded"),
@@ -101,15 +105,19 @@ function txFacts(tx: TxFacts): Facts {
       ...fact("Status", tx.state), ...fact("Commitment", tx.commitment),
       ...fact("Slot", tx.slot), ...fact("Block time", tx.blockTime),
       ...fact("Fee", tx.feeSol === null ? null : `${tx.feeSol} SOL (${tx.feeLamports} lamports)`),
+      ...fact("Fee payer", tx.feePayer),
       ...fact("Error", solanaError(tx.error)),
       ...fact("Funds moved", tx.onlyFeeCharged === null ? null : tx.onlyFeeCharged
         ? "none; the failed transaction was reverted and only the network fee left the fee payer"
         : "the balance data does not establish that the fee was the only change"),
     ],
     items: [
-      ...tx.solChanges.slice(0, 3).flatMap((change) => fact("SOL change", `${change.changeSol} SOL for ${change.account}`)),
       ...tx.tokenChanges.slice(0, 3).flatMap((change) =>
-        fact("Token change", `${token(change.change, change.changeRaw, change.label)} for ${change.owner ?? change.account}`)),
+        fact("Token change", `${token(change.change, change.changeRaw, change.label)} for ${change.owner ? "token owner " + change.owner : "token account " + change.account}`)),
+      ...tx.solChanges.slice(0, 3).flatMap((change) => {
+        const wrapsSol = tx.tokenChanges.some(token => token.account === change.account && isWrappedSolMint(token.mint));
+        return fact("SOL change", `${change.changeSol} SOL for ${change.account}${wrapsSol ? " (this account backs wrapped SOL)" : ""}`);
+      }),
     ],
   };
 }
@@ -146,7 +154,12 @@ function activityFacts(activity: Activity): Facts {
     items: activity.items.slice(0, 5).flatMap((item) =>
       fact("Transaction", item.agreement === "conflict" ? "providers disagree about this entry" :
         `${reference(item.signature)}, ${item.state}, ${item.blockTime ?? "no block time"}, ${item.change
-        ? [`${item.change.solChange} SOL`, ...item.change.tokens.map((change) => token(change.change, change.changeRaw, change.label))].join(", ")
+        ? [
+          `${item.change.solChange} SOL`,
+          ...item.change.tokens.map((change) => token(change.change, change.changeRaw, change.label)),
+          item.change.feePaid ? `this wallet paid the ${item.change.feeLamports} lamport fee` : "another account paid the fee",
+          ...(item.change.seenBy.length === 1 ? ["one source checked the balance change"] : []),
+        ].join(", ")
         : "change not read"}`)),
   };
 }
@@ -173,7 +186,7 @@ function reading(read: Read, { core, items }: Facts): Extract<CryptoChainReading
 export function cryptoChainReader(deps: Omit<CryptoChainReadDeps, "deadlineMs"> = {}): CryptoChainReader {
   return async (target, { deadlineMs, signal, reserveExtraRead }) => {
     // Return the checked receipt before the runner's outer timer when its other observer stalls.
-    const returnMargin = target.subject === "transaction" && (target.chain === "solana" || isCryptoEvmNetwork(target.chain))
+    const returnMargin = target.subject === "transaction"
       ? Math.min(100, Math.floor(deadlineMs / 5)) : 0;
     const options = { ...deps, deadlineMs: deadlineMs - returnMargin };
     if (target.subject === "address") {
@@ -215,7 +228,7 @@ export function cryptoChainReader(deps: Omit<CryptoChainReadDeps, "deadlineMs"> 
       // Conflicting records, invalid data and an unverified network stay separate.
       const unavailable = read.agreement === "unavailable" &&
         read.sources.some(source => source.requests > 0 && source.outcome !== "skipped") &&
-        read.sources.every(source => ["http-error", "rpc-error", "rate-limited", "cooling-down", "timeout", "skipped"].includes(source.outcome));
+        read.sources.every(source => isCryptoTransportFailure(source.outcome) || source.outcome === "no-mined-receipt");
       return { ok: false, reason: unavailable ? "receipt-unavailable" : "unavailable" };
     }
     if (!read.result.found) return { ok: false, reason: "not-found" };

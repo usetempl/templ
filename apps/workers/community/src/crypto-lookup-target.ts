@@ -7,7 +7,7 @@ import { parseWidgetWallet } from "@templ/chat/widget-wallet";
 import { canonicalBitcoinProofAddress } from "./bitcoin-wallet-proof";
 import type { TeamConversationRecord } from "./team-conversations";
 
-import { cryptoEvmNetworkForId, cryptoExplorerNetwork, isCryptoEvmNetwork } from "@templ/chat/crypto-lookup-networks";
+import { cryptoEvmNetworkForId, cryptoExplorerNetwork, isCryptoEvmNetwork, mentionedCryptoNetworks } from "@templ/chat/crypto-lookup-networks";
 import { NETWORK_NAMES, type CryptoNetwork as CryptoChain } from "@templ/chat/crypto-help-links";
 export type { CryptoChain };
 export type CryptoWalletRef = { chain: CryptoChain; address: string; chainId?: number };
@@ -35,27 +35,21 @@ export function cryptoCaseWallets(record: TeamConversationRecord): CryptoWalletR
   return [...wallets.values()];
 }
 
-const mentionedChain: Record<CryptoChain, RegExp> = {
-  ethereum: /\b(?:ethereum|ether|eth)\b|以太坊/iu,
-  base: /\b(?:basescan|base (?:mainnet|chain|network|l2)|(?:on|onto|via|na|no|en|em|sur|auf) base)\b|^base[.!?]?$/iu,
-  arbitrum: /\b(?:arbitrum(?: one)?|arbiscan)\b/iu,
-  "op-mainnet": /\b(?:optimism|op mainnet)\b/iu,
-  bitcoin: /\b(?:bitcoin|btc|satoshis?)\b|比特币|比特幣/iu,
-  solana: /\b(?:solana|sol)\b|索拉纳/iu,
-};
 const otherNetwork = /\b(?:arbitrum (?:nova|orbit)|op sepolia|polygon|avalanche|bnb|bsc|zksync|linea|sepolia|holesky|holešky|devnet|testnet|regtest|signet)\b/i;
 const activity = /\b(?:balance|holdings?|history|activity|transactions?|swaps?|payments?|transfers?|deposits?|withdrawals?|received|sent|arrived|charged|saldo|extrato|hist[oó]ric[oa]|moviment[oa]s?|transaç[ãõ](?:o|es)|transfer[eê]ncias?|recebi|enviei|pagamentos?|historial|transacciones|actividad|movimientos|movements|historique|solde|virements?|transferts?|guthaben|verlauf|transaktionen)\b|余额|餘額|交易|履歴|残高/iu;
 const specificWallet = /\b(?:(?:my|this|that|the verified|the shared|linked|verified) (?:(?:latest|last|recent|most recent) )?(?:(?:bitcoin|ethereum|solana|arbitrum|optimism|base|eth|sol|btc) )?(?:wallet|address|account|activity|balance|history|transactions?|transfers?|payments?|deposits?|withdrawals?|swaps?)|(?:minha|meu|mi|esta?|essa?|ma|mon|ce|mein(?:e[rm]?)?) (?:carteira|endereço|conta|saldo|extrato|wallet|direcci[oó]n|billetera|cuenta|solde|portefeuille|adresse|konto|guthaben)|(?:inspect|look (?:at|up)|check|show|veja|verifique|consulta|revise|vérifie) (?:my |the |a |o )?(?:wallet|address|carteira|balance|transactions?))\b|我的|私の/iu;
 const newestTransactionRequest = /\b(?:last|latest|newest|most recent)\s+(?:(?:bitcoin|ethereum|solana|base|arbitrum|eth|sol|btc)\s+)?(?:tx|transaction)\b|(?<![\p{L}\p{N}])(?:última|ultima|dernière|letzte[nrsm]?)\s+(?:transaç[ãa]o|transacci[oó]n|transaction|transaktion)\b|(?:最新|最后|最後)(?:の|的|一筆|一笔)?交易/iu;
 const newestFollowup = /^(?:(?:please (?:check|explain)|check|explain|show me) )?(?:the |my )?(?:latest|newest|most recent|last)(?: one| transaction| tx)?[.!? ]*$|^(?:(?:a|la|die) )?(?:última|ultima|dernière|letzte)(?: transação| transacción| transaction| transaktion)?[.!? ]*$/iu;
-const directRequest = /\b(?:look (?:at|up)|inspect|check|verifique|consulta|vérifie) (?:my|this|that|(?:a )?minha|(?:o )?meu|mi|mon|ma) (?:wallet|address|carteira|endereço|billetera|adresse|portefeuille)\b/iu;
+const directRequest = /\b(?:look (?:at|up)|inspect|check|verifique|consulte|consulta|revisa|vérifie(?:z)?) (?:my|this|that|(?:a )?minha|(?:o )?meu|mi|mon|ma) (?:(?:bitcoin|ethereum|solana|base|arbitrum|eth|btc|sol) )?(?:wallet|address|balance|activity|history|carteira|endereço|saldo|billetera|cartera|adresse|portefeuille|solde)\b/iu;
 const exchangeAccount = /\b(?:exchanges?|corretoras?|plataformas?|plateformes?|b[oö]rsen?|(?:coinbase|binance|kraken)(?!\s+wallet\b))\b|交易所|取引所|거래소/iu;
 const depositOrCredit = /\b(?:deposits?|dep[oó]sitos?|dépôts?|einzahlungen?|saldo|solde|guthaben|balance|credited|acreditad[oa]|creditad[oa]|crédité)\b|充值|入金|到账|到帳|입금/iu;
 const asksForDepositLookup = /\b(?:check|inspect|look up|verifique|revise|revisa|comprueba|consulta|vérifie|prüfe) (?:my|this|that|meu|minha|este|esse|esta|essa|mi|mon|ma|ce|cette|mein(?:e[rm]?)?) (?:wallet|address|carteira|endereço|billetera|cartera|adresse|portefeuille|deposit|transaction|transfer(?:ência|encia)?|dep[oó]sito|transaç[ãa]o|transacci[oó]n|dépôt|transfert|transaktion|einzahlung)\b|\b(?:can|could|would) you (?:check|inspect|look (?:at|up)) (?:it|that|this)\b/iu;
 const noLookup = /\b(?:do not|don't|don’t|never|please avoid) (?:check|use|inspect|look|read|query|fetch)|\b(?:não|no) (?:consult[ea]|verifiqu?e|uses|busques)\b/i;
 const opaqueHex = /^(?:0x)?[0-9a-f]{64}$/i;
 const ethereumAddress = /^0x[0-9a-f]{40}$/i;
-const selfService = /\b(?:how (?:can|do|would|could) (?:i|we)|how to|how (?:can|do) (?:people|visitors)|como (?:posso|puedo|faço)|comment (?:puis-je|faire)|wie (?:kann|prüfe) ich)\b/iu;
+const selfService = /\b(?:how (?:can|do|would|could) (?:i|we)|how to|how (?:can|do) (?:people|visitors)|how (?:can|could) (?:you|someone) (?:teach|show) me|what (?:should|can) i (?:check|look for)|c[oó]mo (?:posso|puedo|faço)|comment (?:puis-je|faire)|wie (?:kann|prüfe) ich)\b/iu;
+const asksToReadActivity = /(?:^|[.!?:¿¡]\s*|\b(?:please|por favor|can you|could you|would you)[,\s]+)(?:show me|list|track|look up|inspect|mu[eé]strame|ens[eé][nñ]ame|mostre|me mostre|affiche(?:z)?-moi|montre(?:z)?-moi|zeige?(?: mir)?)(?![\p{L}\p{N}])|(?:見せて|調べて|查一下|查看我的|보여\s*줘)/iu;
+const asksForActivityFact = /(?:^|[.!?:¿¡]\s*|\b(?:tell me|me diga|dime|dites-moi)\s+)(?:what(?:'s| is| are| was| were)?|which|how much|how many|cu[aá]l es|cu[aá]nto|qual [eé]|quanto|quel(?:le)? est|combien|wie (?:hoch|viel)(?: ist)?)\s+(?:(?:the|my|current|actual|recent|latest|last|wallet|verified|le|la|mon|ma|meu|minha|mi|el|o|der|mein[er]?)\s+){0,4}(?:balance|activity|history|transactions?|transfers?|payments?|saldo|solde|guthaben|movimientos|movimentaç[õo]es)\b|\b(?:what happened to|where is|was|did|has) my (?:(?:latest|last|bitcoin|ethereum|solana|base) )?(?:transaction|transfer|payment|withdrawal|deposit)\b|(?:残高はいくら|余额是多少|餘額是多少)/iu;
 // A wrong network leaves the lookup network unknown. Asking how to recover the funds asks for steps, not a lookup.
 const wrongNetwork = /\b(?:wrong|incorrect|unsupported|different) (?:network|chain|blockchain)\b|\brede (?:errada|incorreta)\b|\bred (?:equivocada|incorrecta)\b|\bmauvais réseau\b|\bfalsche[nsm]? (?:netzwerk|chain)\b/iu;
 const recoveryRequest = /\b(?:recover|retrieve|refund|get (?:it|them|(?:my|the) [\p{L}\s]{1,20}) back|(?:can|could) (?:i|it|they) be (?:recovered|returned)|what (?:should|can|do) (?:i|we) do|what now|is (?:it|my \p{L}+) lost)\b|\b(?:recuper|reembols|récupér)\p{L}*|\b(?:o que (?:eu )?(?:faço|devo fazer)|qué (?:hago|puedo hacer)|que (?:dois-je )?faire)\b/iu;
@@ -121,10 +115,7 @@ export function resolveCryptoLookup(text: string, verified: readonly CryptoWalle
     if (address) add(address);
     else if (/^(?:0x[0-9a-z]{12,}|(?:bc1|tb1|bcrt1)[a-z0-9]{12,})$/i.test(word)) invalidAddress = true;
   }
-  const namesBase = /\bBase\b(?!\s+(?:fees?|layer|currency|asset)\b)/u.test(rest) ||
-    /\b(?:or|and|ou|o|y|et|oder|und) base\b/i.test(rest);
-  const chains = (Object.keys(mentionedChain) as CryptoChain[]).filter(chain =>
-    mentionedChain[chain].test(rest.trim()) || (chain === "base" && namesBase));
+  const chains = mentionedCryptoNetworks(rest);
   const rollups = chains.filter(chain => isCryptoEvmNetwork(chain) && chain !== "ethereum");
   const hasRollupLink = explorer && [...targets.values()].some(target => isCryptoEvmNetwork(target.chain) && target.chain !== "ethereum");
   const explicitMainnet = /\bethereum\b|\b(?:on|via|na|no|en|sur|auf) (?:eth(?:ereum)? )?mainnet\b|以太坊/i.test(rest);
@@ -158,14 +149,22 @@ export function resolveCryptoLookup(text: string, verified: readonly CryptoWalle
       return resolveCryptoLookup(previousQuestion + "\non " + NETWORK_NAMES[networks[0]!], verified);
     }
   }
-  const myLatest = latestTransaction && /\b(?:my|minha|meu|mi|ma|mein(?:e[rm]?)?)\b|我的|私の/iu.test(rest);
-  const requestedWallet = myLatest || directRequest.test(rest);
+  const requestedNewest = latestTransaction && rest.split(/[.!?;。！？\n]+/u).some(part => {
+    if (!newestTransactionRequest.test(part)) return false;
+    const own = /\b(?:my|minha|meu|mi|ma|mein(?:e[rm]?)?)\b|我的|私の/iu.test(part);
+    if (lookupRequest.test(part) && (own || specificWallet.test(part))) return true;
+    return own && (newestFollowup.test(part.trim()) ||
+      /^(?:what (?:did|was|happened)|why did|when (?:did|was)|how much|explain|describe|can you explain|o que|qu[eé] (?:pas[oó]|hizo)|que s’est-il pass[eé])\b/iu.test(part.trim()));
+  });
+  const requestedWallet = requestedNewest || directRequest.test(rest);
+  const explicitLookup = requestedWallet || asksForDepositLookup.test(rest);
   // A verified address cannot establish whether an exchange credited its customer.
-  if (!requestedWallet && exchangeAccount.test(rest) && depositOrCredit.test(rest) && !asksForDepositLookup.test(rest))
+  if (!explicitLookup && exchangeAccount.test(rest) && depositOrCredit.test(rest))
     return { kind: "none" };
   if (unsupportedLink) return activity.test(rest) ? { kind: "clarify", reason: "need-explorer" } : { kind: "none" };
   if (!requestedWallet && (!specificWallet.test(rest) || !activity.test(rest))) return { kind: "none" };
   if (selfService.test(rest)) return { kind: "none" };
+  if (!explicitLookup && !asksToReadActivity.test(rest) && !asksForActivityFact.test(rest)) return { kind: "none" };
   const misrouted = wrongNetwork.test(rest) || (networks.length > 1 && /\b(?:exchange|deposit|corretora|depósito)\b/iu.test(rest));
   if (misrouted && recoveryRequest.test(rest) && !lookupRequest.test(rest)) return { kind: "none" };
   if (otherNetwork.test(rest) || networks.length > 1 || (misrouted && !networks.length)) return { kind: "clarify", reason: "choose-network" };
@@ -176,5 +175,5 @@ export function resolveCryptoLookup(text: string, verified: readonly CryptoWalle
   const wallet = matches[0]!;
   const chain = evmNetwork ?? proofNetwork(matches);
   if (!chain) return { kind: "clarify", reason: "choose-network" };
-  return { kind: "lookup", from: "verified", subject: "address", chain, value: wallet.address, ...newest };
+  return { kind: "lookup", from: "verified", subject: "address", chain, value: wallet.address, ...(requestedNewest ? { newestTransaction: true as const } : {}) };
 }

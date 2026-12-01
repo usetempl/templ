@@ -1,4 +1,4 @@
-import { cryptoExplorerNetwork } from "@templ/chat/crypto-lookup-networks";
+import { cryptoExplorerNetwork } from "@templ/chat/crypto-explorer-networks";
 import { solanaBytesAreKeypair } from "./support-widget-solana-keypair";
 import { widgetMessageId } from "./support-widget-message-id";
 import { FEATURE_LIMITS } from "@templ/chat/feature-limits";

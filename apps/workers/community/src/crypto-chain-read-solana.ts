@@ -1,4 +1,4 @@
-import { getAssociatedTokenAddressSync } from "@solana/spl-token";
+import { getAssociatedTokenAddressSync, NATIVE_MINT, NATIVE_MINT_2022 } from "@solana/spl-token";
 import { PublicKey } from "@solana/web3.js";
 import {
   knownSolanaMint,
@@ -48,6 +48,10 @@ const DETAILED = 3;
 /** Reviewed mints whose associated token accounts are read with a wallet.
  * Both use the original SPL Token program. */
 const READ_MINTS = SOLANA_MINTS.filter((mint) => mint.label === "USDC" || mint.label === "USDT");
+
+const WRAPPED_SOL_MINTS = new Set([NATIVE_MINT.toBase58(), NATIVE_MINT_2022.toBase58()]);
+
+export const isWrappedSolMint = (mint: string) => WRAPPED_SOL_MINTS.has(mint);
 
 type Commitment = "processed" | "confirmed" | "finalized";
 const RANK: Record<Commitment, number> = { processed: 0, confirmed: 1, finalized: 2 };
@@ -264,10 +268,13 @@ function solanaTx(raw: unknown): Parsed {
 }
 
 function tokenChange(mint: string, decimals: number, change: bigint): SolanaTokenChange {
+  const wrapped = isWrappedSolMint(mint);
   const known = knownSolanaMint(mint);
+  const expectedDecimals = wrapped ? 9 : known?.decimals;
+  if (expectedDecimals !== undefined && decimals !== expectedDecimals) invalid("reviewed mint decimals");
   return {
     mint,
-    label: known?.label ?? null,
+    label: wrapped ? "wrapped SOL (WSOL)" : known?.label ?? null,
     decimals,
     changeRaw: change.toString(),
     change: formatUnits(change, decimals),
@@ -478,7 +485,7 @@ type Entry = {
 };
 
 function historyEntry(raw: unknown): Entry {
-  if (!isRecord(raw)) return invalid("history entry");
+  if (!isRecord(raw) || !Object.hasOwn(raw, "err")) return invalid("history entry");
   const signature =
     typeof raw.signature === "string" && isSolanaSignature(raw.signature)
       ? raw.signature
@@ -569,14 +576,15 @@ function addressChange(parsed: Parsed, self: string): Omit<SolanaAddressChange, 
 async function observeChange(
   ctx: ReadContext,
   provider: SolanaRpcProvider,
-  signature: string,
+  entry: Entry,
   self: string,
 ): Promise<Observed<Omit<SolanaAddressChange, "seenBy">>> {
-  const reply = await rpc(ctx, provider, { method: "getTransaction", signature });
+  const reply = await rpc(ctx, provider, { method: "getTransaction", signature: entry.signature });
   if (!reply.ok) return { provider, ok: false, failure: reply.failure };
   try {
     const parsed = reply.result === null ? invalid("listed without transaction") : solanaTx(reply.result);
-    if (!parsed.signatures.includes(signature)) invalid("signature");
+    if (parsed.signatures[0] !== entry.signature || parsed.slot !== entry.slot ||
+        (parsed.error ? "failed" : "succeeded") !== entry.state) invalid("receipt differs from history");
     return { provider, ok: true, value: addressChange(parsed, self) };
   } catch (error) {
     if (error instanceof CryptoEgressRefused) throw error;
@@ -644,9 +652,10 @@ export async function readSolanaAddress(
   const items = merged.slice(0, limit);
   await Promise.all(
     items.slice(0, DETAILED).map(async (item) => {
+      if (item.agreement === "conflict") return;
       const changes = await Promise.all(
         item.seenBy.map((provider) =>
-          observeChange(ctx, provider as SolanaRpcProvider, item.signature, self),
+          observeChange(ctx, provider as SolanaRpcProvider, item, self),
         ),
       );
       const { value } = agree(changes, sameFacts);

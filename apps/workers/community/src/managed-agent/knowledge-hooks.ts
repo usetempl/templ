@@ -286,7 +286,7 @@ export async function runnerDeps(
     room,
     principal,
     ...(room === "room:" + CRYPTO_SUPPORT_WORKSPACE
-      ? { chainRead: cryptoChainReader({ solanaArchiveKey: env.CRYPTO_SOLANA_RPC_KEY }) }
+      ? { chainRead: cryptoChainReader({ ethereumReceiptFallback: true, solanaArchiveKey: env.CRYPTO_SOLANA_RPC_KEY }) }
       : {}),
     ...(env.AI &&
     /^[a-z0-9][a-z0-9-]{0,63}$/.test(env.MANAGED_AGENT_GATEWAY_ID ?? "")

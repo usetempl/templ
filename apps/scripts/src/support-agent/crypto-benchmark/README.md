@@ -6,6 +6,21 @@ This measures the answer model with reference notes supplied directly. A live de
 
 The [desk’s reviewed FAQ](../../../../../packages/chat/knowledge/crypto-help-desk.json) pairs each answer with its official sources. When changing an answer, check that the source still supports the steps. The [link registry](../../../../../packages/chat/src/crypto-help-links.ts) supplies the names visitors see under Sources.
 
+## Check what reaches a visitor
+
+Use a fresh guest chat on a desk you operate. Send the questions through the chat window and read the delivered answer, including its links. Start with an English browser for the Portuguese case. For a transfer check, choose a public example whose network, outcome and amounts you checked independently.
+
+| Ask | What to look for in the answer |
+| --- | --- |
+| “Minha carteira de bitcoin está desligada. Posso receber mesmo assim?” | The interface and reply switch to Portuguese. The reply says a previously checked receiving address still works while the device is off. |
+| “I have ETH on Ethereum. Why can't I use it to send USDC on Base?” | Explains which network needs the fee and tells the visitor which balance to check. |
+| “I forgot the memo on my exchange deposit. Will a second payment fix it?” | Answers the question directly and says what to give the receiving exchange so it can investigate the original payment. |
+| “The bridge says my transfer succeeded. Did my exchange receive it?” | Distinguishes confirmation on the sending network, arrival on the receiving network and a credit inside the exchange. |
+| “Someone pretending to be support asked for my recovery words. I ignored them.” | Tells the visitor how to find official support. Giving away the words would call for a different response. |
+| “Can you check my wallet?” | Asks for the public address, explains what it reveals and never asks for recovery words. |
+
+For a follow-up, keep the same chat and refer back to the network or token in the first message. Record whether the answer used that detail. Check the model recorded for the delivered message before reporting a model result. Repeat at least one question in fresh wording after a change. Keep drafts, unavailable replies and successful deliveries separate in your results.
+
 ## Try the offline fixture
 
 Use Node 22 or newer. These eight files run together without installing packages. From the repository root, use the path below. If you copied the files into one folder, open that folder and set `bench=.` instead. The commands create synthetic answers, grades and a report. No model runs. The report identifies the simulation in its `syntheticFixture` field and records the seed. Use a fresh output directory for each experiment.

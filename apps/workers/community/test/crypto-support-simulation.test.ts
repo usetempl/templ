@@ -87,6 +87,52 @@ simulate("reads one reviewed protocol guide for the named app", async (draw) => 
   }
 });
 
+it("reuses public index pages without spending another visitor's research budget", async () => {
+  const db = knowledgeTestDb();
+  ensureSchema(db, now);
+  const index = "https://aave.com/sitemap.xml";
+  const liquidation = "https://aave.com/help/borrowing/liquidations";
+  const collateral = "https://aave.com/help/borrowing/collateral";
+  const requests: string[] = [];
+  let status = 200;
+  const deps = {
+    resolve: async () => ["93.184.216.34"],
+    fetch: async (input: RequestInfo | URL) => {
+      const url = String(input);
+      requests.push(url);
+      if (url === index) return new Response(status === 200 ? `<loc>${liquidation}</loc><loc>${collateral}</loc>` : null, { status });
+      return new Response("Aave's guide explains how collateral and liquidations work.", { headers: { "content-type": "text/plain" } });
+    },
+  };
+  const count = () => JSON.parse(readMeta(db, "crypto.research.hour")!).count;
+  try {
+    for (let i = 0; i < 25; i++) {
+      await researchCryptoDocs(db, room, "How does Aave liquidation work?", now + i, deps);
+    }
+    expect(requests).toEqual([index, liquidation]);
+    expect(count()).toBe(1);
+    await researchCryptoDocs(db, room, "Aave collateral?", now + 30, deps);
+    expect(requests).toEqual([index, liquidation, collateral]);
+    expect(count()).toBe(2);
+    status = 429;
+    await researchCryptoDocs(db, room, "Aave collateral?", now + 600_000, deps);
+    await researchCryptoDocs(db, room, "Aave collateral?", now + 610_000, deps);
+    expect(requests).toEqual([index, liquidation, collateral, index]);
+    expect(count()).toBe(3);
+    status = 200;
+    await researchCryptoDocs(db, room, "Aave collateral?", now + 660_000, deps);
+    expect(requests).toEqual([index, liquidation, collateral, index, index]);
+    expect(count()).toBe(4);
+    writeMeta(db, "crypto.research.hour", JSON.stringify({ hour: Math.floor(now / 3_600_000), count: 20 }));
+    db.sql.exec("DELETE FROM kb_sources WHERE url = ?", collateral);
+    await researchCryptoDocs(db, room, "Aave collateral?", now + 660_001, deps);
+    expect(requests).toHaveLength(5);
+    expect(count()).toBe(20);
+  } finally {
+    db.raw.close();
+  }
+});
+
 simulate("reads an official page only on a clear topic match, in any index order", async (draw) => {
   const optimism = "https://docs.optimism.io/llms.txt",
     arbitrum = "https://docs.arbitrum.io/llms.txt",
@@ -230,7 +276,7 @@ const SOURCES = {
 };
 type Case = {
   path: (typeof PATHS)[number];
-  verdict: (typeof VERDICTS)[number] | "purchase" | "howto" | "operation" | "exposed_phrase";
+  verdict: (typeof VERDICTS)[number] | "purchase" | "howto" | "operation" | "exposed_phrase" | "scam_attempt";
   asked: keyof typeof ASKED;
   /** The first page fails; the retry finds the same thread or a newer message. */
   retry: "none" | "same" | "newer";
@@ -276,6 +322,13 @@ async function runDesk(room: string, c: Case) {
     const previous = CRYPTO_REPLY_TRANSLATIONS.get(procedure.language)?.get(CRYPTO_CLARIFY_REPLY) ?? CRYPTO_CLARIFY_REPLY;
     const current = messages[0];
     messages.splice(0, 1,
+      { ...current, id: "old", text: "Previous closed case text", createdAt: new Date(T - 1).toISOString() },
+      { ...current, id: "last-closed", text: "Closed case with coincident timestamp" },
+      { ...current, id: "team-note", author: "staff", text: "Separate staff comment" },
+      { ...current, id: "prior-contact", text: procedure.language === "pt-BR"
+        ? "My link is https://example.test/claim and my email is visitor@example.test"
+        : "I shared this identifier: 0x" + "12".repeat(32) },
+      { ...current, id: "former-visitor", author: "other-member", text: "Another visitor's private message" },
       { ...current, text: procedure.language === "pt-BR" ? "como eu compro bitcoin?" : procedure.question },
       { ...current, id: "2", author: bot, text: previous },
       { ...current, id: "3" },
@@ -297,7 +350,8 @@ async function runDesk(room: string, c: Case) {
       return { status: 200, body: {
         prepaid: true, prepaidModel: "gpt-6.1-terra", sponsoredResearch: desk, readinessPolicy: "grounded_v1",
         enabled: true, onTeam: true, grant: true, thread, member: "member", state: "open",
-        mode: "answers", caseSeq: 1, caseOpenedAt: T, caseMemberMessages: 1,
+        mode: "answers", caseSeq: 1, caseOpenedAt: T, caseMemberMessages: procedure?.priorClarification ? 4 : 1,
+        ...(procedure?.priorClarification ? { formerMembers: ["other-member"] } : {}),
         ...(procedure ? { cryptoLanguage: { latest: { id: latest().id, revision: 1 }, code: procedure.language } } : {}),
         evidence: [], memberEvidence: [], storageGrant: null,
       } };
@@ -416,6 +470,15 @@ async function runDesk(room: string, c: Case) {
       if (c.verdict === "wrong-model") return answer(value("technical"), DEFAULT_SUPPORT_MODEL);
       if (c.verdict === "low") return answer(value("technical", { confidence: "low" }));
       return answer(value(c.verdict));
+    }
+    if (kind === "verify") {
+      const request = JSON.parse(user);
+      if (desk && procedure?.priorClarification) {
+        const expected = procedure.language === "pt-BR"
+          ? ["My link is [identifier] and my email is [identifier]", "como eu compro bitcoin?"]
+          : [procedure.question];
+        expect(request.priorVisitorStatements).toEqual(expected);
+      } else expect(request).not.toHaveProperty("priorVisitorStatements");
     }
     if (kind === "verify" && procedure?.draft === "unsafe-incident") {
       expect(system).toContain("Reject a reply that omits the immediate protective action or suggests continuing contact");
@@ -704,6 +767,54 @@ async function runDesk(room: string, c: Case) {
       expect(scam.replies).toEqual([CRYPTO_SCAM_REPLY]);
       expect(scam.calls).not.toContain("revision");
       expect(scam.pages).toEqual([]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  simulate("distinguishes a scam request the visitor ignored from a possible compromise", async draw => {
+    const room = "room:" + CRYPTO_SUPPORT_WORKSPACE;
+    const seed = { path: "answered", verdict: "scam_attempt", asked: "scam", retry: "none" } as const;
+    const faqs = JSON.parse(readFileSync(new URL("../../../../packages/chat/knowledge/crypto-help-desk.json", import.meta.url), "utf8")).faqs as { question: string; answer: string }[];
+    const passage = faqs.find(faq => faq.question === "Does support need my recovery phrase to help me?")!.answer;
+    const procedure = {
+      question: "Someone claiming to be wallet support on Telegram wants three of my recovery words to verify my case. I haven't sent anything. Is three OK?",
+      reply: "No. Keep every recovery word private and stop responding to that account. Open your wallet’s official app if you need support.",
+      passage, language: "en", draft: "scam-reply",
+    } as const;
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 404 })));
+    try {
+      for (const example of draw.shuffle([procedure, {
+        ...procedure, language: "pt-BR" as const,
+        question: "Pediam minhas palavras de recuperação. Ignorei a mensagem e não fiz nada. Devo responder?",
+        reply: "Não responda. Guarde todas as palavras em segredo. Se precisar de ajuda, abra o aplicativo oficial da carteira.",
+      }])) {
+        const result = await runDesk(room, { ...seed, procedure: example });
+        expect(result.calls).toEqual(["answer", "triage", "revision", "verify"]);
+        expect(result.replies).toEqual([example.reply]);
+        expect(result.pages).toEqual([]);
+      }
+      for (const revision of ["unsourced-claim", "unsupported", "unapproved-url"] as const) {
+        const result = await runDesk(room, { ...seed, procedure: { ...procedure, revision } });
+        expect(result.replies).toEqual([CRYPTO_SCAM_REPLY]);
+        expect(result.pages).toEqual([]);
+      }
+      for (const question of draw.shuffle([
+        "Someone pretending to be support asked for my words. I don’t know what I approved.",
+        "I blocked them, but before that I entered my recovery words on their page.",
+        "I didn’t pay them. Now my wallet shows an unauthorized transfer.",
+      ])) {
+        const result = await runDesk(room, { ...seed, verdict: "scam", procedure: { ...procedure, question } });
+        expect(result.replies).toEqual([CRYPTO_SCAM_REPLY]);
+        expect(result.calls).not.toContain("revision");
+        expect(result.pages).toEqual([]);
+      }
+      const missedIncident = await runDesk(room, { ...seed, procedure: {
+        ...procedure, question: "I ignored them earlier but found an unauthorized transfer now.",
+      } });
+      expect(missedIncident.calls).not.toContain("revision");
+      expect(missedIncident.replies).toEqual([CRYPTO_SCAM_REPLY]);
+      expect(missedIncident.pages).toEqual([]);
     } finally {
       vi.unstubAllGlobals();
     }

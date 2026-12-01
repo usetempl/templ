@@ -31,6 +31,41 @@ simulate("uses the public address in the message or a current proof shared in th
   expect(resolveCryptoLookup("How do I check my wallet balance?", verified)).toEqual({ kind: "none" });
   expect(resolveCryptoLookup("Don't check my balance", verified)).toEqual({ kind: "none" });
   expect(resolveCryptoLookup("Check my wallet", [])).toMatchObject({ kind: "clarify", reason: "need-address" });
+  for (const question of random.shuffle([
+    "I added my Bitcoin address to BlueWallet. The balance is there but I cannot spend it. What did I miss?",
+    "Sur Ethereum, mon portefeuille affiche du WETH, mais pas d’ETH. Pourquoi ne puis-je pas payer les frais avec ce solde ?",
+    "The quote on my swap expired. If I get a new quote, have I made two swaps?",
+    "I restored my wallet using my recovery words. The balance is empty. Are my coins gone?",
+    "My wallet is watch-only and shows the balance. Did I lock myself out?",
+    "My Bitcoin transaction shows two outputs. Does that mean I paid twice?",
+    "Ma transaction Bitcoin a deux sorties. Ça veut dire deux paiements ?",
+    "Só vejo o saldo da minha carteira. Posso gastar sem as chaves?",
+    "Mi billetera tiene un saldo en WETH. ¿Puedo pagar las comisiones con él?",
+  ])) {
+    for (const wallets of [[], verified]) expect(resolveCryptoLookup(question, wallets), question).toEqual({ kind: "none" });
+  }
+  expect(resolveCryptoLookup("Can I spend this balance? Check my Bitcoin wallet.", verified))
+    .toMatchObject({ kind: "lookup", from: "verified", value: bitcoin });
+  expect(resolveCryptoLookup("I restored my wallet and it has no balance. Check my wallet on Ethereum.", verified))
+    .toMatchObject({ kind: "lookup", from: "verified", value: address });
+  expect(resolveCryptoLookup("This transaction shows two outputs: https://mempool.space/tx/" + "1".repeat(64), verified))
+    .toMatchObject({ kind: "lookup", from: "pasted", subject: "transaction", chain: "bitcoin" });
+  for (const text of random.shuffle([
+    "I can see my last transaction. Can you explain what the word nonce means?",
+    "My wallet used to show me my balance. Now it just says to import an account. What happened?",
+    "I copied my public address into a Bitcoin app. It shows the balance but sending is disabled.",
+    "No aplicativo, o saldo da minha carteira aparece depois de colar o endereço. O que falta configurar?",
+    "How can you show me how to inspect my wallet balance myself?",
+    "¿Cómo puedo consultar mi saldo en el explorador yo misma?",
+    "My Ethereum wallet balance is zero on this phone. Could it be the account I selected?",
+  ])) expect(resolveCryptoLookup(text, verified), text).toEqual({ kind: "none" });
+  for (const text of ["Show me the current balance of my Ethereum wallet", "Muéstrame el saldo actual de mi billetera en Ethereum", "Check my balance on Ethereum", "Verifique meu saldo em Ethereum"]) {
+    expect(resolveCryptoLookup(text, verified), text).toMatchObject({ kind: "lookup", from: "verified", value: address });
+    expect(resolveCryptoLookup(text, []), text).toMatchObject({ kind: "clarify", reason: "need-address" });
+  }
+  for (const text of ["my latest transaction", "What did my most recent transaction do?", "Please check the last transaction in that wallet"]) {
+    expect(resolveCryptoLookup(text, [verified[0]!]), text).toMatchObject({ kind: "lookup", from: "verified", newestTransaction: true });
+  }
   expect(cryptoCaseWallets({ ...record, encryptedCases: true })).toEqual([]);
   expect(cryptoCaseWallets({ ...record, room: "room:neighbor" })).toEqual([]);
   expect(cryptoCaseWallets({ ...record, sharedVerifiedBitcoinWallets: [] }).some(w => w.chain === "bitcoin")).toBe(false);

@@ -225,7 +225,7 @@ export async function readCryptoTransaction(
       chain,
       id: hash as Hex,
       checkedAt: at,
-      ...(await readEthereumTransaction(ctx, chain, hash as Hex)),
+      ...(await readEthereumTransaction(ctx, chain, hash as Hex, deps.ethereumReceiptFallback === true)),
     };
   }
   if (query?.chain === "solana") {

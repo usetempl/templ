@@ -8,6 +8,7 @@ import {
   invalid,
   isoSeconds,
   isRecord,
+  isCryptoTransportFailure,
   sameFacts,
   sourceReports,
   recordHistoryPage,
@@ -320,13 +321,13 @@ async function observeTx(
     if (parsed.blockHeight === null)
       return { provider, ok: true, value: { found: true, tx: txFacts(parsed, null) } };
     const tip = await esplora(ctx, provider, { route: "tip-height" });
-    if (!tip.ok) return { provider, ok: false, failure: tip.failure };
-    const height = tip.body as number;
-    if (height < parsed.blockHeight) invalid("tip");
+    if (!tip.ok && !isCryptoTransportFailure(tip.failure.outcome)) return { provider, ok: false, failure: tip.failure };
+    const height = tip.ok ? tip.body as number : null;
+    if (height !== null && height < parsed.blockHeight) invalid("tip");
     return {
       provider,
       ok: true,
-      value: { found: true, tx: txFacts(parsed, height - parsed.blockHeight + 1) },
+      value: { found: true, tx: txFacts(parsed, height === null ? null : height - parsed.blockHeight + 1) },
     };
   } catch (error) {
     if (error instanceof CryptoEgressRefused) throw error;
@@ -347,13 +348,12 @@ export async function readBitcoinTransaction(
     (a, b) => sameFacts(withoutTip(a), withoutTip(b)),
     (a, b) => {
       if (!a.found || !b.found) return a;
-      const counts = [a.tx.confirmations, b.tx.confirmations].filter(
-        (count): count is number => count !== null,
-      );
-      return { found: true, tx: { ...a.tx, confirmations: counts.length ? Math.min(...counts) : null } };
+      const confirmations = a.tx.confirmations === null || b.tx.confirmations === null
+        ? null : Math.min(a.tx.confirmations, b.tx.confirmations);
+      return { found: true, tx: { ...a.tx, confirmations } };
     },
   );
-  const sources = sourceReports(ctx, observed, (result) => result.found);
+  const sources = sourceReports(ctx, observed, (result) => result.found, "observation");
   const notes = txReadNotes(agreement, sources, value);
   if (value?.found) {
     if (value.tx.state === "unconfirmed") notes.add("unconfirmed-can-change");

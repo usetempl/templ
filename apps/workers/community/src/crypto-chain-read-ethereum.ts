@@ -20,6 +20,7 @@ import {
   uniqueNewest,
   type RankedCryptoTransaction,
   type EthereumRpcProvider,
+  isCryptoTransportFailure,
   type Observed,
   type ReadContext,
 } from "./crypto-chain-read-egress";
@@ -227,7 +228,7 @@ type RpcReceipt = {
   blockHash: Hex;
   logs: RpcLog[];
 };
-function rpcReceipt(raw: unknown): RpcReceipt {
+function rpcReceipt(raw: unknown, requireLogIdentity: boolean): RpcReceipt {
   if (!isRecord(raw)) return invalid("receipt");
   const status = quantity(raw.status);
   if (status > 1n) invalid("status");
@@ -235,6 +236,9 @@ function rpcReceipt(raw: unknown): RpcReceipt {
   const logs = raw.logs.map((log: unknown): RpcLog => {
     if (!isRecord(log) || !Array.isArray(log.topics) || log.topics.length > 4 || log.removed === true)
       return invalid("log");
+    if (requireLogIdentity && (hash32(log.transactionHash) !== hash32(raw.transactionHash) ||
+        hash32(log.blockHash) !== hash32(raw.blockHash) || quantity(log.blockNumber) !== quantity(raw.blockNumber)))
+      return invalid("log identity");
     return { address: address(log.address), topics: log.topics.map(hash32), data: bytes(log.data) };
   });
   // A reverted transaction leaves no logs.
@@ -261,8 +265,19 @@ function rpcReceipt(raw: unknown): RpcReceipt {
 const ADDRESS_TOPIC = /^0x0{24}[0-9a-f]{40}$/;
 const topicAddress = (topic: Hex) => `0x${topic.slice(26)}` as Hex;
 
+// Crypto Help recognizes these Circle contracts only on their issuing network.
+const DESK_NATIVE_USDC: Partial<Record<CryptoEvmNetwork, Hex>> = {
+  arbitrum: "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+  "op-mainnet": "0x0b2c639c533813f4aa9d7837caf62653d097ff85",
+};
+
+function reviewedDeskToken(chain: CryptoEvmNetwork, tokenAddress: Hex) {
+  if (tokenAddress === DESK_NATIVE_USDC[chain]) return { label: "USDC", decimals: 6 };
+  return knownEvmToken(`eip155:${cryptoEvmChainIds[chain]}`, tokenAddress);
+}
+
 function token(chain: CryptoEvmNetwork, tokenAddress: Hex, raw: bigint, from: Hex, to: Hex): EthereumTokenTransfer {
-  const known = knownEvmToken(`eip155:${cryptoEvmChainIds[chain]}`, tokenAddress);
+  const known = reviewedDeskToken(chain, tokenAddress);
   return {
     token: tokenAddress,
     label: known?.label ?? null,
@@ -287,7 +302,7 @@ function provenApproval(chain: CryptoEvmNetwork, tx: RpcTx, receipt: RpcReceipt 
     ADDRESS_TOPIC.test(log.topics[1]) && ADDRESS_TOPIC.test(log.topics[2]) &&
     topicAddress(log.topics[1]) === tx.from && topicAddress(log.topics[2]) === spender);
   if (events.length !== 1 || events[0].data.length !== 66 || BigInt(events[0].data) !== amount) return null;
-  const known = knownEvmToken(`eip155:${cryptoEvmChainIds[chain]}`, tx.to);
+  const known = reviewedDeskToken(chain, tx.to);
   return {
     token: tx.to,
     tokenLabel: known?.label ?? null,
@@ -376,18 +391,23 @@ async function observeTx(
   provider: EthereumRpcProvider,
   chain: CryptoEvmNetwork,
   hash: Hex,
-): Promise<Observed<TxResult<EthereumTxFacts>>> {
+  includeHead = true,
+): Promise<Observed<TxResult<EthereumTxFacts>> & { transportFailureWithoutEvidence?: boolean }> {
   const identity = await checkIdentity(ctx, provider);
-  if (identity) return { provider, ok: false, failure: identity };
+  if (identity) return { provider, ok: false, failure: identity, transportFailureWithoutEvidence: isCryptoTransportFailure(identity.outcome) };
   const [txReply, receiptReply] = await Promise.all([
     rpc(ctx, provider, { method: "eth_getTransactionByHash", hash }),
     rpc(ctx, provider, { method: "eth_getTransactionReceipt", hash }),
   ]);
-  if (!txReply.ok) return { provider, ok: false, failure: txReply.failure };
+  if (!txReply.ok) return {
+    provider, ok: false, failure: txReply.failure,
+    transportFailureWithoutEvidence: !receiptReply.ok && isCryptoTransportFailure(txReply.failure.outcome) &&
+      isCryptoTransportFailure(receiptReply.failure.outcome),
+  };
   if (!receiptReply.ok) return { provider, ok: false, failure: receiptReply.failure };
   try {
     const tx = txReply.result === null ? null : rpcTx(txReply.result, chain);
-    const receipt = receiptReply.result === null ? null : rpcReceipt(receiptReply.result);
+    const receipt = receiptReply.result === null ? null : rpcReceipt(receiptReply.result, provider === "alchemy-ethereum");
     if (!tx) {
       if (receipt) invalid("receipt without transaction");
       return { provider, ok: true, value: { found: false } };
@@ -406,20 +426,24 @@ async function observeTx(
     )
       invalid("receipt");
     const [blockReply, tipReply] = await Promise.all([
-      rpc(ctx, provider, { method: "eth_getBlockByHash", hash: receipt.blockHash }),
-      rpc(ctx, provider, { method: "eth_blockNumber" }),
+      provider === "alchemy-ethereum"
+        ? rpc(ctx, provider, { method: "eth_getBlockByNumber", height: safe(receipt.blockNumber) })
+        : rpc(ctx, provider, { method: "eth_getBlockByHash", hash: receipt.blockHash }),
+      includeHead ? rpc(ctx, provider, { method: "eth_blockNumber" }) : null,
     ]);
     if (!blockReply.ok) return { provider, ok: false, failure: blockReply.failure };
     // The receipt and its block establish execution. Only the confirmation count needs the current head.
-    if (!tipReply.ok && !["http-error", "timeout", "skipped", "rate-limited", "cooling-down"].includes(tipReply.failure.outcome))
+    if (tipReply && !tipReply.ok && !["http-error", "timeout", "skipped", "rate-limited", "cooling-down"].includes(tipReply.failure.outcome))
       return { provider, ok: false, failure: tipReply.failure };
     const block = isRecord(blockReply.result) ? blockReply.result : invalid("block");
     if (
       hash32(block.hash) !== receipt.blockHash ||
-      quantity(block.number) !== receipt.blockNumber
+      quantity(block.number) !== receipt.blockNumber ||
+      (provider === "alchemy-ethereum" && (!Array.isArray(block.transactions) ||
+        block.transactions.filter(txHash => typeof txHash === "string" && txHash.toLowerCase() === hash).length !== 1))
     )
       invalid("block");
-    const tip = tipReply.ok ? quantity(tipReply.result) : null;
+    const tip = tipReply?.ok ? quantity(tipReply.result) : null;
     if (tip !== null && tip < receipt.blockNumber) invalid("tip");
     return {
       provider,
@@ -439,8 +463,21 @@ export async function readEthereumTransaction(
   ctx: ReadContext,
   chain: CryptoEvmNetwork,
   hash: Hex,
+  allowReceiptFallback = false,
 ): Promise<TxReadBody<EthereumTxFacts>> {
   const observed = await Promise.all(PROVIDERS[chain].map((provider) => observeTx(ctx, provider, chain, hash)));
+  if (allowReceiptFallback && chain === "ethereum" && ctx.now() < ctx.deadlineAt &&
+      observed.every(item => !item.ok && item.transportFailureWithoutEvidence)) {
+    // Stay inside the existing two-observer maximum of ten calls, even on a cold isolate.
+    const remaining = 10 - [...ctx.tallies.values()].reduce((sum, item) => sum + item.requests, 0);
+    if (remaining >= 4) {
+      const backup = await observeTx(ctx, "alchemy-ethereum", chain, hash, remaining >= 5);
+      // A single observer missing a pending transaction cannot establish that it was never sent.
+      if (backup.ok && (!backup.value.found || backup.value.tx.state === "pending"))
+        observed.push({ provider: backup.provider, ok: false, failure: { outcome: "no-mined-receipt" } });
+      else observed.push(backup);
+    }
+  }
   const { agreement, value, observations } = agree(
     observed,
     (a, b) => sameFacts(withoutTip(a), withoutTip(b)),

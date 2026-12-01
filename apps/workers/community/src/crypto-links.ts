@@ -1,5 +1,7 @@
 import sourceHeadings from "./crypto-source-headings.json" with { type: "json" };
 import { OPERATIONAL_LIMITS } from "@templ/chat/plans";
+import { screenTeamText } from "@templ/chat/support-safety";
+import { mentionedCryptoNetworks } from "@templ/chat/crypto-lookup-networks";
 import { CRYPTO_REPLY_LIMIT } from "@templ/chat/support-models";
 
 import { CRYPTO_BARE_HOSTS, CRYPTO_LINKS, CRYPTO_PROVIDER_PAGES, NETWORK_NAMES, cryptoSourceLink, type CryptoProviderPage } from "@templ/chat/crypto-help-links";
@@ -32,7 +34,7 @@ export const CRYPTO_OFFERED_LINKS = CRYPTO_LINKS.filter((link) => link.offer)
  * reply screen, so a copied sentence is never refused. */
 export const CRYPTO_WALLET_BASICS = [
   "A receive address is public. Share it to receive funds. It cannot move your funds. On these public networks, people can look up the activity of an address. A wallet uses a public key and a private key. In an ordinary Solana wallet, its public key is the receive address. Bitcoin and Ethereum wallets display an address you can copy.",
-  "A recovery phrase, also called a seed phrase or secret recovery phrase, is usually 12 or 24 words. It can restore the keys created from those words. A private key lets its holder authorize spending. Anyone with the secret can spend from an ordinary single-key wallet. Never share them or type them into a website, chat or form. Real support never asks for them, and Templ never will.",
+  "A recovery phrase, also called a seed phrase or secret recovery phrase, is usually 12 or 24 words. It can restore the keys created from those words. A private key lets its holder authorize spending. Anyone with the secret can spend from an ordinary single-key wallet. Never share them or type them into a website, chat or form. Real support never asks for them. Templ cannot create a wallet for someone or keep their backup. Keep recovery words and private keys private and offline.",
   "To make a new wallet, install a wallet app from its official site or app store page. Choose to create a new wallet. If the app shows a recovery phrase, write it on paper in the right order. Keep the paper private and offline. Do not take a photo or screenshot of it. The app then shows your receive address.",
   "Funds move on one network. The sender and the receiver must use the same network for the asset. An exchange can offer one coin on several networks, such as USDC on Ethereum, Base or Solana, so choose a network the receiving wallet supports. A regular Ethereum account has the same address on Base, OP Mainnet and Arbitrum, and each network keeps a separate balance. A smart contract wallet may not have the same address on every network. A Bitcoin address works only on Bitcoin, and a Solana address works only on Solana. Funds sent on a network the receiver does not support can be hard or impossible to recover.",
   "Before a first or large transfer to a new address, many people make a small test transfer. They check that it arrived on the right network before they move the rest. Each transfer pays its own network fee.",
@@ -115,10 +117,20 @@ const bytes = (value: string) => new TextEncoder().encode(value).length;
 /** The answer and, after a "Sources:" line, one line per reviewed page behind
  * it. Each link names the actual page used, including reviewed copies. Wallet
  * downloads and app lists are never sources. */
-export function withCryptoSources(text: string, hits: readonly { url?: string; kind?: string; visibility?: string; excerpt?: string }[], language?: string, providers: readonly CryptoProviderPage[] = []) {
+export function withCryptoSources(text: string, hits: readonly { url?: string; kind?: string; visibility?: string; excerpt?: string }[], language?: string, providers: readonly CryptoProviderPage[] = [], question?: string) {
   const heading = language && Object.hasOwn(sourceHeadings, language)
     ? sourceHeadings[language as keyof typeof sourceHeadings] : "Sources:";
   const lines = new Set(providers.map(page => `[${page.label}](${page.url})`));
+  const render = () => lines.size ? `${text}\n\n${heading}\n${[...lines].join("\n")}` : text;
+  if (lines.size >= CRYPTO_LINK_LIMITS.sources) return render();
+
+  const context = `${question ?? ""}\n${text}`.replace(/https?:\/\/[^\s)]+/gi, "").replace(/\b(?:sol|optimism)\b/g, "");
+  const networks = question ? mentionedCryptoNetworks(context) : [];
+  const sources: { line: string; fits: boolean }[] = [];
+  const canAdd = (line: string) => {
+    const candidate = `${text}\n\n${heading}\n${[...lines, line].join("\n")}`;
+    return [...candidate].length <= CRYPTO_REPLY_LIMIT && bytes(candidate) <= OPERATIONAL_LIMITS.messageMaxBytes;
+  };
   for (const hit of hits) {
     const urls = hit.url ? [hit.url] : [];
     if (hit.kind === "faq" && hit.visibility === "member-safe")
@@ -128,12 +140,16 @@ export function withCryptoSources(text: string, hits: readonly { url?: string; k
       const link = cryptoSourceLink(url);
       if (!link || link.kind === "wallet" || link.kind === "apps") continue;
       const line = `[${link.label}](${link.url})`;
-      if (lines.has(line)) continue;
-      const candidate = `${text}\n\n${heading}\n${[...lines, line].join("\n")}`;
-      if ([...candidate].length > CRYPTO_REPLY_LIMIT || bytes(candidate) > OPERATIONAL_LIMITS.messageMaxBytes) continue;
-      lines.add(line);
-      if (lines.size === CRYPTO_LINK_LIMITS.sources) return candidate;
+      if (lines.has(line) || screenTeamText(line) || !canAdd(line)) continue;
+      const fits = hit.url === url || !networks.length || !link.networks.length || networks.some(network => link.networks.includes(network));
+      sources.push({ line, fits });
     }
   }
-  return lines.size ? `${text}\n\n${heading}\n${[...lines].join("\n")}` : text;
+  const hasMatch = sources.some(source => source.fits);
+  for (const { line, fits } of sources) {
+    if ((hasMatch && !fits) || lines.has(line) || !canAdd(line)) continue;
+    lines.add(line);
+    if (lines.size === CRYPTO_LINK_LIMITS.sources) break;
+  }
+  return render();
 }

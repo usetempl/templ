@@ -36,6 +36,14 @@
       ]
     },
     {
+      "topic": "networks",
+      "question": "Can I use the WETH in my Ethereum wallet to pay the network fee?",
+      "answer": "A normal Ethereum transaction pays its network fee in ETH. WETH is a token that represents ETH, and the wallet lists the two balances separately. Check the native ETH balance on Ethereum and the fee shown in the wallet. Unwrapping WETH also normally needs ETH for the fee.",
+      "references": [
+        "https://ethereum.org/wrapped-eth/"
+      ]
+    },
+    {
       "topic": "transfers",
       "question": "How can I check an exchange withdrawal without connecting my wallet?",
       "answer": "Open the withdrawal in the exchange’s history and look for its transaction ID and network. A block explorer for that network can show whether the withdrawal was recorded. You can look it up without connecting a wallet. If there is no ID yet, check the status at the exchange.",
@@ -61,11 +69,21 @@
       ]
     },
     {
+      "topic": "wallets",
+      "question": "Why can I see my Bitcoin balance in a watch-only wallet but cannot spend it?",
+      "answer": "Importing a Bitcoin address into BlueWallet lets you see its balance and receive payments. An address alone cannot sign a transaction. You cannot reconstruct the recovery words from it. To spend, use the original wallet or hardware device that holds the keys. If you lost that device, look for your own backup. Keep your recovery words and private keys to yourself.",
+      "references": [
+        "https://bluewallet.io/watch-only/"
+      ]
+    },
+    {
       "topic": "defi",
       "question": "How does liquidation risk work on Aave?",
-      "answer": "Look for the health factor in your Aave position. It compares the value of your collateral, adjusted for risk, with what you owe. Below 1, your collateral can be liquidated. The number alone does not show whether a liquidation already happened.",
+      "answer": "Your health factor compares the risk-adjusted value of your collateral with what you owe. Below 1, your position can be liquidated. That number alone can't tell you whether it happened. In Aave, check the activity for your wallet on the network and market you borrowed from. Look for a liquidation entry. On V3, open History and filter by Liquidation. Open the matching transaction and compare the collateral taken and debt repaid. A balance change alone doesn't identify a liquidation.",
       "references": [
-        "https://aave.com/help/borrowing/liquidations"
+        "https://aave.com/help/borrowing/liquidations",
+        "https://aave.com/docs/aave-v3/markets/advanced",
+        "https://aave.com/docs/aave-v4/tools/activities"
       ]
     },
     {
@@ -79,10 +97,11 @@
     {
       "topic": "transfers",
       "question": "Why does my Bitcoin payment say zero confirmations?",
-      "answer": "Zero confirmations means the payment has not appeared in a Bitcoin block yet. Check its transaction ID in a Bitcoin explorer. The first block that includes it gives it one confirmation. A shop or exchange may wait for more before showing it as paid.",
+      "answer": "Zero confirmations means the payment has not appeared in a Bitcoin block yet. Check its transaction ID in a Bitcoin explorer. The first block that includes it gives it one confirmation. A shop or exchange may wait for more before showing it as paid. If you sent the payment, you can wait. If your wallet offers a fee increase for that pending payment, check the new fee. In Trezor Suite, this option is called Speed up. It replaces the original transaction so you can avoid paying the recipient a second time.",
       "references": [
         "https://developer.bitcoin.org/devguide/payment_processing.html",
-        "https://bitcoin.org/en/faq"
+        "https://bitcoin.org/en/faq",
+        "https://trezor.io/learn/supported-assets/bitcoin/speed-up-a-stuck-bitcoin-transaction-with-replace-by-fee-rbf"
       ]
     },
     {
@@ -91,7 +110,7 @@
       "answer": "Your wallet shows the balance on the selected network. If your exchange sent ETH on Base, look at that account on Base. Switching back to Ethereum changes what you see. It does not move your ETH.",
       "references": [
         "https://ethereum.org/layer-2/",
-        "https://support.metamask.com/manage-crypto/move-crypto/send/funds-sent-on-wrong-network/"
+        "https://docs.base.org/get-started/connect-to-base"
       ]
     },
     {
@@ -165,6 +184,15 @@
       ]
     },
     {
+      "topic": "networks",
+      "question": "Can I deposit either USDC or USDC.e from Arbitrum into an exchange?",
+      "answer": "USDC on Arbitrum One and USDC.e have different token contracts. Circle issues the native USDC. USDC.e is a bridged version. An exchange that accepts one may not accept the other. Compare the network and the token contract in your wallet with the exchange’s deposit instructions. If the exchange only lists a ticker, ask its official support which contract it accepts before sending.",
+      "references": [
+        "https://www.circle.com/multi-chain-usdc/arbitrum",
+        "https://developers.circle.com/stablecoins/usdc-contract-addresses"
+      ]
+    },
+    {
       "topic": "wallets",
       "question": "My transfer arrived on the explorer. Why is the token missing from MetaMask?",
       "answer": "Check that MetaMask shows the same account and network as the transfer. If both match, use Import tokens to search for the token. For a custom token, check its contract address against the project’s official docs before importing it.",
@@ -204,6 +232,7 @@
       "question": "Where do I find my wallet address so someone can send me crypto?",
       "answer": "Open Receive in your wallet. Pick the asset and the network the sender will use, then copy your public address or show the QR code. Check that the receiving address matches the one the sender sees.",
       "references": [
+        "https://help.blockstream.com/blockstream-app/set-up-transact-recover-your-wallet/receive-bitcoin",
         "https://ethereum.org/guides/how-to-use-a-wallet/",
         "https://solana.com/learn/sending-and-receiving-sol"
       ]
@@ -224,6 +253,15 @@
       "references": [
         "https://support.metamask.com/configure/wallet/how-can-i-reset-my-password/",
         "https://support.metamask.com/configure/accounts/how-to-add-missing-accounts-after-restoring-with-secret-recovery-phrase/"
+      ]
+    },
+    {
+      "topic": "wallets",
+      "question": "I restored my wallet on a new phone. Why is the address different and the balance zero?",
+      "answer": "Check the selected account and network against your old wallet or transaction history. Coins stay on the network when you change phones. A different address or a zero balance on the new phone alone cannot prove the funds are gone. If the old wallet used an optional recovery passphrase, the same backup words need the exact same passphrase to open that wallet. A different or missing passphrase opens a different wallet. This passphrase is optional and separate from an app password or PIN. A wallet maker cannot reset a lost recovery passphrase. Keep it and your backup words private.",
+      "references": [
+        "https://trezor.io/guides/backups-recovery/advanced-wallets/what-is-a-passphrase",
+        "https://bluewallet.io/docs/import-passphrase/"
       ]
     },
     {
@@ -262,6 +300,31 @@
     },
     {
       "topic": "wallets",
+      "question": "Can my Bitcoin hardware wallet receive a payment while it is switched off or unplugged?",
+      "answer": "Yes. A Bitcoin payment goes to the address on the network. Your device can be off when it arrives. Before sharing a new address, open Receive in your Bitcoin account and compare the full address with the one on the device screen. Once you have checked it, you can unplug the device.",
+      "references": [
+        "https://trezor.io/guides/trezor-suite/getting-to-know-trezor-suite"
+      ]
+    },
+    {
+      "topic": "transfers",
+      "question": "Why does my Bitcoin payment have two outputs or send change to another address?",
+      "answer": "Each output shows where part of the bitcoin went. One can pay the recipient and another can return the leftover bitcoin to a new address in your own wallet. Open the payment in your wallet and compare the recipient, amount and fee with what you approved. The public record alone cannot tell you who controls the second address.",
+      "references": [
+        "https://trezor.io/learn/supported-assets/bitcoin/what-is-a-change-address"
+      ]
+    },
+    {
+      "topic": "networks",
+      "question": "Why do I need ETH on Base to send USDC if I already have ETH on Ethereum?",
+      "answer": "A regular USDC transfer on Base needs ETH on Base for the network fee. ETH on Ethereum is a separate balance. If your exchange offers ETH withdrawals on Base, choose ETH and the Base network, then check your receiving address and the fee in the preview. Once the ETH arrives, your wallet can pay the fee on Base.",
+      "references": [
+        "https://docs.base.org/get-started/connect-to-base",
+        "https://help.coinbase.com/en-gb/wallet/sending-and-receiving/how-do-i-move-assets-between-my-coinbase-wallet-and-my-coinbase"
+      ]
+    },
+    {
+      "topic": "wallets",
       "question": "My phone was stolen and my wallet was on it. Is my crypto gone?",
       "answer": "Open a block explorer and check your public address for payments you don’t recognize. A backup can restore your wallet on a trusted device. If someone could open your wallet or see its recovery words, get emergency help securing what remains. Don’t deposit more into that wallet.",
       "references": [
@@ -292,7 +355,7 @@
       "question": "My transfer confirmed but never arrived. How do I tell whether I used the wrong network or the wrong address?",
       "answer": "Open the transaction on the sending network’s explorer. Compare the full receiving address and network with the original deposit instructions. If it went to an exchange on an unsupported network, ask the exchange whether it can recover that deposit. Keep the transaction ID.",
       "references": [
-        "https://support.metamask.com/manage-crypto/move-crypto/send/funds-sent-on-wrong-network/",
+        "https://help.coinbase.com/en/coinbase/trading-and-funding/cryptocurrency-trading-pairs/send-and-receive-troubleshooting",
         "https://bitcoin.org/en/you-need-to-know"
       ]
     },
@@ -308,10 +371,11 @@
     {
       "topic": "transfers",
       "question": "I sent crypto to an exchange and forgot to include the memo.",
-      "answer": "Contact the receiving exchange through its official app or site. Give it the asset, network and transaction ID. A memo tells the exchange whose account to credit at a shared address. Only the exchange can check whether it can credit the deposit.",
+      "answer": "You can't add or change a destination tag or memo once the transfer is confirmed. Some networks call this field a tag and others call it a memo. It tells the exchange which account to credit. Sending a second deposit won't fix the first one. Contact the receiving exchange through its official app with the first transaction ID, asset, network and intended tag or memo. Only the exchange can check whether it can recover the deposit.",
       "references": [
         "https://help.coinbase.com/en/coinbase/trading-and-funding/sending-or-receiving-cryptocurrency/destination-tag-memo-faq",
-        "https://help.coinbase.com/en/coinbase/getting-started/crypto-education/what-is-a-transaction-hash-hash-id"
+        "https://help.coinbase.com/en/coinbase/getting-started/crypto-education/what-is-a-transaction-hash-hash-id",
+        "https://help.coinbase.com/en/exchange/crypto-transfers/deposit-pending-unconfirmed-transaction"
       ]
     },
     {
@@ -385,8 +449,18 @@
     },
     {
       "topic": "networks",
+      "question": "My bridge transaction succeeded on the sending network. Did the money arrive on the other network?",
+      "answer": "A successful transaction on the sending network tells you only what happened there. Find this transfer in the bridge you used and check its status. If it lists a receiving transaction, open that transaction on the destination network. Check that the expected asset and amount reached your receiving address. For a token, match its contract address on that network. Your wallet may have held the same token before, so its balance alone can't confirm this deposit. If you have only the sending transaction, arrival is still unverified. Sending again creates a separate transfer.",
+      "references": [
+        "https://ethereum.org/bridges/",
+        "https://ethereum.org/developers/docs/data-and-analytics/block-explorers/",
+        "https://eips.ethereum.org/EIPS/eip-20"
+      ]
+    },
+    {
+      "topic": "networks",
       "question": "My withdrawal from OP Mainnet back to Ethereum looks stuck.",
-      "answer": "For the standard OP Mainnet bridge, check the withdrawal status. You start the withdrawal on OP Mainnet, prove it on Ethereum, wait through the challenge period, then finalize it. If it says ready to prove or ready to finalize, you need to complete that step.",
+      "answer": "For the standard OP Mainnet bridge, check the withdrawal's status in the bridge you used. Starting the withdrawal on OP Mainnet and proving it on Ethereum are steps before the funds are released. If the status says ready to finalize, finalization is still pending. If a finalizing transaction is listed, check it on Ethereum to see whether the withdrawal released funds to the intended address. A fast bridge can have different steps and timing.",
       "references": [
         "https://docs.optimism.io/op-stack/bridging/withdrawal-flow"
       ]
@@ -488,8 +562,9 @@
     {
       "topic": "defi",
       "question": "What actually happens when I swap one token for another?",
-      "answer": "A swap trades one token for another. Before confirming in your wallet, check the network, which token you’ll give up, the minimum amount you’ll receive and the fee. You can look up the transaction after it goes through.",
+      "answer": "A swap trades one token for another. Before confirming in your wallet, check the network, which token you’ll give up, the minimum amount you’ll receive and the fee. You can look up the transaction after it goes through. Getting or refreshing a quote only shows a price. If the quote expired, open your wallet activity or order history first to see whether you already submitted a swap and whether it is pending or complete.",
       "references": [
+        "https://support.uniswap.org/hc/en-us/articles/11306054635277-How-to-swap-tokens-using-the-Uniswap-Wallet",
         "https://support.uniswap.org/hc/en-us/articles/8120520483085-What-is-an-approval-transaction",
         "https://support.uniswap.org/hc/en-us/articles/8643794102669-Price-Impact-vs-Price-Slippage"
       ]
@@ -560,7 +635,7 @@
       "question": "Random tokens I never bought just showed up in my wallet. Is it safe to sell or claim them?",
       "answer": "Leave the unexpected token alone. Simply receiving it doesn’t give its sender access to your other tokens. Ignore links in its name or description. Signing a claim on a fake site can put your real tokens at risk.",
       "references": [
-        "https://support.metamask.com/manage-crypto/tokens/how-to-display-tokens-in-metamask/",
+        "https://help.phantom.com/articles/38409446731539",
         "https://ethereum.org/security/"
       ]
     },
@@ -634,6 +709,49 @@
       "answer": "Check the full website address, including its spelling. A fake site can copy a real site’s logo. If someone messages you claiming to be support, open the service’s official app or site yourself to check. Never share your recovery words or private key. Decline unexpected wallet prompts.",
       "references": [
         "https://ethereum.org/security/"
+      ]
+    },
+    {
+      "topic": "defi",
+      "question": "How do I check the current Aave supply APY and estimate what I'll earn in a year?",
+      "answer": "APY means annual percentage yield. Aave's supply rate changes as people borrow or repay. Today's percentage can't tell you exactly how much USDC you'll have in a year. To look up the current rate, use the market for your network. For USDC on Ethereum, the dashboard's Assets to Supply section lists USDC. Its details show the current supply rate. The Aave guide explains where to look. It does not quote a live rate.",
+      "references": [
+        "https://aave.com/help/supplying/supply-tokens"
+      ]
+    },
+    {
+      "topic": "transfers",
+      "question": "Can I cancel a confirmed Bitcoin payment to the wrong address by paying a higher fee?",
+      "answer": "Once a Bitcoin payment has a confirmation, you can't cancel it or change its destination by raising the fee. If you know who controls the receiving address, ask them to send the bitcoin back in a new payment. If it belongs to an exchange, contact that exchange through its official support. A refund depends on the recipient. Paying a recovery service won't reverse the transaction.",
+      "references": [
+        "https://bitcoin.org/en/you-need-to-know"
+      ]
+    },
+    {
+      "topic": "networks",
+      "question": "When I close an empty Solana token account, do I get the rent and the network fee back?",
+      "answer": "Creating a token account puts some SOL in that account to cover storage. People often call this rent. If the token balance is zero, the account's owner or close authority can close it and send its remaining SOL to the chosen receiving address. The network fee paid for processing the transaction has already been spent. Closing the token account is a new transaction and can cost a separate fee.",
+      "references": [
+        "https://solana.com/developers/docs/tokens/basics/close-account",
+        "https://solana.com/developers/docs/core/fees"
+      ]
+    },
+    {
+      "topic": "networks",
+      "question": "What does the nonce on an Ethereum transaction mean? Can it hold up my next payment?",
+      "answer": "A nonce is the number your Ethereum account gives each outgoing transaction on that network. The numbers go in order. If transaction 7 is still pending, transaction 8 from the same account has to wait. Check the oldest pending transaction in your wallet. In MetaMask, you can open it to see whether Speed up or Cancel is available. Check the fee before choosing. A cancellation can only work while the original is pending. A confirmed payment cannot be undone this way.",
+      "references": [
+        "https://ethereum.org/developers/docs/transactions/",
+        "https://support.metamask.com/manage-crypto/transactions/how-to-speed-up-or-cancel-a-pending-transaction/"
+      ]
+    },
+    {
+      "topic": "networks",
+      "question": "My Solana wallet says the payment timed out or the blockhash expired. Should I try again?",
+      "answer": "Check the original transaction signature in your wallet activity or a Solana explorer first. A timeout means the app stopped waiting. The payment may still go through. If it succeeded, a second payment would pay twice. If the explorer cannot find it yet, the status is still uncertain. For an ordinary payment, wait until the wallet confirms the original expired without landing before approving a new one. A blockhash is a recent block reference that gives the original payment a limited time to go through.",
+      "references": [
+        "https://solana.com/developers/cookbook/transactions/retry",
+        "https://solana.com/docs/core/transactions"
       ]
     }
   ]

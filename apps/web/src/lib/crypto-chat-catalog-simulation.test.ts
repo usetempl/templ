@@ -29,11 +29,25 @@ it("retains each reviewed service reply catalog when the crypto desk adds a repl
     }));
   const catalogDigest = (catalog: typeof serviceReplies) =>
     createHash("sha256").update(JSON.stringify(catalog, null, 2) + "\n").digest("hex");
-  const beforeOutageNotice = withoutReply(serviceReplies, "Support is unavailable. Try again.");
+  const walletActivity = JSON.parse(readFileSync(new URL("../../test/fixtures/crypto-wallet-activity-language-review-2026-12-01.json", import.meta.url), "utf8"));
+  expect(catalogDigest(serviceReplies)).toBe(walletActivity.afterSha256);
+  expect(Object.keys(walletActivity.previousReplies).sort()).toEqual(Object.keys(serviceReplies).sort());
+  const beforeWalletActivity = Object.fromEntries(Object.entries(serviceReplies).map(([locale, replies]) => {
+    expect(replies[walletActivity.currentPrompt]?.trim(), locale).toBeTruthy();
+    expect(replies[walletActivity.previousPrompt], locale).toBeUndefined();
+    return [locale, Object.fromEntries(Object.entries(replies).map(([prompt, reply]) =>
+      prompt === walletActivity.currentPrompt
+        ? [walletActivity.previousPrompt, walletActivity.previousReplies[locale] as string]
+        : [prompt, reply],
+    ))];
+  }));
+  expect(walletActivity.beforeSha256).toBe("b5e2fe073417063140549033d88390ffd2a57fadd371f5af5021d956f6a09bf2");
+  expect(catalogDigest(beforeWalletActivity)).toBe(walletActivity.beforeSha256);
+  const beforeOutageNotice = withoutReply(beforeWalletActivity, "Support is unavailable. Try again.");
   expect(catalogDigest(beforeOutageNotice)).toBe("0a30452838c8b8bdbdd512ec3260eb70c46dfad92dde8573078dfb4fe0611381");
   expect(catalogDigest(withoutReply(beforeOutageNotice, receiptFallback))).toBe(filipinoNetworkQuestion.afterSha256);
   expect(digest(resolve(directory, "../../../workers/community/src/managed-agent/crypto-service-translations.json"))).toBe(
-    "b5e2fe073417063140549033d88390ffd2a57fadd371f5af5021d956f6a09bf2",
+    walletActivity.afterSha256,
   );
 });
 

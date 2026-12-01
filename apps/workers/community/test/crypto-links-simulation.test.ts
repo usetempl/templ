@@ -6,7 +6,8 @@ import {
   DEFAULT_SUPPORT_MODEL,
 } from "@templ/chat/support-models";
 import type { ChatPrincipalId } from "@templ/chat/principal";
-import { checkAgentReply } from "@templ/chat/support-safety";
+import { CRYPTO_PROVIDER_PAGES } from "@templ/chat/crypto-help-links";
+import { checkAgentReply, screenTeamText } from "@templ/chat/support-safety";
 import { simulate } from "@templ/chat/simulation.test.helpers";
 import {
   CRYPTO_LINKS,
@@ -142,6 +143,41 @@ describe("crypto desk links", () => {
     }
   });
 
+  simulate("shows relevant FAQ references while preserving direct sources and verified network providers", draw => {
+    const btc = CRYPTO_LINKS.find(link => link.label === "Receive bitcoin in Blockstream App")!;
+    const eth = CRYPTO_LINKS.find(link => link.label === "Using an Ethereum wallet")!;
+    const sol = CRYPTO_LINKS.find(link => link.label === "Sending and receiving SOL")!;
+    const refs = draw.shuffle([btc, eth, sol]);
+    const faq = { kind: "faq", visibility: "member-safe", excerpt: refs.map(link => "Reference: " + link.url).join(" ") };
+    const show = (question: string, text: string) => withCryptoSources(text, [faq], undefined, [], question);
+    expect(show("How do I receive BTC?", "Open Receive.")).toBe("Open Receive.\n\nSources:\n" + pair(btc.label));
+    const compare = show("Bitcoin or Ethereum?", "Compare both networks.");
+    expect(compare).toContain(pair(btc.label));
+    expect(compare).toContain(pair(eth.label));
+    expect(compare).not.toContain(pair(sol.label));
+    const abstract = show("¿Guardo el papel al sol?", "Keep your backup offline.");
+    for (const link of refs) expect(abstract).toContain(pair(link.label));
+    const onlySource = { ...faq, excerpt: "Reference: " + eth.url };
+    expect(withCryptoSources("Stop replying.", [onlySource], undefined, [], "Bitcoin support asked for my words.")).toContain(pair(eth.label));
+    expect(withCryptoSources("Read the documented steps.", [{ url: eth.url }, faq], undefined, [], "What about bitcoin?")).toContain(pair(eth.label));
+    const providers = draw.shuffle([CRYPTO_PROVIDER_PAGES["publicnode-base"], CRYPTO_PROVIDER_PAGES["drpc-base"], CRYPTO_PROVIDER_PAGES["sqd-base"]]);
+    const observed = withCryptoSources("The providers agree.", [faq], undefined, providers, "What happened?");
+    expect(observed.split("\n").slice(3)).toEqual(providers.map(page => `[${page.label}](${page.url})`));
+  });
+
+  simulate("keeps safe replies deliverable when a citation resembles a request for funds", () => {
+    const text = "Check which network your wallet shows.";
+    const links = ["MetaMask network guide", "Coinbase transfers on Base"].map(label => CRYPTO_LINKS.find(link => link.label === label)!);
+    expect(screenTeamText(links[0].label)).toBeNull();
+    expect(screenTeamText(pair(links[0].label))).toBe("transaction instruction");
+    const reply = withCryptoSources(text, links);
+    expect(reply).toContain(pair("Coinbase transfers on Base"));
+    expect(reply).not.toContain(links[0].url);
+    expect(screenTeamText(reply)).toBeNull();
+    const unsafe = "Send ETH to this address.";
+    expect(screenTeamText(withCryptoSources(unsafe, links))).not.toBeNull();
+  });
+
   simulate("offers one reviewed wallet, its network guide and one app list per network", (draw) => {
     const offered = CRYPTO_LINKS.filter((link) => link.offer);
     for (const network of draw.shuffle(NETWORKS)) {
@@ -266,7 +302,7 @@ describe("crypto desk links", () => {
       const expected = [
         ...new Set(hits.flatMap((hit) => {
           const link = reviewed(hit.url);
-          return link ? [`[${link.label}](${link.url})`] : [];
+          return link && !screenTeamText(pair(link.label)) ? [pair(link.label)] : [];
         })),
       ];
       expect(listed).toEqual(answer === "Short answer." ? expected.slice(0, CRYPTO_LINK_LIMITS.sources) : []);

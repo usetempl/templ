@@ -790,6 +790,7 @@ async function runGroundedAnswer(input: {
   answer: ManagedAnswer;
   context: GroundedContext;
   memberText: string;
+  priorVisitorStatements?: string[];
   writeAs: "reply" | "suggestion" | "ask-ai";
   toPerson(reason: ManagedHandoffReason, decline: string): Promise<JobOutcome>;
   storeSummary(): Promise<boolean>;
@@ -875,6 +876,7 @@ async function runGroundedAnswer(input: {
       groundedVerifierSystem(profile.desk, language?.code),
       JSON.stringify({
         ...(cryptoDesk ? { question: input.memberText } : {}),
+        ...(cryptoDesk && !input.chain && input.priorVisitorStatements?.length ? { priorVisitorStatements: input.priorVisitorStatements } : {}),
         answer: answer.text,
         passages: [
           ...hits.map((hit) => ({
@@ -902,7 +904,7 @@ async function runGroundedAnswer(input: {
   const built = groundedFigures(answer.text, hits, highWater, chain, cryptoDesk);
   if (!built) return tryCitedFaq("A number in the draft was absent from the cited passages. Omit unsupported numbers, including version numbers quoted only by the visitor.");
   // The crypto desk lists the reviewed pages behind an answer, never a saved address.
-  const text = cryptoDesk && answer.action !== "clarify" ? withCryptoSources(built.text, hits, language?.code, chain?.providerPages) : built.text;
+  const text = cryptoDesk && answer.action !== "clarify" ? withCryptoSources(built.text, hits, language?.code, chain?.providerPages, input.memberText) : built.text;
   if (chain?.providerPages.length && ([...text].length > CRYPTO_REPLY_LIMIT || new TextEncoder().encode(text).length > OPERATIONAL_LIMITS.messageMaxBytes))
     return tryCitedFaq();
   const partial =
@@ -1353,7 +1355,7 @@ export async function runJob(
     } catch {
       return "skipped";
     }
-    const text = topic === "scam" || topic === "exposed_phrase" ? CRYPTO_SCAM_REPLY
+    const text = topic === "scam" || topic === "exposed_phrase" || topic === "scam_attempt" ? CRYPTO_SCAM_REPLY
       : topic === "investing" ? INVESTMENT_REFUSAL
       : gatewayUnavailable ? CRYPTO_UNAVAILABLE_REPLY : CRYPTO_CLARIFY_REPLY;
     return runGroundedAnswer({
@@ -1567,6 +1569,7 @@ export async function runJob(
   // The unusable draft contributes neither text nor evidence to a revision.
   answer ??= { action: "handoff", text: "", confidence: "low", handoffReason: "unsure",
     sources: [], facts: [], claims: [], comparisons: [], summary: "" };
+  const priorMemberCount = (state.caseMemberMessages ?? 0) - 1;
   if (paidGrounded && paidContext)
     return runGroundedAnswer({
       deps: callDeps,
@@ -1577,6 +1580,18 @@ export async function runJob(
       answer,
       context: paidContext,
       memberText,
+      ...(writeAs === "reply" && state.sponsoredResearch && !chain && latest && priorMemberCount > 0 ? {
+        priorVisitorStatements: messages.slice(-8, -1)
+          .filter(message => member.has(message.author) && Date.parse(message.createdAt) >= (state.caseOpenedAt ?? Infinity))
+          .slice(-priorMemberCount)
+          .filter(message => message.author === latest.author)
+          .slice(-2)
+          .flatMap(message => {
+            const redacted = redactForModel(message.text);
+            if (redacted.found.length) return [];
+            return [redacted.text.replace(/https?:\/\/\S+|\S+@\S+|\b(?:0x[0-9a-f]{40}|[a-z0-9]{26,})\b/gi, "[identifier]").slice(0, 400)];
+          }),
+      } : {}),
       writeAs,
       toPerson,
       storeSummary,
@@ -1625,10 +1640,11 @@ export async function runJob(
             }
             const technical = await pages();
             if (expired()) return null;
-            const explain = !currentTurn?.sensitive && (topic === "purchase" || topic === "howto");
+            const scamAttempt = topic === "scam_attempt";
+            const explain = !currentTurn?.sensitive && (topic === "purchase" || topic === "howto" || scamAttempt);
             const exposedPhrase = topic === "exposed_phrase" && caseMessages().some(message =>
               message.role === "member" && /\bphantom\b/i.test(message.text));
-            if (scamReply && !exposedPhrase) return null;
+            if (scamReply && !exposedPhrase && !(scamAttempt && explain)) return null;
             const operation = topic === "operation";
             if (operation && language?.code === "en") return {
               action: "reply", text: CRYPTO_READ_ONLY_REPLY, confidence: "high", sources: [],
@@ -1665,6 +1681,7 @@ export async function runJob(
               if (exposedPhrase && (revised.action !== "reply" || revised.confidence !== "high" ||
                   !incidentGuides.some(hit => revised.sources.includes(hit.sourceId)))) return null;
               if (operation && (revised.action !== "reply" || revised.confidence !== "high" || revised.sources.length)) return null;
+              if (scamAttempt && (revised.action !== "reply" || !revised.sources.length)) return null;
               if (explain) {
                 const question = revised.text.trim();
                 const detail = revised.action === "clarify" && !revised.sources.length && !isScopeRefusal(revised, true) &&
