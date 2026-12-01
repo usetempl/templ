@@ -291,12 +291,13 @@ simulate("a voice note reaches the case only as text sent through the composer",
   const review = JSON.parse(readFileSync(new FileURL("../../test/fixtures/crypto-privacy-source-review.json", import.meta.url), "utf8"));
   const page = readFileSync(new FileURL("../app/privacy/page.tsx", import.meta.url));
   expect(createHash("sha256").update(page).digest("hex")).toBe(review.portablePageSha256);
-  const [lookups, language, recording, localReplay, archiveProvider] = review.approvals;
+  const [lookups, language, recording, localReplay, archiveProvider, ethereumProvider] = review.approvals;
   expect(lookups.reviewedAfterSha256).toBe(language.reviewedBeforeSha256);
   expect(language.reviewedAfterSha256).toBe(recording.reviewedBeforeSha256);
   expect(recording.reviewedAfterSha256).toBe(localReplay.reviewedBeforeSha256);
   expect(localReplay.reviewedAfterSha256).toBe(archiveProvider.reviewedBeforeSha256);
-  expect(archiveProvider.reviewedAfterSha256).toBe(review.portablePageSha256);
+  expect(archiveProvider.reviewedAfterSha256).toBe(ethereumProvider.reviewedBeforeSha256);
+  expect(ethereumProvider.reviewedAfterSha256).toBe(review.portablePageSha256);
   // No neighbor, embed or unset flag gets voice notes.
   for (let row = 0; row < 8; row++) {
     const workspace = draw.pick([CRYPTO_SUPPORT_WORKSPACE, NEIGHBOR]);

@@ -35,7 +35,7 @@ export default async function PrivacyPage() {
       title="Privacy"
       description="How Templ uses and keeps the information you share."
       active="privacy"
-      updated="30 November 2026"
+      updated="1 December 2026"
     >
       <p>
         {
@@ -236,7 +236,7 @@ export default async function PrivacyPage() {
         </p>
         <p>
           {
-            "Public blockchain data comes from networks and RPC providers. Sharing a wallet or transaction may link that public data to your case. When you ask the Crypto Help Desk to check activity, you can paste any public address or use a wallet you already verified in that chat. Templ sends the address or transaction ID to a blockchain data provider. For a Solana transaction, Templ may send the public transaction signature to Helius. Templ does not send Helius your chat messages. The AI uses the lookup results to answer your question."
+            "Public blockchain data comes from networks and RPC providers. Sharing a wallet or transaction may link that public data to your case. When you ask the Crypto Help Desk to check activity, you can paste any public address or use a wallet you already verified in that chat. Templ sends the address or transaction ID to a blockchain data provider. Templ may send a Solana transaction ID to Helius. If its usual sources cannot return an Ethereum mainnet transaction, Templ may send that transaction ID to Alchemy. Neither lookup includes your chat messages. The AI uses the lookup results to answer your question."
           }
         </p>
       </PolicySection>

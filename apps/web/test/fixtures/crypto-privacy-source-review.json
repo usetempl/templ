@@ -30,7 +30,13 @@
       "change": "Name Helius as a possible recipient of the public transaction signature in a Crypto Help Solana transaction lookup. The request does not include chat messages.",
       "reviewedBeforeSha256": "164198031e591115c22686afb84cd82437bbd079778c035975ba9789881df182",
       "reviewedAfterSha256": "47bf448b92c6542cd70a717b123f52f77ae8182a658d9ace949cf5d7fd3a8010"
+    },
+    {
+      "date": "2026-12-01",
+      "change": "Explain when the Templ-operated Crypto Help desk can send an Ethereum mainnet transaction ID to Alchemy. The request excludes chat messages and uses the public read endpoint. Existing customer workspaces and their RPC configurations are unaffected.",
+      "reviewedBeforeSha256": "47bf448b92c6542cd70a717b123f52f77ae8182a658d9ace949cf5d7fd3a8010",
+      "reviewedAfterSha256": "ab10cdbdf854c0a6e48f954fd2fb70edf004a99265e5a29790e37937df917920"
     }
   ],
-  "portablePageSha256": "47bf448b92c6542cd70a717b123f52f77ae8182a658d9ace949cf5d7fd3a8010"
+  "portablePageSha256": "ab10cdbdf854c0a6e48f954fd2fb70edf004a99265e5a29790e37937df917920"
 }
