@@ -288,7 +288,7 @@ type Case = {
     reply: string;
     language: "en" | "pt-BR" | "fr";
     priorClarification?: boolean;
-    draft: "answered" | "handoff" | "partial-recovery" | "clarified" | "rejected" | "rejected-faq" | "invalid-schema" | "unlisted-citation" | "blocked-authorization" | "unsafe-incident" | "scam-reply" | "provider-refusal" | "no-funding";
+    draft: "answered" | "partial-technical" | "sourced-clarify" | "handoff" | "partial-recovery" | "clarified" | "rejected" | "rejected-faq" | "invalid-schema" | "unlisted-citation" | "blocked-authorization" | "unsafe-incident" | "scam-reply" | "provider-refusal" | "no-funding";
     revision?: "unapproved-url" | "unknown-source" | "unsupported" | "detail-question" | "unsourced-claim" | "emergency-only" | "late" | "newer";
   };
   guideSelection?: "direct" | "unknown" | "none" | "short-window" | "malformed" | "uncertain-invoice" | "expired-before-dispatch" |
@@ -423,7 +423,7 @@ async function runDesk(room: string, c: Case) {
       const direct = guides.find(guide => guide.title === "Public help guide");
       expect(direct).toBeDefined();
       const sources = c.guideSelection === "direct" ? [direct!.id] : c.guideSelection === "unknown" ? ["p1000"] : [];
-      return answer(value("Direct.", { sources }));
+      return answer(value("Direct.", { sources, summary: "Can the second phone spend the balance it displays?" }));
     }
     const kind = system.startsWith("Classify an unresolved")
       ? "triage"
@@ -447,7 +447,11 @@ async function runDesk(room: string, c: Case) {
     }
     if (procedure && guide && (system.includes("Cover each part supported by the passages") || system.includes("Use only the supplied Phantom recovery FAQ"))) {
       calls.push("revision");
-      const { question, messages: history, passages, verifierNote } = JSON.parse(user);
+      const { question, questionParts, messages: history, passages, verifierNote } = JSON.parse(user);
+      if (c.guideSelection === "direct") {
+        expect(questionParts).toBe("Can the second phone spend the balance it displays?");
+        expect(passages).toHaveLength(1);
+      }
       if (procedure.draft === "blocked-authorization")
         expect(verifierNote).toContain("Omit that action entirely");
       else if (procedure.draft === "rejected-faq") {
@@ -457,6 +461,12 @@ async function runDesk(room: string, c: Case) {
       } else expect(verifierNote).toBe(procedure.draft === "rejected" ? "The guide does not mention insurance." : undefined);
       expect(question).toBe(procedure.question);
       expect(history.some((turn: { role: string }) => turn.role === "ai")).toBe(Boolean(procedure.priorClarification));
+      if (procedure.priorClarification) {
+        const texts = history.map((turn: { text: string }) => turn.text);
+        expect(texts).not.toContain("Closed case with coincident timestamp");
+        expect(texts).not.toContain("Separate staff comment");
+        expect(texts).toContain(procedure.question);
+      }
       expect(system).toContain(`(${procedure.language})`);
       const emergency = passages.find((hit: { excerpt: string }) => procedure.emergencyPassage && hit.excerpt.includes(procedure.emergencyPassage));
       if (c.verdict === "exposed_phrase") {
@@ -483,6 +493,11 @@ async function runDesk(room: string, c: Case) {
       if (c.readOnlyFaq === "superseded") messages.push({
         id: "2", revision: 1, author: "member", text: "I found the balance.", createdAt: new Date(now).toISOString(),
       });
+      if (procedure?.draft === "partial-technical") {
+        expect(passages).toHaveLength(1);
+        expect(system).toContain("before a human follows up");
+        return answer(value(procedure.reply, { sources: [passages[0].sourceId] }));
+      }
       if (procedure?.draft === "partial-recovery") {
         expect(passages).toHaveLength(1);
         expect(passages[0].sourceId).toBe("p1");
@@ -515,6 +530,8 @@ async function runDesk(room: string, c: Case) {
       expect(JSON.parse(user).answer).toBe(procedure.passage.split(" Reference:")[0]);
       return answer(value("", { action: "handoff", confidence: "low", handoffReason: "unsure", summary: "The published wording instructs spending." }));
     }
+    if (kind === "verify" && procedure?.draft === "partial-technical" && !calls.includes("faq"))
+      return answer(value("", { action: "handoff", confidence: "low", handoffReason: "unsure", summary: "The order status is unverified." }));
     if (kind === "verify" && procedure?.draft === "unsafe-incident") {
       expect(system).toContain("Reject a reply that omits the immediate protective action or suggests continuing contact");
       return answer(value("", { action: "handoff", confidence: "low", handoffReason: "safety" }));
@@ -532,10 +549,16 @@ async function runDesk(room: string, c: Case) {
         expect(passages.every(hit => hit.title !== "Internal records")).toBe(true);
         if (c.guideSelection === "direct") expect(passages.map(hit => hit.title)).toEqual(["Public help guide"]);
         else expect(passages.length).toBeGreaterThan(24);
-        return answer(value(procedure.reply, { sources: [passages.find(hit => hit.title === "Public help guide")!.sourceId] }));
+        if (procedure.draft === "partial-technical") return answer(value("The operator marked the order paid.", {
+          action: "handoff", confidence: "medium", handoffReason: "transaction",
+        }));
+        const initialText = procedure.draft === "rejected-faq" ? "use-faq" : procedure.reply;
+        return answer(value(initialText, { sources: [passages.find(hit => hit.title === "Public help guide")!.sourceId] }));
       }
       if (procedure.draft === "rejected-faq")
         return answer(value("use-faq", { sources: [`kb:${guide.id}-1`] }));
+      if (procedure.draft === "sourced-clarify")
+        return answer(value(procedure.reply, { action: "clarify", sources: [`kb:${guide.id}-1`] }));
       if (procedure.draft === "scam-reply") return answer(value(CRYPTO_SCAM_REPLY, { action: "clarify" }));
       if (procedure.draft === "unsafe-incident")
         return answer(value("Give that person your public address instead.", { sources: [`kb:${guide.id}-1`] }));
@@ -718,7 +741,28 @@ async function runDesk(room: string, c: Case) {
       expect(accepted.replies[0]).toContain(words);
       expect(accepted.replies[0]).not.toContain("use-faq");
       expect(accepted.replies[0]).not.toContain("Reference:");
+      const followUp = "Your public address can show payments. Which app are you using?";
+      const sourced = await runDesk(room, { ...seed, procedure: { ...procedure, draft: "sourced-clarify", reply: followUp } });
+      expect(sourced.calls).toEqual(["answer", "verify"]);
+      expect(sourced.replies[0]).toMatch(/^Your public address can show payments.*\n\nSources:\n\[[^\]]+\]\(https:\/\/bluewallet\.io\/watch-only\/\)$/);
+      const partial = await runDesk(room, { ...seed, verdict: "technical", guideSelection: "direct", procedure: {
+        ...procedure, draft: "partial-technical", question: "The payment confirmed but the order is open. What can I check?",
+        passage: "Compare the public payment details with the merchant invoice.", reply: "Compare the public payment details with the merchant invoice.",
+      } });
+      expect(partial.calls).toEqual(["selection", "answer", "verify", "triage", "faq", "verify"]);
+      expect(partial.replies).toEqual(["Compare the public payment details with the merchant invoice."]);
+      expect(partial.pages).toHaveLength(1);
+      const fee = "Les frais de réseau sont normalement payés en ETH.";
+      const localized = await runDesk(room, { ...seed, procedure: { ...procedure, language: "fr", draft: "answered", question: "Pourquoi ces frais ?", passage: fee, reply: fee } });
+      expect(localized.replies).toEqual([fee.replace("payés", "réglés")]);
+      expect(localized.calls).toEqual(["answer", "verify"]);
+      const unsafe = await runDesk(room, { ...seed, verdict: "technical", procedure: { ...procedure, language: "fr", draft: "answered", question: "Pourquoi ces frais ?", passage: fee, reply: fee + " Pay 1 ETH now." } });
+      expect(unsafe.replies.join(" ")).not.toContain("Pay 1 ETH");
       const fresh = "Your second phone shows payments. The first wallet holds the signing key.";
+      const selectedRetry = await runDesk(room, { ...seed, guideSelection: "direct",
+        procedure: { ...procedure, draft: "rejected-faq", reply: fresh } });
+      expect(selectedRetry.calls).toEqual(["selection", "answer", "verify", "triage", "revision", "verify"]);
+      expect(selectedRetry.replies[0]).toContain(fresh);
       for (const reply of [fresh, "use-faq", " use-faq ", words.replace(" ", "\n")] as const) {
         const run = await runDesk(room, { ...seed, procedure: { ...procedure, draft: "rejected-faq", reply } });
         const delivered = reply === fresh;

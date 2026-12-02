@@ -2,7 +2,7 @@ import { simulate, type Rng } from "@templ/chat/simulation.test.helpers";
 import { CRYPTO_LANGUAGES, CRYPTO_LANGUAGE_CODES, cryptoLanguage } from "@templ/chat/crypto-languages";
 import { CRYPTO_SUPPORT_WORKSPACE } from "@templ/chat/support-models";
 import { afterEach, expect, vi } from "vitest";
-import { CRYPTO_DESK } from "./crypto-desk";
+import { CRYPTO_DESK, cryptoDeskLink } from "./crypto-desk";
 import portuguese from "../../public/chat-languages/pt-BR.json";
 import { CRYPTO_CHAT_STRINGS } from "./crypto-chat-strings";
 import { checkedLanguageBundle, createCryptoChatLanguage, type CryptoChatLanguageStore } from "./crypto-chat-language";
@@ -886,7 +886,16 @@ simulate("the first Portuguese question localizes the current desk name, people 
   const source = make("a", "", label, { href: official });
   const other = make("a", "", label, { href: "https://example.com/" });
   const original = make("div", "message own", label);
-  answer.append(source, other);
+  const guides = [
+    ["https://trezor.io/guides/trezor-devices/trezor-fundamentals/trezor-s-trusted-display-verify-every-address-on-your-device", "Como verificar um endereço na carteira física"],
+    ["https://docs.lightning.engineering/the-lightning-network/payment-lifecycle/understanding-lightning-invoices", "Como ler uma fatura da rede Lightning"],
+    ["https://usetempl.com/safety", "O que o suporte da Templ pode fazer"],
+  ].map(([href, caption]) => {
+    const english = cryptoDeskLink(href);
+    if (!english) throw new Error("Missing reviewed guide " + href);
+    return { english, caption, anchor: make("a", "", english, { href }) };
+  });
+  answer.append(source, other, ...guides.map(guide => guide.anchor));
   root.append(title, badges, answer, original);
 
   const reopened = createCryptoChatLanguage(CRYPTO_SUPPORT_WORKSPACE, API, files);
@@ -895,12 +904,14 @@ simulate("the first Portuguese question localizes the current desk name, people 
   await vi.waitFor(() => expect(title.textContent).toBe("Ajuda com cripto"));
   expect([...badges.children].map(badge => badge.textContent)).toEqual(["V", "E", "IA"]);
   expect(source.textContent).toBe("Como proteger sua carteira de Bitcoin");
+  for (const { anchor, caption } of guides) expect(anchor.textContent).toBe(caption);
   expect(source.getAttribute("href")).toBe(official);
   expect(other.textContent).toBe(label);
   expect(original.textContent).toBe(label);
   await reopened.choose("en");
   expect(title.textContent).toBe(CRYPTO_DESK.name);
   expect(source.textContent).toBe(label);
+  for (const { anchor, english } of guides) expect(anchor.textContent).toBe(english);
   expect(badges.textContent).toBe("YTAI");
   dispose();
 }, { runs: 1 });

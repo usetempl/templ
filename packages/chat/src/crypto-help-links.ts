@@ -77,6 +77,7 @@ const fixedLinks: readonly CryptoLink[] = [
   { label: "OP Stack app development", url: "https://docs.optimism.io/app-developers/guides/building-apps", kind: "guide", networks: ["op-mainnet"] },
   // One reviewed wallet per network, beside the network's own wallet guide.
   { label: "Bitcoin wallet guide", url: "https://bitcoin.org/en/choose-your-wallet", kind: "guide", networks: ["bitcoin"], offer: "Compares Bitcoin wallets." },
+  { label: "Check addresses on a hardware wallet", url: "https://trezor.io/guides/trezor-devices/trezor-fundamentals/trezor-s-trusted-display-verify-every-address-on-your-device", kind: "guide", networks: [] },
   { label: "Trezor wallet passphrases", url: "https://trezor.io/guides/backups-recovery/advanced-wallets/what-is-a-passphrase", kind: "guide", networks: [] },
   { label: "BlueWallet recovery passphrase", url: "https://bluewallet.io/docs/import-passphrase/", kind: "guide", networks: ["bitcoin"] },
   { label: "BlueWallet watch-only wallets", url: "https://bluewallet.io/watch-only/", kind: "guide", networks: ["bitcoin"] },
@@ -150,6 +151,7 @@ const fixedLinks: readonly CryptoLink[] = [
   { label: "Borrowing on Aave", url: "https://aave.com/help/borrowing/borrow-tokens", kind: "guide", networks: EVM },
   { label: "How Bitcoin works", url: "https://bitcoin.org/en/how-it-works", kind: "guide", networks: ["bitcoin"] },
   { label: "Lightning payment lifecycle", url: "https://docs.lightning.engineering/the-lightning-network/payment-lifecycle", kind: "guide", networks: ["bitcoin"] },
+  { label: "Read a Lightning invoice", url: "https://docs.lightning.engineering/the-lightning-network/payment-lifecycle/understanding-lightning-invoices", kind: "guide", networks: ["bitcoin"] },
   { label: "Ethereum bridges", url: "https://ethereum.org/bridges/", kind: "guide", networks: EVM },
   { label: "Ethereum block explorers", url: "https://ethereum.org/developers/docs/data-and-analytics/block-explorers/", kind: "guide", networks: ["ethereum"] },
   { label: "How Ethereum gas works", url: "https://ethereum.org/developers/docs/gas/", kind: "guide", networks: ["ethereum"] },
@@ -203,6 +205,7 @@ export const CRYPTO_BARE_HOSTS: ReadonlySet<string> = new Set(fixedLinks.map(lin
 const fixedUrls = new Set(fixedLinks.map(link => link.url));
 export const CRYPTO_LINKS: readonly CryptoLink[] = [
   ...fixedLinks,
+  { label: "Templ support limits", url: "https://usetempl.com/safety", kind: "guide", networks: [] },
   ...protocolDocs.filter(page => !fixedUrls.has(page.url)).map((page): CryptoLink => ({
     label: page.name + " docs",
     url: page.url,

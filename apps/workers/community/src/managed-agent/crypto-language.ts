@@ -30,16 +30,21 @@ export function turnLanguage(
 const terms: Readonly<Record<string, string>> = {
   ht: "For a chat conversation use ‘konvèsasyon’. For an online form use ‘fòmilè’.",
   sw: "Use ‘mtandao wa blockchain’ when network could sound like a mobile carrier. Make clear when ‘pochi’ means a crypto wallet.",
-  fr: "For self-custody, explain that the visitor keeps the wallet keys themselves. Prefer a familiar phrase such as ‘garder vous-même vos clés’.",
+  fr: "For self-custody, explain that the visitor keeps the wallet keys themselves. Prefer a familiar phrase such as ‘garder vous-même vos clés’. Describe a network fee using the source currency, for example ‘Sur Ethereum, les frais de réseau sont normalement facturés en ETH.’",
 };
 
 /** The answer and FAQ prompts' rule for the chosen language. */
 export const cryptoReplyLanguageRule = (language: CryptoChatLanguage) => `
 The reply language for this chat is ${language.english} (${language.code}). Write in ${language.english} even if the question, earlier messages, or sources use or request another language. Keep product names, network names, amounts, quoted error text, code and reviewed link labels as the sources and rules write them. Explain concepts and actions directly in the chosen language. Skip optional English glosses in parentheses. If a source names a button in another language, describe the action in the chat language. Use a button’s exact name only when the source gives it in the chat language. Preserve each safety instruction in ordinary local words. When a source says to keep a recovery phrase backup offline, say that explicitly in the visitor’s language, even if you also say to write the words on paper. Where these rules give an exact text, return that exact English text; Templ sends its own translation. ${terms[language.code] ?? ""}`.trimEnd();
 
-/** A fixed desk reply in the chosen language, when Templ has a checked translation. */
-export function localizedFixedReply(answer: ManagedAnswer, language: CryptoChatLanguage): ManagedAnswer {
-  if (answer.action !== "clarify") return answer;
-  const text = CRYPTO_REPLY_TRANSLATIONS.get(language.code)?.get(answer.text);
-  return text ? { ...answer, text } : answer;
+export function localizedCryptoReply(answer: ManagedAnswer, language: CryptoChatLanguage): ManagedAnswer {
+  if (answer.action === "clarify") {
+    const translation = CRYPTO_REPLY_TRANSLATIONS.get(language.code)?.get(answer.text);
+    if (translation) return { ...answer, text: translation };
+  }
+  if (language.code !== "fr") return answer;
+  // English safety checks read the start of “payés” as “pay”. Use an equivalent
+  // French fee description before verifying, signing and publishing the same text.
+  const text = answer.text.replace(/(\bfrais\s+(?:(?:de|du)\s+réseau\s+)?sont\s+(?:(?:normalement|généralement|habituellement)\s+)?)payés(?=\s+en\s)/giu, "$1réglés");
+  return text === answer.text ? answer : { ...answer, text };
 }

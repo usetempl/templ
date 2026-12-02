@@ -14,7 +14,7 @@
     {
       "topic": "safety",
       "question": "Does support need my recovery phrase to help me?",
-      "answer": "No. Anyone with your recovery words or private key can take your funds. To set up your wallet, start with its official app or device and create it yourself. Support can explain the screens while you keep the words private. If someone claiming to be support asks for any of the words, stop replying. Open the service's official app or site yourself to reach support.",
+      "answer": "No. Anyone who gets your recovery words or private key can take your funds. Crypto Help can walk you through setup in chat. You create the wallet in its official app or on your hardware device. We can’t hold your funds or recover a lost backup for you. Keep the words private and offline. If someone claiming to be support asks for even part of them, stop replying. Open the wallet maker’s official app or site yourself to contact support.",
       "references": [
         "https://ethereum.org/security/",
         "https://bitcoin.org/en/secure-your-wallet"
@@ -48,10 +48,11 @@
     {
       "topic": "transfers",
       "question": "How can I check an exchange withdrawal without connecting my wallet?",
-      "answer": "Open the withdrawal in the exchange’s history and look for its transaction ID and network. A block explorer for that network can show whether the withdrawal was recorded. You can look it up without connecting a wallet. If there is no ID yet, check the status at the exchange.",
+      "answer": "Open the withdrawal in your exchange history. Look for the network and a transaction ID (also called a hash), or choose View on explorer. An order or withdrawal reference can identify the request inside the exchange even before it sends anything. If that’s all you see, ask the sending exchange for the network and transaction ID. You can check that ID on the network’s block explorer without connecting a wallet. Compare the recipient address and amount with the deposit or order details. A successful transfer to the right address shows it arrived on that network. Check the receiving exchange’s deposit history for account credit, or the shop’s order page to see if it marked the order paid.",
       "references": [
         "https://help.coinbase.com/en/coinbase/getting-started/crypto-education/what-is-a-transaction-hash-hash-id",
-        "https://ethereum.org/developers/docs/data-and-analytics/block-explorers/"
+        "https://help.coinbase.com/en/exchange/crypto-transfers/deposit-pending-unconfirmed-transaction",
+        "https://developer.bitcoin.org/devguide/payment_processing.html"
       ]
     },
     {
@@ -73,10 +74,11 @@
     {
       "topic": "wallets",
       "question": "Why can I see my Bitcoin balance in a watch-only wallet but cannot spend it?",
-      "answer": "A watch-only wallet shows your balance and incoming payments. If you added only a public address on a second phone, that phone can show the wallet but cannot spend its funds. The original wallet or hardware device holds the signing key. A public address cannot recreate it. If the original device is lost, its backup can restore access in the wallet maker’s verified app on a trusted device, or on a compatible hardware wallet. Keep the backup private and out of chats and websites.",
+      "answer": "A watch-only wallet shows the balance and incoming payments. If you added only a public address on a second phone, it cannot spend the funds. The original wallet or hardware device holds the signing key. Nobody can work out your recovery words from the public address. If the original wallet still opens, its official app may have a backup option. A saved backup can restore access in the wallet maker’s verified app on a trusted device, or on a compatible hardware wallet. Keep the words private and out of chats and websites.",
       "references": [
         "https://bluewallet.io/watch-only/",
-        "https://trezor.io/guides/trezor-suite/getting-to-know-trezor-suite"
+        "https://trezor.io/guides/trezor-suite/getting-to-know-trezor-suite",
+        "https://support.metamask.com/start/user-guide-secret-recovery-phrase-password-and-private-keys/"
       ]
     },
     {
@@ -100,7 +102,7 @@
     {
       "topic": "transfers",
       "question": "Why does my Bitcoin payment say zero confirmations?",
-      "answer": "Zero confirmations means the payment has not appeared in a Bitcoin block yet. Check its transaction ID in a Bitcoin explorer. The first block that includes it gives it one confirmation. A shop or exchange may wait for more before showing it as paid. If you sent the payment, you can wait. If your wallet offers a fee increase for that pending payment, check the new fee. In Trezor Suite, this option is called Speed up. It replaces the original transaction so you can avoid paying the recipient a second time.",
+      "answer": "Zero confirmations means the payment hasn’t been included in a Bitcoin block yet. Look up the transaction ID in a Bitcoin explorer. The block that includes it gives it one confirmation. Each block added after that adds one more. A shop or exchange decides how many to wait for. If its required count is met but your order still says unpaid, compare the payment address and amount with the invoice. The shop can check its order records using the order number and transaction ID. While the payment is still pending, you can wait. If your wallet offers Speed up, it can replace the pending payment for a higher fee.",
       "references": [
         "https://developer.bitcoin.org/devguide/payment_processing.html",
         "https://bitcoin.org/en/faq",
@@ -179,17 +181,17 @@
     {
       "topic": "wallets",
       "question": "Two tokens have the same name. How do I know which one I have?",
-      "answer": "On Ethereum, a token’s contract address identifies it on that network. Check the network and compare the full contract address in your wallet with the one the project publishes in its official docs. A name or logo alone can be copied. Base is an EVM network and has its own block explorer. For each token transfer event on the Base explorer, check which contract emitted it and compare the full contract address on Base with the address published by the project. Check the recipient address shown in the event to see who it names. A token name or ticker is optional and cannot establish its identity.",
+      "answer": "Check which network the token is on. Two tokens can use the same name, symbol and logo. On Ethereum or Base, compare the full token contract address with the one its issuer publishes for that network. In a transfer on the explorer, the contract that emitted the transfer identifies the token. The recipient address tells you where it went. For USDC on Solana, compare the token’s mint address with Circle’s Solana mainnet listing. A different address means a different token. For example, Arbitrum One has a USDC.e token bridged from Ethereum, with its own contract. If you’re making a deposit, check which token the receiving app accepts on that network. Ask the app’s support for its accepted contract or mint address if the deposit page lists only a name.",
       "references": [
-        "https://docs.base.org/get-started/connect-to-base",
+        "https://developers.circle.com/stablecoins/usdc-contract-addresses",
         "https://eips.ethereum.org/EIPS/eip-20",
-        "https://support.metamask.com/more-web3/learn/what-is-a-token-contract-address/"
+        "https://www.circle.com/multi-chain-usdc/arbitrum"
       ]
     },
     {
       "topic": "networks",
       "question": "Can I deposit either USDC or USDC.e from Arbitrum into an exchange?",
-      "answer": "Check both the network and the token contract. On Arbitrum One, Circle issues native USDC, and USDC.e comes from the bridge. A name or ticker alone can't identify either one. Compare the token you hold with the contract published by Circle or the official bridge. Then check which contract the receiving exchange accepts on that network. Some accept only one version. If the exchange lists just USDC, ask its official support which contract it credits before sending.",
+      "answer": "On Arbitrum One, native USDC is issued by Circle. USDC.e is a separate token bridged from Ethereum. Both can be genuine and they have different contract addresses. Compare your token’s full address with the one Circle or the official bridge lists for that network. Then check which version the receiving app or exchange accepts. If it lists only “USDC,” ask its official support which contract it credits. Matching the name and network alone is not enough.",
       "references": [
         "https://www.circle.com/multi-chain-usdc/arbitrum",
         "https://developers.circle.com/stablecoins/usdc-contract-addresses"
@@ -198,7 +200,7 @@
     {
       "topic": "networks",
       "question": "What should I check in a quote for exchanging bridged USDC.e for native USDC on the same network?",
-      "answer": "USDC.e can be a bridged token. Its name alone cannot prove which token you hold. Look up the input token’s contract address in the bridge’s official documentation. Compare the output contract with Circle’s native USDC address for the exact same network. Both can have similar names. The wallet’s quote shows the amount you would receive and the network fee. A typical swap needs the network’s fee token in that wallet on that network, unless the app sponsors the fee. If an app or exchange will receive the result, check which network and contract it accepts.",
+      "answer": "For a swap on the same network, check both token addresses. The input should match the bridged token listed by the official bridge. The output should match Circle’s native USDC address for that network. In the quote, check the expected amount, any minimum amount shown and the estimated fee. A regular swap needs the network’s fee token on that network unless the app covers the fee. If you plan to deposit the result elsewhere, check that the receiving service accepts that exact token and network.",
       "references": [
         "https://www.circle.com/multi-chain-usdc/arbitrum",
         "https://developers.circle.com/stablecoins/usdc-contract-addresses",
@@ -243,10 +245,10 @@
     {
       "topic": "wallets",
       "question": "Where do I find my wallet address so someone can send me crypto?",
-      "answer": "Open Receive in your wallet. Pick the asset and the network the sender will use, then copy your public address or show the QR code. Check that the receiving address matches the one the sender sees.",
+      "answer": "Open Receive in your wallet and choose the asset and network you want to receive it on. Share the public receiving address or its QR code. Ask the sender to check that their screen shows the same full address and network, even if they scanned the code. Anyone who knows the address and network can look up that address’s public balance and activity in a block explorer. Looking it up doesn’t connect your wallet or give anyone control of it. The sender doesn’t need your password, private key or recovery words. Keep those to yourself.",
       "references": [
         "https://help.blockstream.com/blockstream-app/set-up-transact-recover-your-wallet/receive-bitcoin",
-        "https://ethereum.org/guides/how-to-use-a-wallet/",
+        "https://ethereum.org/developers/docs/data-and-analytics/block-explorers/",
         "https://solana.com/learn/sending-and-receiving-sol"
       ]
     },
@@ -262,19 +264,21 @@
     {
       "topic": "wallets",
       "question": "I just got a new phone. How do I get my wallet onto it?",
-      "answer": "Keep the old phone until the new one shows your accounts. Restore through your wallet’s official app. For MetaMask, the password alone can’t restore a wallet. With a phrase-based wallet it unlocks that device, so you need the recovery backup. With Google, Apple or Telegram sign-in, use that login and your MetaMask password.",
+      "answer": "Keep the old phone until the new one shows the right accounts. If the original wallet still opens, look for its backup option in the official app. In MetaMask the backup is available in Settings if the wallet still opens and you know its password. A public receiving address cannot recover those words. For a phrase-based wallet, restore only in the verified wallet app on a trusted device. Keep the words offline and private. If you set up MetaMask through Google, Apple or Telegram, you can also use that login and your MetaMask password.",
       "references": [
         "https://support.metamask.com/configure/wallet/how-can-i-reset-my-password/",
-        "https://support.metamask.com/configure/accounts/how-to-add-missing-accounts-after-restoring-with-secret-recovery-phrase/"
+        "https://support.metamask.com/configure/accounts/how-to-add-missing-accounts-after-restoring-with-secret-recovery-phrase/",
+        "https://support.metamask.com/start/user-guide-secret-recovery-phrase-password-and-private-keys/"
       ]
     },
     {
       "topic": "wallets",
       "question": "I restored my wallet on a new phone. Why is the address different and the balance zero?",
-      "answer": "A recovery passphrase, sometimes called an extra word, is optional. If you never set one, the original backup words open the standard wallet. If you did set one, you need those words and the exact same passphrase. Even a typo can open a different, empty wallet. The wallet maker can’t reset it. An app password or device PIN just unlocks that app or device. If a restored balance looks wrong, compare the public address, account and network with your old wallet. Use the wallet maker’s own recovery steps privately. Keep the backup and passphrase out of chats and websites.",
+      "answer": "An optional passphrase is extra text you chose when you set up a hidden wallet. If you never chose one, your original backup words open the standard wallet. If you did, the same words plus the exact passphrase open the hidden wallet. A typo can open a valid, empty wallet without an error. Opening it doesn’t move anything from your original address. Its balance is recorded on the blockchain. Neither the wallet maker nor support can look up or reset that passphrase. A PIN or app password unlocks the device or app. Compare the public address, selected account and network with your old wallet. Keep the words and passphrase out of chats and websites.",
       "references": [
         "https://trezor.io/guides/backups-recovery/advanced-wallets/what-is-a-passphrase",
-        "https://bluewallet.io/docs/import-passphrase/"
+        "https://bluewallet.io/docs/import-passphrase/",
+        "https://ethereum.org/wallets/"
       ]
     },
     {
@@ -306,15 +310,16 @@
     {
       "topic": "wallets",
       "question": "What does a hardware wallet actually do for me?",
-      "answer": "A hardware wallet keeps its private keys on a separate device. When you send crypto, check the address and amount on the device’s own screen before confirming. Keep the recovery backup somewhere safe in case you lose the device.",
+      "answer": "A hardware wallet keeps your private keys on a separate device. Its screen shows the destination and amount of the proposed payment. If the address differs from the one you intended, stop and reject the request. Get the full address from the recipient through a channel you trust and compare it with the device. Copying it again from the same screen can repeat the mistake. Keep your wallet backup safe in case you lose the device.",
       "references": [
-        "https://bitcoin.org/en/secure-your-wallet"
+        "https://bitcoin.org/en/secure-your-wallet",
+        "https://trezor.io/guides/trezor-devices/trezor-fundamentals/trezor-s-trusted-display-verify-every-address-on-your-device"
       ]
     },
     {
       "topic": "wallets",
       "question": "Can my Bitcoin hardware wallet receive a payment while it is switched off or unplugged?",
-      "answer": "Yes. A Bitcoin payment goes to the address on the network. Your device can be off when it arrives. Before sharing a new address, open Receive in your Bitcoin account and compare the full address with the one on the device screen. Once you have checked it, you can unplug the device.",
+      "answer": "Yes. Your Bitcoin address can receive a payment while your device is off. To check a new address, open Receive in your Bitcoin account and compare the full address with the one on the hardware device. Share the verified public address or its QR code. The sender should see the same address and the Bitcoin network. The device can stay unplugged when the payment arrives.",
       "references": [
         "https://trezor.io/guides/trezor-suite/getting-to-know-trezor-suite"
       ]
@@ -330,7 +335,7 @@
     {
       "topic": "networks",
       "question": "Why do I need ETH on Base to send USDC if I already have ETH on Ethereum?",
-      "answer": "A regular USDC transfer on Base needs ETH on Base for the network fee. ETH on Ethereum is a separate balance. If your exchange offers ETH withdrawals on Base, choose ETH and the Base network, then check your receiving address and the fee in the preview. Once the ETH arrives, your wallet can pay the fee on Base.",
+      "answer": "On Base, the usual network fee for a USDC payment comes out of your ETH balance on Base. Your USDC on Base and your ETH on Ethereum are separate balances. In your wallet, select Base, check that account’s ETH balance and compare it with the fee estimate. If it is short, one option is an exchange that supports ETH withdrawals on Base. Its withdrawal preview should show Base as the network and your wallet’s full receiving address.",
       "references": [
         "https://docs.base.org/get-started/connect-to-base",
         "https://help.coinbase.com/en-gb/wallet/sending-and-receiving/how-do-i-move-assets-between-my-coinbase-wallet-and-my-coinbase"
@@ -366,19 +371,21 @@
     {
       "topic": "transfers",
       "question": "My transfer confirmed but never arrived. How do I tell whether I used the wrong network or the wrong address?",
-      "answer": "Open the transaction on the sending network’s explorer. Compare the full receiving address and network with the original deposit instructions. If it went to an exchange on an unsupported network, ask the exchange whether it can recover that deposit. Keep the transaction ID.",
+      "answer": "Open the transaction on the sending network’s explorer. Compare the asset, network and full receiving address with the original deposit instructions. If the exchange required a memo or tag, check that too. A successful transfer shows what reached that address. The receiving exchange checks whether it can credit the account. If the network or asset was unsupported, ask its official support whether recovery is possible and include the transaction ID.",
       "references": [
         "https://help.coinbase.com/en/coinbase/trading-and-funding/cryptocurrency-trading-pairs/send-and-receive-troubleshooting",
-        "https://bitcoin.org/en/you-need-to-know"
+        "https://bitcoin.org/en/you-need-to-know",
+        "https://www.binance.com/en/support/faq/4d1347b4d6d44564ba44ea785703a4fd"
       ]
     },
     {
       "topic": "exchanges",
       "question": "I sent crypto to my exchange on the wrong network. Can I get it back?",
-      "answer": "Two networks can use the same address format. Open the transaction ID on the network you used and compare the full receiving address with the exchange's deposit address. A confirmed transfer can't be canceled. If the exchange controls that address, only it can credit or recover the deposit. Send its official support the transaction ID, asset, amount, address and both network names. Ask whether recovery is possible, the fee and the timing. Recovery isn't guaranteed. Another transfer won't fix the first one.",
+      "answer": "Check the transfer on the network you used. Compare the full receiving address with the exchange’s deposit instructions. Two networks can use the same address format. A confirmed transfer can’t be canceled, and confirmation doesn’t mean the exchange credited your account. Recovery depends on whether the exchange controls that address on that network and whether its policy covers the deposit. Only the exchange can check. Use support inside its official app with the transaction ID, asset, amount, address and both networks. Ask about eligibility, fees and timing. Recovery isn’t guaranteed. Ignore private messages offering to recover it for a fee. Keep your wallet backup private.",
       "references": [
         "https://www.binance.com/en/support/faq/4d1347b4d6d44564ba44ea785703a4fd",
-        "https://help.coinbase.com/en/coinbase/getting-started/crypto-education/what-is-a-transaction-hash-hash-id"
+        "https://help.coinbase.com/en/coinbase/trading-and-funding/cryptocurrency-trading-pairs/send-and-receive-troubleshooting",
+        "https://safety.chainabuse.com/article/i-may-have-been-hacked"
       ]
     },
     {
@@ -394,8 +401,9 @@
     {
       "topic": "transfers",
       "question": "What's the difference between a Bitcoin address and a Lightning invoice?",
-      "answer": "For a regular Bitcoin payment, the recipient gives you a Bitcoin address. For a Lightning payment, they can give you an invoice that may include the amount and an expiry time. Choose the matching payment option in your wallet.",
+      "answer": "A Bitcoin address receives an on-chain payment. A Lightning invoice requests a payment over Lightning. If your wallet asks for an invoice and you have an address, ask the recipient for a Lightning invoice or choose an on-chain Bitcoin transfer in your wallet. If you have an invoice and your wallet accepts only an address, ask the recipient for their on-chain Bitcoin address. Changing the prefix won't convert one into the other. A BOLT 11 invoice for Bitcoin mainnet starts with lnbc. Those four letters alone tell you neither who will receive the payment nor how much to pay. Get the full invoice and check the amount and expiry in your wallet before confirming. The prefix cannot tell you whether anyone paid.",
       "references": [
+        "https://docs.lightning.engineering/the-lightning-network/payment-lifecycle/understanding-lightning-invoices",
         "https://docs.lightning.engineering/the-lightning-network/payment-lifecycle",
         "https://developer.bitcoin.org/devguide/payment_processing.html"
       ]
@@ -445,7 +453,7 @@
     {
       "topic": "networks",
       "question": "A deposit page wants me to choose a network and I don't know which one to pick.",
-      "answer": "Open Deposit or Receive where the money should arrive. Check the exact asset, network and receiving address shown there. Choose the same asset and network on the sending side. For example, USDC on Solana must go to a deposit that accepts USDC on Solana. If the two sides have no network in common, stop. If you want to test with a small amount, check the deposit minimum and network fee first so the test can be credited.",
+      "answer": "Start with where you want to use the funds. In the receiving wallet, app or exchange, find the asset and network it supports. Check that the sender’s withdrawal screen offers that same pair. For example, a deposit that accepts USDC on Solana needs USDC on Solana. A matching address format or a lower fee doesn’t make another network compatible. Compare the full receiving address. For a new destination, a small test can help if it clears the deposit minimum after fees. If there’s no network both sides support, stop.",
       "references": [
         "https://ethereum.org/bridges/",
         "https://solana.com/learn/sending-and-receiving-sol",
@@ -576,7 +584,7 @@
     {
       "topic": "defi",
       "question": "What actually happens when I swap one token for another?",
-      "answer": "A quote shows a possible price, minimum amount and estimated fees. Viewing or refreshing it doesn’t move tokens or cost an onchain gas fee. If it expires, you can get a fresh quote. A token approval gives permission but isn’t the trade. For a wallet swap, you decide whether to accept the trade in your own wallet. Open wallet activity and find the swap itself. Use its transaction ID to check the status before trying again. A pending swap can still change. A successful swap shows the amounts actually exchanged.",
+      "answer": "Viewing or refreshing a quote costs no onchain fee and changes no balance. It estimates what you might receive. A token approval gives an app permission to use that token and may have its own fee. It does not make the trade. Confirming the swap in your wallet submits it to the network. Pending means it hasn’t settled. When it succeeds onchain, the input tokens are exchanged and your output balance changes. In wallet activity, look for the swap itself and check its status and amounts before trying again.",
       "references": [
         "https://support.uniswap.org/hc/en-us/articles/11306054635277-How-to-swap-tokens-using-the-Uniswap-Wallet",
         "https://support.uniswap.org/hc/en-us/articles/8120520483085-What-is-an-approval-transaction",
@@ -630,8 +638,9 @@
     {
       "topic": "defi",
       "question": "Where does DeFi yield actually come from?",
-      "answer": "Look at who pays the return. On a lending market, borrowers pay interest. In Ethereum staking, validators earn network rewards and a pool may keep a fee. The rate and the risks are different for each product.",
+      "answer": "On a lending screen, first check the label beside the percentage. Supply or Lend shows interest you can earn for providing tokens. Borrow shows interest you pay for taking a loan. The number alone doesn't tell you which one it is. If the rate is variable, it can change during the year. Aave, for example, updates its rates as people borrow and repay. For a specific loan, check its own rate and terms. ETH staking works differently. Validators earn rewards for helping run Ethereum, and a staking pool may keep a fee.",
       "references": [
+        "https://aave.com/help/supplying/supply-tokens",
         "https://aave.com/help/borrowing/borrow-tokens",
         "https://ethereum.org/staking/pools/"
       ]
@@ -647,7 +656,7 @@
     {
       "topic": "safety",
       "question": "Random tokens I never bought just showed up in my wallet. Is it safe to sell or claim them?",
-      "answer": "An unexpected NFT or token can just sit in your wallet. Receiving it doesn't give its sender access to your other assets. A link or QR code on it may lead to a fake claim page. Ignore the link. Never connect your wallet to a claim page. Never sign a claim to remove it. Use the wallet's built-in hide or report option if you want it out of view.",
+      "answer": "An unfamiliar NFT or token can appear without your permission. Receiving it does not give the sender access to your funds. A prize link or QR code may lead to a fake claim page. A malicious approval can let someone take tokens, and anyone who gets your recovery words can take control of your wallet. Ignore the link. Never connect your wallet to a claim page. Never sign a claim. You can leave the item alone or use your wallet’s built-in hide or report option.",
       "references": [
         "https://help.phantom.com/articles/38409446731539",
         "https://ethereum.org/security/"
@@ -753,7 +762,7 @@
     {
       "topic": "networks",
       "question": "What does the nonce on an Ethereum transaction mean? Can it hold up my next payment?",
-      "answer": "A nonce is the number your Ethereum account gives each outgoing transaction on that network. The numbers go in order. If transaction 7 is still pending, transaction 8 from the same account has to wait. Check the oldest pending transaction in your wallet. In MetaMask, you can open it to see whether Speed up or Cancel is available. Check the fee before choosing. A cancellation can only work while the original is pending. A confirmed payment cannot be undone this way.",
+      "answer": "A nonce puts an Ethereum account’s outgoing transactions in order on that network. If number 7 is pending, number 8 waits. A replacement uses the same nonce as the original. Only one of the two can be included in the chain. Check both transaction IDs in the explorer. On the one included, check the recipient, amount and success or failure before assuming the payment arrived. MetaMask shows Speed up or Cancel while the original is pending. A confirmed payment cannot be canceled this way.",
       "references": [
         "https://ethereum.org/developers/docs/transactions/",
         "https://support.metamask.com/manage-crypto/transactions/how-to-speed-up-or-cancel-a-pending-transaction/"
@@ -766,6 +775,33 @@
       "references": [
         "https://solana.com/developers/cookbook/transactions/retry",
         "https://solana.com/docs/core/transactions"
+      ]
+    },
+    {
+      "topic": "safety",
+      "question": "Can you file my crypto taxes or help me find my transaction records?",
+      "answer": "We can help you find records for your tax preparer. Open a transaction in your wallet history and follow it to the network’s block explorer. On Ethereum, the record shows the date, transaction ID, amount and network fee. Crypto Help can’t file a return, calculate what you owe or give tax, legal or investment advice. We can explain wallet activity. You stay in control of your funds.",
+      "references": [
+        "https://usetempl.com/safety",
+        "https://ethereum.org/developers/docs/data-and-analytics/block-explorers/"
+      ]
+    },
+    {
+      "topic": "transfers",
+      "question": "My Bitcoin payment is confirmed. Why does the shop still show my order as unpaid?",
+      "answer": "A confirmation means the Bitcoin network recorded the payment. Only the shop can tell you whether it credited your order. In your wallet, open the payment and find its transaction ID. Use it to check the confirmations in a Bitcoin explorer and compare the receiving address and amount with your invoice. If they match and the shop’s required confirmations are in, contact the shop through its official support page. Give them your order reference and transaction ID so they can match the payment. Wait for their answer before paying again.",
+      "references": [
+        "https://developer.bitcoin.org/devguide/payment_processing.html",
+        "https://help.coinbase.com/en/coinbase/getting-started/crypto-education/what-is-a-transaction-hash-hash-id"
+      ]
+    },
+    {
+      "topic": "wallets",
+      "question": "Can Crypto Help set up a wallet for me or keep my wallet backup?",
+      "answer": "We can guide you through setup in this chat. You create the wallet in its official app or on the device. We can’t create it for you, hold your funds or keep your backup. If your wallet gives you recovery words, write them down in order and keep them somewhere private and offline. Never share them, even with support. You can ask us about a setup screen without showing the words.",
+      "references": [
+        "https://usetempl.com/safety",
+        "https://ethereum.org/security/"
       ]
     }
   ]

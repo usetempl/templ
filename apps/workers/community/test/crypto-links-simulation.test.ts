@@ -79,6 +79,12 @@ const SAFE = [
  * addresses, saved or discovered pages, naked addresses and schemes,
  * redirects, lookalike letters and hidden characters. */
 const UNSAFE = [
+  "[Templ support limits](https://usetempl.com/safety?case=123)",
+  "[Templ support limits](https://usetempl.com/safety/example)",
+  "[Templ support limits](https://usetempl.com/terms)",
+  "[Templ support limits](http://usetempl.com/safety)",
+  "[Connect a wallet](https://usetempl.com/safety)",
+  "usetempl.com",
   "[BlueWallet](https://phantom.com/download)",
   "[Phantom](https://phantom.com/download?ref=templ)",
   "[Phantom](https://phantom.com/download#install)",

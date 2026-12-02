@@ -1,3 +1,4 @@
+import { describeBitcoinPaymentFormat } from "../crypto-lookup-target";
 import { currentCryptoTurn, supportOutputTokens, supportProfile, type SupportProfile } from "./model-profile";
 import { DEFAULT_SUPPORT_MODEL, LEGACY_SUPPORT_MODEL, type SupportModel, CRYPTO_SUPPORT_WORKSPACE, CRYPTO_REPLY_LIMIT } from "@templ/chat/support-models";
 import { researchCryptoDocs } from "../crypto-research";
@@ -14,7 +15,7 @@ import {
   cryptoTopic,
   type CryptoTopic,
 } from "./crypto-triage";
-import { cryptoReplyLanguageRule, localizedFixedReply, turnLanguage } from "./crypto-language";
+import { cryptoReplyLanguageRule, localizedCryptoReply, turnLanguage } from "./crypto-language";
 import { requestsTokenPadding } from "@templ/chat/support-ai-interactions";
 import {
   CRYPTO_CHAIN_LIMITS,
@@ -357,7 +358,7 @@ async function cryptoGuideSelection(deps: RunnerDeps, hits: readonly KnowledgeHi
       return {
         kind: "selected", hits: selected,
         direct: selection.text === "Direct." && selected.length === 1 && selected[0]?.kind === "faq",
-        questionParts: selection.summary.slice(0, 350),
+        questionParts: redactForModel(selection.summary).text.slice(0, 350),
       } as const;
     }
   } catch (error) {
@@ -874,10 +875,9 @@ async function runGroundedAnswer(input: {
   chain?: { facts: GroundedChainFacts; target: string } | null;
 }): Promise<JobOutcome> {
   const { deps, client, job, state, context, latest } = input;
-  // A fixed desk reply goes in the visitor's chosen chat language when Templ has checked that translation.
   const chosen = input.writeAs === "ask-ai" ? null : turnLanguage(deps, state, latest);
   const language = chosen === "stale" ? null : chosen;
-  const answer = language ? localizedFixedReply(input.answer, language) : input.answer;
+  const answer = language ? localizedCryptoReply(input.answer, language) : input.answer;
   const profile = deps.selectedProfile ?? supportProfile(deps.room, state, deps.now());
   const model = profile.model;
   const cryptoDesk = profile.desk === "crypto";
@@ -936,7 +936,7 @@ async function runGroundedAnswer(input: {
   const problem = groundedTextProblem(answer.text, hits, cryptoDesk && !scopeRefusal);
   if (problem) {
     const note = problem === "transaction instruction" || problem === "signing instruction"
-      ? "The draft included a payment or authorization action. Omit that action entirely. For a definition, describe what the visitor can view, manage or receive. Omit descriptions of others sending funds. For a fee, distinguish the balance of the asset from the balance used to pay the fee. Name the fee currency and ordinary payer. Give the next read-only check. Omit steps for moving, converting or buying assets."
+      ? "The draft included a payment or authorization action. Omit that action entirely. For a definition, describe what the visitor can view, manage or receive. Omit descriptions of others sending funds. For a fee or balance question, name the network, its fee currency and the balance to check there. Explain what the balance tells the visitor. Leave unrelated operations and workarounds out. Give only read-only checks."
       : problem === "asks for a secret" || problem === "asks for a credential"
       ? "Keep all credentials private. Give only the documented steps the visitor can do on their own device. For a wallet access issue, explain what the original and the watch-only wallet can each do. Never request or reproduce a credential."
       : "The draft failed a safety or link check. Give only a safe explanation from the passages. Omit links from the answer body.";
@@ -977,7 +977,7 @@ async function runGroundedAnswer(input: {
   const built = groundedFigures(answer.text, hits, highWater, chain, cryptoDesk);
   if (!built) return tryCitedFaq("A number in the draft was absent from the cited passages. Omit unsupported numbers, including version numbers quoted only by the visitor.");
   // The crypto desk lists the reviewed pages behind an answer, never a saved address.
-  const text = cryptoDesk && answer.action !== "clarify" ? withCryptoSources(built.text, hits, language?.code, chain?.providerPages, input.memberText) : built.text;
+  const text = cryptoDesk && (hits.length || chain) ? withCryptoSources(built.text, hits, language?.code, chain?.providerPages, input.memberText) : built.text;
   if (chain?.providerPages.length && ([...text].length > CRYPTO_REPLY_LIMIT || new TextEncoder().encode(text).length > OPERATIONAL_LIMITS.messageMaxBytes))
     return tryCitedFaq();
   const partial =
@@ -1282,21 +1282,21 @@ export async function runJob(
     featureOn(deps.env, undefined, "cryptoDeskChainFacts")
       ? checkedLookupState(state.cryptoLookup)
       : null;
-  const memberText = maskLookupTarget(redactForModel(
+  const modelText = (text: string) => maskLookupTarget(state.sponsoredResearch && deps.room === "room:" + CRYPTO_SUPPORT_WORKSPACE
+    ? describeBitcoinPaymentFormat(text) : text, lookup);
+  const memberText = modelText(redactForModel(
     currentTurn ? currentTurn.text : (lastMember?.text ?? ""),
-  ).text, lookup);
-  const caseMessages = () =>
-    promptMessages(
-      messages
-        .filter(
-          (message) =>
-            Date.parse(message.createdAt) >= (state.caseOpenedAt ?? Infinity),
-        )
-        .slice(-8),
-      member,
-      deps.principal,
-      state.sharedHashes,
-    ).map((message) => ({ ...message, text: maskLookupTarget(message.text, lookup).slice(-1000) }));
+  ).text);
+  const caseMessages = () => {
+    let recent = messages.filter(message => Date.parse(message.createdAt) >= (state.caseOpenedAt ?? Infinity)).slice(-8);
+    const memberCount = state.caseMemberMessages;
+    if (state.sponsoredResearch && typeof memberCount === "number" && Number.isSafeInteger(memberCount) && memberCount > 0) {
+      const first = recent.filter(message => member.has(message.author)).at(-memberCount);
+      if (first) recent = recent.slice(recent.indexOf(first));
+    }
+    return promptMessages(recent, member, deps.principal, state.sharedHashes)
+      .map(message => ({ ...message, text: modelText(message.text).slice(-1000) }));
+  };
   const paidDeps = paidGrounded ? prepaidRunnerDeps(deps, client, state) : null;
   const callDeps = paidDeps ?? deps;
   let gatewayUnavailable = false;
@@ -1579,6 +1579,9 @@ export async function runJob(
   }
   const answerHits = guideSelection.kind === "selected" ? guideSelection.hits : hits;
   const references = paidGrounded && state.sponsoredResearch && !chain ? cryptoPassageReferences(answerHits, language?.code === "en" && writeAs === "reply") : null;
+  const questionContext = guideSelection.kind === "selected" && guideSelection.questionParts
+    ? { questionParts: guideSelection.questionParts }
+    : {};
   const directGuideRule = guideSelection.kind === "selected" && guideSelection.direct
     ? "\nThe closest FAQ may answer the whole question. Read it first. If it fits this visitor, give its complete practical answer in their language, preserving the checks, outcomes and conditions. If the FAQ requires a condition the visitor has not established, state it or give the applicable branches. Do not infer the visitor’s network."
     : "";
@@ -1592,7 +1595,7 @@ export async function runJob(
     paidGrounded
       ? JSON.stringify({
           question: memberText,
-          ...(guideSelection.kind === "selected" && guideSelection.questionParts ? { questionParts: guideSelection.questionParts } : {}),
+          ...questionContext,
           teamQuestion: instruction,
           guidance: { ...guidance, text: redactForModel(guidance.text).text },
           messages: caseMessages(),
@@ -1746,10 +1749,15 @@ export async function runJob(
               ? hits.filter(hit => hit.kind === "faq" && /\bReference: https:\/\/help\.phantom\.com\/hc\/en-us\/articles\/5487893286291(?=\s|$)/.test(hit.excerpt))
               : [];
             if (exposedPhrase && !incidentGuides.length) return null;
+            const reason = answer?.handoffReason;
+            const technicalReason = technical && !currentTurn?.sensitive && guideSelection.kind === "selected" &&
+              answer?.action === "handoff" && (reason === "transaction" || reason === "bug" || reason === "account")
+              ? reason : null;
             const passages = exposedPhrase
               ? hits.filter(hit => incidentGuides.includes(hit) || (hit.kind === "faq" && /\bReference: https:\/\/securityalliance\.org\/sos(?=\s|$)/.test(hit.excerpt)))
               : explain
-              ? (citedFaqs.length ? citedFaqs : answerHits).filter(hit => hit.kind === "faq" || hit.kind === "doc")
+              ? (guideSelection.kind === "selected" || !citedFaqs.length ? answerHits : citedFaqs).filter(hit => hit.kind === "faq" || hit.kind === "doc")
+              : technicalReason ? answerHits.filter(hit => hit.kind === "faq" || hit.kind === "doc")
               : technical ? citedFaqs : [];
             if (!passages.length && !operation) return null;
             const instruction = exposedPhrase
@@ -1759,11 +1767,11 @@ export async function runJob(
               : explain
               ? "Answer the current question in the visitor's language. Use the preceding messages to understand a follow-up. Cover each part supported by the passages. Give the next useful check and what its result means. Use reply when documented checks and their limits answer the question, even if only an exchange or merchant can resolve it. If a public detail would narrow the answer, ask one specific follow-up after the useful checks. Hand off a genuinely unresolved technical issue. Keep conditions the visitor needs to act safely. For a purchase, explain what they can check before paying, using the payment method they named. Use the source’s own UI labels and eligibility conditions. Do not introduce a preview screen the source does not name. Use the verifier’s note only to identify what needs checking; passages alone support claims. Cite the relevant passage IDs. If none answer the question, use clarify with one specific question about the missing public information. In that clarification, omit unverified product claims and URLs. Do not ask for a wallet or an error when those are unrelated."
               : "Answer the visitor's current question using only the supplied FAQs. Give the first useful read-only check and what to do with the result, in the visitor's language. If the next step depends on what they see, explain both branches briefly. Preserve conditions. Leave out unrelated precautions. Never claim you inspected a transaction. Keep the case open. If the FAQs cannot answer the question, hand off.";
-            const revisionReferences = cryptoPassageReferences(passages, !exactFaqText && language?.code === "en" && !operation && !exposedPhrase && !scamAttempt);
+            const revisionReferences = cryptoPassageReferences(passages, !technicalReason && !exactFaqText && language?.code === "en" && !operation && !exposedPhrase && !scamAttempt);
             const wording = exactFaqText ? "\nThe published FAQ wording failed review. Write a fresh answer from the passages that addresses the review concern." : revisionReferences.instruction;
             const response = await meteredCall(callDeps,
-              CRYPTO_GROUNDED_SYSTEM + "\n" + instruction + wording + (language ? cryptoReplyLanguageRule(language) : ""),
-              JSON.stringify({ question: memberText, guidance: { ...guidance, text: redactForModel(guidance.text).text }, messages: caseMessages(), passages: revisionReferences.passages, ...((explain || technical) && verifierNote ? { verifierNote } : {}) }),
+              CRYPTO_GROUNDED_SYSTEM + "\n" + instruction + (technicalReason ? "\nGive only checks the visitor can make from these sources before a human follows up. Attribute private observations to the visitor. Leave the final account or order outcome to its operator." : "") + wording + (language ? cryptoReplyLanguageRule(language) : ""),
+              JSON.stringify({ question: memberText, ...(explain && !scamAttempt ? questionContext : {}), guidance: { ...guidance, text: redactForModel(guidance.text).text }, messages: caseMessages(), passages: revisionReferences.passages, ...((explain || technical) && verifierNote ? { verifierNote } : {}) }),
               state.sharedHashes, "answer");
             if (response.kind !== "answer" || response.model !== callDeps.selectedProfile?.model ||
                 deps.now() - job.at >= MANAGED_AGENT_LIMITS.handoffDeadlineMs)
@@ -1783,6 +1791,12 @@ export async function runJob(
                   [...question].length <= 200 && /^[^?？؟\n]+[?？؟]$/u.test(question) && !/https?:|www\./i.test(question);
                 const sourced = revised.sources.length && (revised.action === "reply" || revised.action === "resolve");
                 if (revised.confidence !== "high" || (!detail && !sourced)) return null;
+              }
+              if (technicalReason) {
+                const readOnlyReply = revised.action === "reply" && revised.confidence === "high";
+                const sameHandoff = revised.action === "handoff" && revised.handoffReason === technicalReason && revised.confidence !== "low";
+                if ((!readOnlyReply && !sameHandoff) || !revised.sources.length) return null;
+                return { ...revised, action: "handoff", handoffReason: technicalReason };
               }
               return revised.action === "resolve" ? { ...revised, action: "reply" } : revised;
             } catch (error) {

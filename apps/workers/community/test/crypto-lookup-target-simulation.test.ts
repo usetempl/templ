@@ -2,12 +2,26 @@ import { expect } from "vitest";
 import { base58Encode } from "@templ/chat/solana";
 import { simulate } from "@templ/chat/simulation.test.helpers";
 import { CRYPTO_SUPPORT_WORKSPACE } from "@templ/chat/support-models";
-import { cryptoCaseWallets, resolveCryptoLookup } from "../src/crypto-lookup-target";
+import { cryptoCaseWallets, describeBitcoinPaymentFormat, resolveCryptoLookup } from "../src/crypto-lookup-target";
 import type { TeamConversationRecord } from "../src/team-conversations";
 import vectors from "./fixtures/bitcoin-bip322-vectors.json";
 
 simulate("uses the public address in the message or a current proof shared in this conversation", random => {
   const address = "0x" + random.text("abcdef0123456789", 40);
+  const onchain = vectors[0]!.address;
+  for (const q of random.shuffle([
+    "Is " + onchain + " the same format as a Lightning invoice?",
+    "L'adresse " + onchain + " va dans le même champ que la facture Lightning ?",
+    onchain + " はライトニングの請求書と同じ形式ですか？",
+  ])) {
+    expect(resolveCryptoLookup(q, [])).toEqual({ kind: "none" });
+    expect(describeBitcoinPaymentFormat(q)).toContain("[Bitcoin mainnet receiving address for an on-chain payment]");
+    expect(describeBitcoinPaymentFormat(q)).not.toContain(onchain);
+  }
+  for (const q of [onchain, "A shop supports Lightning too. Was the payment received at the same address " + onchain + "?"]) {
+    expect(resolveCryptoLookup(q, [])).toMatchObject({ kind: "lookup", chain: "bitcoin", value: onchain });
+    expect(describeBitcoinPaymentFormat(q)).toBe(q);
+  }
   const other = "0x" + random.text("0123456789abcdef", 40);
   const bitcoin = random.pick(vectors.filter(vector => vector.accept)).address;
   const solana = "11111111111111111111111111111111";

@@ -61,6 +61,19 @@ function bitcoinAddress(value: string): string | null {
   return decodeAddress(canonical)?.network === "mainnet" ? canonical : null;
 }
 
+const lightning = /lightning|ライトニング|闪电|閃電|라이트닝|لایتنینگ|لايتنينغ/iu;
+const comparePaymentMethods = /\b(?:same|different|difference|instead|compatible|format|field|box|mesm[oa]s?|mism[oa]s?|diferen[çc]a|diferencia|m[eê]me|champ|format[oa]?|identisch|unterschied)\b|同じ|違い|形式|相同|区别|區別|같은|형식/iu;
+const paymentStatus = /\b(?:balance|paid|pending|confirmed|arrived|received|history|transactions?|saldo|pendente|pendiente|pagou|confirmad[oa]|recibid[oa]|solde|reçu|historique|guthaben|eingegangen)\b|残高|履歴|入金|着金|餘額|余额|到账|到帳|거래내역/iu;
+
+// A format comparison can use a checksum locally. Keep the full address out
+// of the model prompt and avoid sending it to an activity provider.
+export function describeBitcoinPaymentFormat(text: string): string {
+  if (!lightning.test(text) || !comparePaymentMethods.test(text) || paymentStatus.test(text) ||
+      asksToReadActivity.test(text) || newestTransactionRequest.test(text) || /:\/\//u.test(text)) return text;
+  return text.replace(/(?<![A-Za-z0-9])(?:bc1[a-z0-9]{8,86}|[13][1-9A-HJ-NP-Za-km-z]{25,34})(?![A-Za-z0-9])/giu,
+    value => bitcoinAddress(value) ? "[Bitcoin mainnet receiving address for an on-chain payment]" : value);
+}
+
 function addressTarget(value: string): Target | undefined {
   if (ethereumAddress.test(value)) {
     const body = value.slice(2);
@@ -99,7 +112,7 @@ function explorerTarget(raw: string): Target | undefined {
 }
 
 export function resolveCryptoLookup(text: string, verified: readonly CryptoWalletRef[], previousQuestion?: string): CryptoLookupSelection {
-  if (!text || text.length > 8192 || noLookup.test(text)) return { kind: "none" };
+  if (!text || text.length > 8192 || noLookup.test(text) || describeBitcoinPaymentFormat(text) !== text) return { kind: "none" };
   const targets = new Map<string, Target>();
   let explorer = false, ambiguousId = false, unsupportedLink = false, invalidAddress = false;
   const add = (target: Target) => targets.set(target.chain + "/" + target.value, target);

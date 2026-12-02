@@ -34,6 +34,7 @@
   "Borrowing on Aave": "Empréstimos na Aave",
   "How Bitcoin works": "Como funciona o Bitcoin",
   "Lightning payment lifecycle": "Etapas de um pagamento na rede Lightning",
+  "Read a Lightning invoice": "Como ler uma fatura da rede Lightning",
   "Ethereum bridges": "Pontes entre redes no Ethereum",
   "Ethereum block explorers": "Exploradores de blocos do Ethereum",
   "How Ethereum gas works": "Como funciona o gas do Ethereum",
@@ -87,6 +88,7 @@
   "OP Mainnet public RPC": "RPC público da OP Mainnet",
   "Solana public RPC": "RPC público da Solana",
   "Receive with a Trezor hardware wallet": "Como receber bitcoin na Trezor",
+  "Check addresses on a hardware wallet": "Como verificar um endereço na carteira física",
   "Coinbase transfers on Base": "Transferências na rede Base pela Coinbase",
   "Trezor wallet passphrases": "Senha adicional da carteira Trezor",
   "BlueWallet recovery passphrase": "Senha adicional de recuperação da BlueWallet",
@@ -101,5 +103,6 @@
   "Ethereum transaction numbers": "Numeração das transações na Ethereum",
   "Pending transactions in MetaMask": "Transações pendentes na MetaMask",
   "Bitcoin fee changes in Trezor Suite": "Como ajustar a taxa do Bitcoin no Trezor Suite",
-  "Retrying a Solana transaction": "Quando tentar uma transação de novo na Solana"
+  "Retrying a Solana transaction": "Quando tentar uma transação de novo na Solana",
+  "Templ support limits": "O que o suporte da Templ pode fazer"
 }

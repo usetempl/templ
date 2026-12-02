@@ -631,7 +631,7 @@ export async function selectKnowledgeContext(
   const version = await contextVersion(uploadsAllowed, snapshot.sources);
   const chosen = new Map<string, { source: string; seq: number; hit: KnowledgeContextPage["hits"][number] }>();
   let bytes = 2;
-  const take = (candidates: Record<string, unknown>[], limit: number) => {
+  const take = (candidates: Record<string, unknown>[], limit: number, firstOnly = false) => {
     for (const row of candidates) {
       if (chosen.has(String(row.chunk_id))) continue;
       const hit = contextHit(row);
@@ -640,15 +640,16 @@ export async function selectKnowledgeContext(
       if (bytes + size > limit) continue;
       bytes += size;
       chosen.set(String(row.chunk_id), { source: String(row.id), seq: Number(row.chunk_seq), hit });
+      if (firstOnly) break;
     }
   };
+  const ranked = [...snapshot.matched, ...snapshot.spread];
   if (args.preferFaqs) {
-    // A translated question can share no search terms with the desk’s short FAQs.
-    // Keep complete FAQs alongside space for matching long-form documentation.
-    const docsReserve = Math.min(8 * 1024, Math.floor(args.maxBytes / 3));
-    take([...snapshot.matched.filter(row => row.kind === "faq"), ...snapshot.faqs], args.maxBytes - docsReserve);
+    const manualBudget = Math.min(8 * 1024, Math.floor(args.maxBytes / 3));
+    take(ranked.filter(row => row.kind === "doc"), manualBudget, true);
+    take([...snapshot.matched.filter(row => row.kind === "faq"), ...snapshot.faqs], args.maxBytes);
   }
-  take([...snapshot.matched, ...snapshot.spread], args.maxBytes);
+  take(ranked, args.maxBytes);
   const hits = [...chosen.values()]
     .sort((a, b) => a.source < b.source ? -1 : a.source > b.source ? 1 : a.seq - b.seq)
     .map(({ hit }) => hit);
