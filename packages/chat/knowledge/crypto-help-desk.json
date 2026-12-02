@@ -560,7 +560,7 @@
     {
       "topic": "exchanges",
       "question": "What should I check before buying crypto with my card or bank account?",
-      "answer": "Before confirming, check how much money you’ll pay, how much crypto you’ll get and any fees. If you plan to send it to your own wallet right away, check when the exchange will let you withdraw it.",
+      "answer": "Check the total price, the fees and how much crypto you’ll receive. If you want to keep it in your own wallet, also check when withdrawals will be available. Some payment methods have a waiting period.",
       "references": [
         "https://help.coinbase.com/en/coinbase/trading-and-funding/pricing-and-fees/fees",
         "https://help.coinbase.com/en/coinbase/trading-and-funding/sending-or-receiving-cryptocurrency/available-balance-faq"
@@ -569,7 +569,7 @@
     {
       "topic": "exchanges",
       "question": "I just bought crypto on an exchange but it won't let me send it to my wallet.",
-      "answer": "A recent deposit may let you buy crypto before you can send it elsewhere. On Coinbase, check the availability date in the confirmation email for the deposit or purchase. If that date has passed, contact support from inside your account.",
+      "answer": "A cash deposit can be available for trading while withdrawals are still on hold. If you use Coinbase, the confirmation email for the deposit or purchase gives the expected availability date. Check your available balance. If the date has passed and the hold is still there, contact support from inside your account.",
       "references": [
         "https://help.coinbase.com/en/coinbase/trading-and-funding/sending-or-receiving-cryptocurrency/available-balance-faq"
       ]
@@ -754,7 +754,7 @@
     {
       "topic": "networks",
       "question": "When I close an empty Solana token account, do I get the rent and the network fee back?",
-      "answer": "Creating a token account puts some SOL in that account to cover storage. People often call this rent. If the token balance is zero, the account's owner or close authority can close it and send its remaining SOL to the chosen receiving address. The network fee paid for processing the transaction has already been spent. Closing the token account is a new transaction and can cost a separate fee.",
+      "answer": "For an empty token account, the SOL set aside for storage is refundable. When the account closes, its remaining SOL goes to the destination chosen by the owner or the person allowed to close it. The original network fee is already spent. Closing the account is a separate transaction with its own fee.",
       "references": [
         "https://solana.com/developers/docs/tokens/basics/close-account",
         "https://solana.com/developers/docs/core/fees"

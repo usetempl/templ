@@ -16,6 +16,7 @@ export const CRYPTO_READ_NOTES = Object.freeze({
   "history-partial":
     "This is not the full history. Older activity may exist.",
   "items-capped": "Some inputs, outputs or transfers are not listed.",
+  "solana-token-data-incomplete": "The transaction record is missing token balance or owner details. It cannot establish all token changes.",
   "unreviewed-token":
     "Some tokens are not on Templ's reviewed list. Their names are not shown. On Ethereum their amounts are in raw units. A token can copy a real token's name.",
   "zero-value-token-transfer":

@@ -122,6 +122,12 @@ function txFacts(tx: TxFacts): Facts {
   };
 }
 
+const solanaChangeIssues = {
+  incomplete: "providers returned different balance details, including incomplete token records",
+  conflict: "providers reported different balance changes",
+  unavailable: "balance details unavailable",
+} as const;
+
 function activityFacts(activity: Activity): Facts {
   if (activity.chain === "bitcoin")
     return {
@@ -160,11 +166,12 @@ function activityFacts(activity: Activity): Facts {
           item.change.feePaid ? `this wallet paid the ${item.change.feeLamports} lamport fee` : "another account paid the fee",
           ...(item.change.seenBy.length === 1 ? ["one source checked the balance change"] : []),
         ].join(", ")
-        : "change not read"}`)),
+        : item.changeIssue ? solanaChangeIssues[item.changeIssue] : "change not read"}`)),
   };
 }
 
 function reading(read: Read, { core, items }: Facts): Extract<CryptoChainReading, { ok: true }> {
+  const unconfirmedBalanceDetails = "activity" in read && read.activity?.chain === "solana" && read.activity.items.some(item => item.changeIssue);
   const partialHistory = "activity" in read && !!read.activity && read.agreement === "single" && read.sources.length === 1;
   return {
     ok: true,
@@ -173,7 +180,8 @@ function reading(read: Read, { core, items }: Facts): Extract<CryptoChainReading
       .map(source => source.provider),
     facts: [
       ...core,
-      ...fact("Sources", read.agreement === "agreed" ? "two independent providers agreed" :
+      ...fact("Sources", read.agreement === "agreed"
+        ? (unconfirmedBalanceDetails ? "two independent providers agreed on the history entries" : "two independent providers agreed") :
         read.agreement === "conflict" ? "the providers disagree" : "only one provider confirmed these details"),
       ...read.notes.flatMap((note) => fact("Note", CRYPTO_READ_NOTES[note])),
       ...items,

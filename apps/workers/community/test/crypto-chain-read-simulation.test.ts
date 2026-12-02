@@ -1335,12 +1335,99 @@ simulate("reads the benchmark confirmed Solana v1 failure as fee paid and transf
   const moved = { ...txJson, meta: { ...txJson.meta, postBalances: [post[0] - 1, post[1] + 1, ...post.slice(2)] } };
   expect(await readCryptoTransaction({ chain: "solana", signature: r.signature }, deps(network(solanaVersionedRoute(moved, commitments)).fetch)))
     .toMatchObject({ result: { found: true, tx: { state: "failed", onlyFeeCharged: false } } });
+  const partial = { ...txJson, meta: { ...txJson.meta, postTokenBalances: undefined } };
+  expect(await readCryptoTransaction({ chain: "solana", signature: r.signature }, deps(network(solanaVersionedRoute(partial, commitments)).fetch)))
+    .toMatchObject({ result: { found: true, tx: { feeLamports: "5000", onlyFeeCharged: null, tokenChangesIncomplete: true } } });
+  const large = Number.MAX_SAFE_INTEGER + 1;
+  const rounded = { ...txJson, meta: { ...txJson.meta, preBalances: [pre[0], large, ...pre.slice(2)], postBalances: [post[0], large, ...post.slice(2)] } };
+  expect(await readCryptoTransaction({ chain: "solana", signature: r.signature }, deps(network(solanaVersionedRoute(rounded, commitments)).fetch)))
+    .toMatchObject({ result: { found: true, tx: { onlyFeeCharged: false, omittedChanges: 1 } } });
   // A version past the parser's cap is no answer, never a guess.
   const future = { ...txJson, version: 2 };
   const refused = network((call) => call.rpc!.method === "getTransaction" ? rpcReply(call, future) : solanaVersionedRoute(future, commitments)(call));
   expect(await readCryptoTransaction({ chain: "solana", signature: r.signature }, deps(refused.fetch)))
     .toMatchObject({ agreement: "unavailable", result: null });
 });
+
+simulate("distinguishes missing Solana token records from recorded empty balances", async draw => {
+  const fx = solanaFixture(draw, 1_000_000n);
+  const commitments = { "solana-foundation": "confirmed", "publicnode-solana": "finalized" } as const;
+  for (const mode of draw.shuffle(["complete", "no-before", "no-after", "neither", "no-owner", "created"] as const)) {
+    const meta = structuredClone(fx.txJson.meta);
+    const record: Record<string, unknown> = { ...meta };
+    if (mode === "no-before" || mode === "neither") delete record.preTokenBalances;
+    if (mode === "no-after" || mode === "neither") delete record.postTokenBalances;
+    if (mode === "no-owner") Reflect.deleteProperty(meta.preTokenBalances[1], "owner");
+    if (mode === "created") record.preTokenBalances = meta.preTokenBalances.slice(0, 1);
+    const transaction = { ...fx.txJson, meta: record };
+    const entry = { signature: fx.signature, slot: fx.slot, err: null, confirmationStatus: "confirmed" };
+    const standard = solanaRoute(fx, { "solana-foundation": "ok", "publicnode-solana": "ok" },
+      commitments, { "solana-foundation": 0, "publicnode-solana": 0 });
+    const net = network(call => {
+      const { method, params } = call.rpc!;
+      if (method === "getTransaction") return rpcReply(call, transaction);
+      if (method === "getSignaturesForAddress") return rpcReply(call, params[0] === fx.recipient ? [entry] : []);
+      return standard(call);
+    });
+    const tx = await readCryptoTransaction({ chain: "solana", signature: fx.signature }, deps(net.fetch));
+    if (tx.kind !== "read" || tx.chain !== "solana" || !tx.result?.found) throw new Error("Missing synthetic transaction");
+    expect(tx.result.tx.feeLamports).toBe(String(fx.fee));
+    const amountUnknown = mode === "no-before" || mode === "no-after" || mode === "neither";
+    expect(tx.notes.includes("solana-token-data-incomplete")).toBe(amountUnknown);
+    expect(tx.result.tx.tokenChanges.length).toBe(amountUnknown ? 0 : 2);
+    if (mode === "no-owner")
+      expect(tx.result.tx.tokenChanges.find(row => row.account === fx.accounts[3])?.owner).toBeNull();
+    const history = await readCryptoAddressActivity({ chain: "solana", address: fx.recipient }, deps(net.fetch));
+    if (history.kind !== "read" || history.chain !== "solana" || !history.activity) throw new Error("Missing synthetic history");
+    const change = history.activity.items[0]?.change;
+    expect(change).toBeTruthy();
+    const walletAmountUnknown = amountUnknown || mode === "no-owner";
+    expect(history.notes.includes("solana-token-data-incomplete")).toBe(walletAmountUnknown);
+    if (walletAmountUnknown) expect(change!.tokens).toEqual([]);
+    else expect(change!.tokens[0]?.changeRaw).toBe(mode === "created" ? meta.postTokenBalances[1].uiTokenAmount.amount : "1000000");
+  }
+}, { runs: 3 });
+
+simulate("preserves agreed Solana history when its balance details differ or cannot be read", async draw => {
+  const fx = solanaFixture(draw, 1_000_000n);
+  const entry = { signature: fx.signature, slot: fx.slot, err: null, confirmationStatus: "confirmed" };
+  const standard = solanaRoute(fx, { "solana-foundation": "ok", "publicnode-solana": "ok" },
+    { "solana-foundation": "confirmed", "publicnode-solana": "finalized" }, { "solana-foundation": 0, "publicnode-solana": 0 });
+  for (const mode of draw.shuffle(["incomplete", "conflict", "unavailable", "single", "agreed"] as const)) {
+    const net = network(call => {
+      const { method, params } = call.rpc!;
+      if (method === "getSignaturesForAddress") return rpcReply(call, params[0] === fx.recipient ? [entry] : []);
+      if (method !== "getTransaction") return standard(call);
+      if (mode === "unavailable" || (mode === "single" && call.provider === "publicnode-solana"))
+        return new Response(null, { status: 503 });
+      const tx = structuredClone(fx.txJson);
+      if (call.provider === "publicnode-solana") {
+        if (mode === "incomplete") Reflect.deleteProperty(tx.meta, "postTokenBalances");
+        if (mode === "conflict") tx.meta.postTokenBalances[1].uiTokenAmount.amount = "91000000";
+      }
+      return rpcReply(call, tx);
+    });
+    const history = await readCryptoAddressActivity({ chain: "solana", address: fx.recipient }, deps(net.fetch));
+    if (history.kind !== "read" || history.chain !== "solana" || !history.activity) throw new Error("Missing history");
+    const item = history.activity.items[0];
+    expect(item).toMatchObject({ signature: fx.signature, agreement: "agreed", state: "succeeded" });
+    expect(history.agreement).toBe("agreed");
+    expect(history.notes.includes("solana-token-data-incomplete")).toBe(mode === "incomplete");
+    if (mode === "single" || mode === "agreed") {
+      expect(item).not.toHaveProperty("changeIssue");
+      expect(item.change?.tokens[0]?.changeRaw).toBe("1000000");
+      expect(item.change?.seenBy).toHaveLength(mode === "agreed" ? 2 : 1);
+      continue;
+    }
+    expect(item).toMatchObject({ change: null, changeIssue: mode });
+    const reading = await cryptoChainReader(deps(net.fetch))({ chain: "solana", subject: "address", value: fx.recipient }, readerOptions());
+    if (!reading.ok) throw new Error("Missing agreed history from the guest reader");
+    const facts = Object.fromEntries(reading.facts.map(fact => [fact.label, fact.value]));
+    expect(facts.Sources).toContain("agreed on the history entries");
+    expect(facts.Transaction).toContain({ incomplete: "incomplete token records", conflict: "different balance changes", unavailable: "balance details unavailable" }[mode]);
+    expect(facts.Transaction).not.toMatch(/USDC|lamports|SOL/);
+  }
+}, { runs: 3 });
 
 simulate("separates wrapped SOL in a token account from its backing lamports and the network fee", async draw => {
   for (const [mint, program] of [

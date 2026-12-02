@@ -136,6 +136,7 @@ describe("crypto desk links", () => {
         expect(faq.references.length).toBeGreaterThan(0);
         expect(faq.references.length, faq.question).toBeLessThanOrEqual(CRYPTO_LINK_LIMITS.sources);
         const excerpt = [faq.answer, ...faq.references.map(url => "Reference: " + url)].join(" ");
+        expect(groundedSafeText(faq.answer, [], true), faq.question).toBe(true);
         addSource(db, { kind: "faq", title: faq.question, text: excerpt, era: "current", visibility: "member-safe" }, T);
         const shown = withCryptoSources(faq.answer, [{ kind: "faq", visibility: "member-safe", excerpt }]);
         for (const url of faq.references) {

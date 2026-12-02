@@ -93,6 +93,7 @@ export type SolanaTxFacts = {
   solChanges: { account: string; changeLamports: string; changeSol: string }[];
   /** Per token account, signed. */
   tokenChanges: (SolanaTokenChange & { account: string; owner: string | null })[];
+  tokenChangesIncomplete?: true;
   accountCount: number;
   /** Changes not listed: past 20, or a balance too large to read exactly. */
   omittedChanges: number;
@@ -109,6 +110,7 @@ export type SolanaAddressChange = {
   feeLamports: string;
   /** Tokens this address owns, summed per mint, signed. */
   tokens: SolanaTokenChange[];
+  tokenChangesIncomplete?: true;
   seenBy: CryptoProviderId[];
 };
 export type SolanaActivityItem = {
@@ -128,6 +130,8 @@ export type SolanaActivityItem = {
   }[];
   /** Read for the newest three; null otherwise or when no provider agreed. */
   change: SolanaAddressChange | null;
+  /** An attempted balance read can fail even when providers agree on the history entry. */
+  changeIssue?: "conflict" | "incomplete" | "unavailable";
 };
 export type SolanaActivity = {
   chain: "solana";
@@ -205,8 +209,7 @@ type Parsed = {
   /** Lamports; an unsafe number cannot be read exactly. */
   pre: number[];
   post: number[];
-  preTokens: TokenBalance[];
-  postTokens: TokenBalance[];
+  tokenBalances: { before: TokenBalance[]; after: TokenBalance[] } | null;
 };
 
 /** A jsonParsed getTransaction answer, checked field by field. */
@@ -232,8 +235,8 @@ function solanaTx(raw: unknown): Parsed {
       typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : invalid("lamports"),
     );
   };
-  const tokens = (list: unknown): TokenBalance[] => {
-    if (absent(list)) return [];
+  const tokens = (list: unknown): TokenBalance[] | null => {
+    if (absent(list)) return null;
     if (!Array.isArray(list)) return invalid("token balances");
     return list.map((entry: unknown) => {
       if (!isRecord(entry) || !isRecord(entry.uiTokenAmount)) return invalid("token balance");
@@ -253,6 +256,8 @@ function solanaTx(raw: unknown): Parsed {
   if (!absent(raw.version) && raw.version !== "legacy" &&
       !(Number.isSafeInteger(raw.version) && (raw.version as number) >= 0 && (raw.version as number) <= SOLANA_MAX_TX_VERSION))
     invalid("version");
+  const before = tokens(meta.preTokenBalances);
+  const after = tokens(meta.postTokenBalances);
   return {
     signatures,
     slot: integer(raw.slot),
@@ -262,8 +267,7 @@ function solanaTx(raw: unknown): Parsed {
     accounts,
     pre: balances(meta.preBalances),
     post: balances(meta.postBalances),
-    preTokens: tokens(meta.preTokenBalances),
-    postTokens: tokens(meta.postTokenBalances),
+    tokenBalances: before && after ? { before, after } : null,
   };
 }
 
@@ -287,8 +291,12 @@ function txFacts(parsed: Parsed, signature: string, commitment: Commitment): Sol
   parsed.accounts.forEach((key, index) => {
     const before = parsed.pre[index];
     const after = parsed.post[index];
+    if (!Number.isSafeInteger(before) || !Number.isSafeInteger(after)) {
+      omitted++;
+      return;
+    }
     if (before === after) return;
-    if (!Number.isSafeInteger(before) || !Number.isSafeInteger(after) || solChanges.length >= LISTED) {
+    if (solChanges.length >= LISTED) {
       omitted++;
       return;
     }
@@ -296,8 +304,8 @@ function txFacts(parsed: Parsed, signature: string, commitment: Commitment): Sol
     solChanges.push({ account: key, changeLamports: change.toString(), changeSol: sol(change) });
   });
   const byAccount = new Map<number, { pre?: TokenBalance; post?: TokenBalance }>();
-  for (const entry of parsed.preTokens) byAccount.set(entry.index, { ...byAccount.get(entry.index), pre: entry });
-  for (const entry of parsed.postTokens) byAccount.set(entry.index, { ...byAccount.get(entry.index), post: entry });
+  for (const entry of parsed.tokenBalances?.before ?? []) byAccount.set(entry.index, { ...byAccount.get(entry.index), pre: entry });
+  for (const entry of parsed.tokenBalances?.after ?? []) byAccount.set(entry.index, { ...byAccount.get(entry.index), post: entry });
   const tokenChanges: SolanaTxFacts["tokenChanges"] = [];
   for (const [index, { pre, post }] of [...byAccount].sort(([a], [b]) => a - b)) {
     const entry = (post ?? pre)!;
@@ -310,12 +318,12 @@ function txFacts(parsed: Parsed, signature: string, commitment: Commitment): Sol
     }
     tokenChanges.push({
       account: parsed.accounts[index],
-      owner: entry.owner,
+      owner: pre && post && pre.owner !== post.owner ? null : entry.owner,
       ...tokenChange(entry.mint, entry.decimals, change),
     });
   }
   const [payerChange] = solChanges;
-  const onlyFeeCharged = parsed.error
+  const onlyFeeCharged = parsed.error && parsed.tokenBalances
     ? omitted === 0 && tokenChanges.length === 0 && solChanges.length === 1 &&
       payerChange.account === parsed.accounts[0] && payerChange.changeLamports === String(-parsed.fee)
     : null;
@@ -332,6 +340,7 @@ function txFacts(parsed: Parsed, signature: string, commitment: Commitment): Sol
     error: parsed.error,
     solChanges,
     tokenChanges,
+    ...(!parsed.tokenBalances && { tokenChangesIncomplete: true as const }),
     accountCount: parsed.accounts.length,
     omittedChanges: omitted,
     onlyFeeCharged,
@@ -452,6 +461,7 @@ export async function readSolanaTransaction(
   const sources = sourceReports(ctx, observed, (result) => result.found, "observation");
   const notes = txReadNotes(agreement, sources, value);
   if (value?.found) {
+    if (value.tx.tokenChangesIncomplete) notes.add("solana-token-data-incomplete");
     if (value.tx.state === "failed") notes.add("failed-fee-charged");
     if (value.tx.tokenChanges.some((change) => change.label === null)) notes.add("unreviewed-token");
     if (value.tx.omittedChanges > 0) notes.add("items-capped");
@@ -553,23 +563,26 @@ function addressChange(parsed: Parsed, self: string): Omit<SolanaAddressChange, 
   }
   const feePaid = parsed.accounts[0] === self;
   const sums = new Map<string, { decimals: number; change: bigint }>();
+  const unknownOwners = new Set<string>();
   const add = (entry: TokenBalance, sign: 1n | -1n) => {
+    if (entry.owner === null) unknownOwners.add(entry.mint);
     if (entry.owner !== self) return;
     const sum = sums.get(entry.mint) ?? { decimals: entry.decimals, change: 0n };
     if (sum.decimals !== entry.decimals) invalid("decimals");
     sums.set(entry.mint, { decimals: sum.decimals, change: sum.change + sign * entry.amount });
   };
-  for (const entry of parsed.preTokens) add(entry, -1n);
-  for (const entry of parsed.postTokens) add(entry, 1n);
+  for (const entry of parsed.tokenBalances?.before ?? []) add(entry, -1n);
+  for (const entry of parsed.tokenBalances?.after ?? []) add(entry, 1n);
   return {
     solChangeLamports: lamports.toString(),
     solChange: sol(lamports),
     feePaid,
     feeLamports: feePaid ? String(parsed.fee) : "0",
     tokens: [...sums]
-      .filter(([, sum]) => sum.change !== 0n)
+      .filter(([mint, sum]) => sum.change !== 0n && !unknownOwners.has(mint))
       .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
       .map(([mint, sum]) => tokenChange(mint, sum.decimals, sum.change)),
+    ...((!parsed.tokenBalances || unknownOwners.size > 0) && { tokenChangesIncomplete: true as const }),
   };
 }
 
@@ -658,12 +671,18 @@ export async function readSolanaAddress(
           observeChange(ctx, provider as SolanaRpcProvider, item, self),
         ),
       );
-      const { value } = agree(changes, sameFacts);
-      if (value)
+      const { agreement, value } = agree(changes, sameFacts);
+      if (value) {
         item.change = {
           ...value,
           seenBy: changes.filter((change) => change.ok).map((change) => change.provider),
         };
+      } else if (agreement === "conflict") {
+        item.changeIssue = changes.some(change => change.ok && change.value.tokenChangesIncomplete)
+          ? "incomplete" : "conflict";
+      } else {
+        item.changeIssue = "unavailable";
+      }
     }),
   );
   const sources = sourceReports(ctx, observed, (view) => view.entries.length > 0);
@@ -675,6 +694,7 @@ export async function readSolanaAddress(
         ? "conflict"
         : "single";
   const notes = addressReadNotes(agreement, sources);
+  if (items.some(item => item.change?.tokenChangesIncomplete || item.changeIssue === "incomplete")) notes.add("solana-token-data-incomplete");
   if (!complete) notes.add("history-partial");
   if (items.some((item) => item.state === "failed")) notes.add("failed-fee-charged");
   if (items.some((item) => item.change?.tokens.some((token) => token.label === null)))
