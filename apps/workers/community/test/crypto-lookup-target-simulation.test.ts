@@ -126,6 +126,14 @@ simulate("uses the public address in the message or a current proof shared in th
   for (const text of [id, "tx 0x" + id, "Bitcoin transaction " + id, "Solana transaction " + signature]) {
     expect(resolveCryptoLookup(text, verified)).toMatchObject({ kind: "clarify", reason: "need-explorer" });
   }
+  for (const label of random.shuffle(["Lightning payment hash: ", "Hash de paiement Lightning : ", "Lightning, hash de pago: "])) {
+    const message = label + id;
+    expect(resolveCryptoLookup(message, verified)).toEqual({ kind: "none" });
+    expect(resolveCryptoLookup(message + " https://mempool.space/tx/" + id, verified))
+      .toMatchObject({ kind: "lookup", chain: "bitcoin", subject: "transaction", value: id });
+    expect(resolveCryptoLookup(message + " and another unknown id " + id, verified))
+      .toMatchObject({ kind: "clarify", reason: "need-explorer" });
+  }
   for (const link of ["https://etherscan.io.bad.example/tx/0x","https://etherscan.io@evil.example/tx/0x","https://mempool.space/testnet/tx/"]) {
     expect(resolveCryptoLookup("Check my transaction " + link + id, verified).kind).not.toBe("lookup");
   }

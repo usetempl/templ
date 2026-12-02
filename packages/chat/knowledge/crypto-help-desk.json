@@ -327,7 +327,7 @@
     {
       "topic": "transfers",
       "question": "Why does my Bitcoin payment have two outputs or send change to another address?",
-      "answer": "Each output shows where part of the bitcoin went. One can pay the recipient and another can return the leftover bitcoin to a new address in your own wallet. Open the payment in your wallet and compare the recipient, amount and fee with what you approved. The public record alone cannot tell you who controls the second address.",
+      "answer": "Each output shows where part of the bitcoin went. One can pay the recipient and another can return change to a new address in your wallet. If everything your wallet spent went to the recipient and the fee, there is no change. This can happen when you choose Send Max. Any coins your wallet did not spend stay where they were. Open the payment in the wallet you used and compare the recipient, amount and fee with what you approved. The public record alone cannot tell you who controls an unfamiliar address.",
       "references": [
         "https://trezor.io/learn/supported-assets/bitcoin/what-is-a-change-address"
       ]
@@ -371,11 +371,11 @@
     {
       "topic": "transfers",
       "question": "My transfer confirmed but never arrived. How do I tell whether I used the wrong network or the wrong address?",
-      "answer": "Open the transaction on the sending network’s explorer. Compare the asset, network and full receiving address with the original deposit instructions. If the exchange required a memo or tag, check that too. A successful transfer shows what reached that address. The receiving exchange checks whether it can credit the account. If the network or asset was unsupported, ask its official support whether recovery is possible and include the transaction ID.",
+      "answer": "Open the transfer in the sending network’s explorer. Compare the asset, network and full receiving address with the original deposit instructions. Check any required memo or tag. Confirmation shows the transfer reached that address. Sending again makes a second payment and cannot fix the first. If the details match, check how many confirmations the exchange requires. If that number is met and the balance is still missing, contact the receiving exchange through its official app with the transaction ID. Only the exchange can check your account credit. If the asset or network was unsupported, ask whether recovery is possible.",
       "references": [
         "https://help.coinbase.com/en/coinbase/trading-and-funding/cryptocurrency-trading-pairs/send-and-receive-troubleshooting",
-        "https://bitcoin.org/en/you-need-to-know",
-        "https://www.binance.com/en/support/faq/4d1347b4d6d44564ba44ea785703a4fd"
+        "https://www.binance.com/en/support/faq/4d1347b4d6d44564ba44ea785703a4fd",
+        "https://help.coinbase.com/en/exchange/crypto-transfers/deposit-pending-unconfirmed-transaction"
       ]
     },
     {
@@ -411,9 +411,10 @@
     {
       "topic": "transfers",
       "question": "My Lightning invoice expired before it got paid.",
-      "answer": "If the first payment is still pending, check its status before trying again. An unpaid, expired Lightning invoice needs replacing. Ask the recipient for a fresh invoice and check its amount before paying.",
+      "answer": "If you never tried to pay and the invoice expired, ask the recipient for a fresh one and check the amount. If you did try, open the first payment in your Lightning wallet’s history. Paid or complete means you should not pay a second time. Use that receipt to help the recipient find your order. If it’s pending, wait for a final result. If it failed, ask for a fresh invoice. Getting a replacement or seeing an expiry time doesn’t tell you what happened to the first payment. Lightning payments happen off-chain. A Bitcoin block explorer cannot check one from its payment hash.",
       "references": [
-        "https://docs.lightning.engineering/the-lightning-network/payment-lifecycle"
+        "https://docs.lightning.engineering/the-lightning-network/payment-lifecycle",
+        "https://docs.lightning.engineering/the-lightning-network/payment-lifecycle/understanding-lightning-invoices"
       ]
     },
     {
@@ -435,7 +436,7 @@
     {
       "topic": "transfers",
       "question": "My Bitcoin payment shows a second output I don’t recognize. Is that change?",
-      "answer": "Your wallet spends whole amounts it received earlier. After paying the recipient and the network fee, it usually returns the rest to an address it controls. Open the payment in the sending wallet and compare the recipient’s amount and address with your original payment. Look for an output your wallet identifies as its own. Size or position alone cannot tell you who owns it. The fee is the difference between the inputs and all outputs.",
+      "answer": "It could be change. Bitcoin wallets spend whole amounts they received earlier. If any bitcoin is left after the payment and fee, your wallet can send it back to a new address of its own. An unfamiliar address alone does not mean someone took your bitcoin. Open the payment in the wallet you used. Check the recipient and amount, then look for an output your wallet marks as yours. Size and position cannot prove who owns it. The fee is the total spent from earlier payments minus the total sent to all outputs.",
       "references": [
         "https://developer.bitcoin.org/devguide/transactions.html",
         "https://trezor.io/learn/supported-assets/bitcoin/what-is-a-change-address"
@@ -789,10 +790,11 @@
     {
       "topic": "transfers",
       "question": "My Bitcoin payment is confirmed. Why does the shop still show my order as unpaid?",
-      "answer": "A confirmation means the Bitcoin network recorded the payment. Only the shop can tell you whether it credited your order. In your wallet, open the payment and find its transaction ID. Use it to check the confirmations in a Bitcoin explorer and compare the receiving address and amount with your invoice. If they match and the shop’s required confirmations are in, contact the shop through its official support page. Give them your order reference and transaction ID so they can match the payment. Wait for their answer before paying again.",
+      "answer": "Open the payment in your wallet. Lightning payments happen off-chain, so a public Bitcoin explorer can’t show them. If the payment is pending, wait. If it succeeded, ask the shop’s official support to match your order number to the amount and time on the wallet receipt. For an on-chain Bitcoin payment, a confirmation means the transaction is in a block. Check the address, amount and the shop’s required confirmations. Give the shop the order number and transaction ID. Only the shop can check whether it credited your order. Wait for its reply before paying again.",
       "references": [
         "https://developer.bitcoin.org/devguide/payment_processing.html",
-        "https://help.coinbase.com/en/coinbase/getting-started/crypto-education/what-is-a-transaction-hash-hash-id"
+        "https://docs.lightning.engineering/the-lightning-network/payment-lifecycle",
+        "https://docs.btcpayserver.org/Development/ecommerce-integration-guide/"
       ]
     },
     {

@@ -126,6 +126,7 @@ const fixedLinks: readonly CryptoLink[] = [
   { label: "Uniswap price impact", url: "https://support.uniswap.org/hc/en-us/articles/8643794102669-Price-Impact-vs-Price-Slippage", kind: "guide", networks: EVM },
   { label: "Bitcoin glossary", url: "https://bitcoin.org/en/vocabulary", kind: "guide", networks: ["bitcoin"] },
   { label: "Before you use Bitcoin", url: "https://bitcoin.org/en/you-need-to-know", kind: "guide", networks: ["bitcoin"] },
+  { label: "How shops match Bitcoin payments to orders", url: "https://docs.btcpayserver.org/Development/ecommerce-integration-guide/", kind: "guide", networks: ["bitcoin"] },
   { label: "Bitcoin payment processing", url: "https://developer.bitcoin.org/devguide/payment_processing.html", kind: "guide", networks: ["bitcoin"] },
   { label: "Bitcoin transactions", url: "https://developer.bitcoin.org/devguide/transactions.html", kind: "guide", networks: ["bitcoin"] },
   { label: "Bitcoin developer glossary", url: "https://developer.bitcoin.org/glossary.html", kind: "guide", networks: ["bitcoin"] },

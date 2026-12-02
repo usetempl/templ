@@ -1709,23 +1709,30 @@ export async function runJob(
               const detail = facts.chain === "bitcoin"
                 ? "Use the observed Bitcoin fee if asked. Do not assume the wallet or explorer has a fee field."
                 : "Name the specific field to check in the transaction details.";
-              const evidenceRule = changeGuide
-                ? "Use the supplied Bitcoin guide only to explain change and how the sender can check their own wallet. Never identify an output as change or infer its owner from the network. Cite the guide if used. Always cite the network source for the observed transaction."
-                : "Return reply with only the network source ID.";
+              const directAmount = facts.lines.includes("- Status: succeeded") && facts.lines.includes("- Action: requested a direct ETH transfer")
+                ? facts.lines.find(line => /^- ETH sent directly: \d+(?:\.\d+)? ETH$/.test(line))?.slice("- ETH sent directly: ".length)
+                : undefined;
+              const guides = changeGuide ? [changeGuide] : directAmount ? citedFaqs.slice(0, 2) : [];
+              let evidenceRule = "Return reply with only the network source ID.";
+              if (changeGuide) evidenceRule = "Use the supplied Bitcoin guide only to explain change and how the sender can check their own wallet. Never identify an output as change or infer its owner from the network. Cite the guide if used. Always cite the network source for the observed transaction.";
+              else if (guides.length) evidenceRule = "Cite the network observation for the payment. For what the visitor can check with the receiving service, use and cite a supplied guide. Cover only the question asked.";
+              const amountRule = directAmount
+                ? ` For the recorded payment, put the amount in its own sentence: “The amount sent was ${directAmount}.” Translate it when needed. Describe fees separately. `
+                : "";
               const response = await meteredCall(callDeps,
                 CRYPTO_GROUNDED_SYSTEM + CRYPTO_NETWORK_FACTS_RULE +
                   "\nRevise from the same network observation. State the observed result and the most relevant limitation in two or three sentences. Attribute a single observation to one provider. Describe the recorded action, its effect and any fee the visitor asked about. Leave links out. If part of the answer is unsupported, leave it out. Use the verifier note only to identify the claim to check. " + detail + " " + evidenceRule +
-                  (language ? cryptoReplyLanguageRule(language) : ""),
+                  amountRule + (language ? cryptoReplyLanguageRule(language) : ""),
                 JSON.stringify({
                   question: memberText,
                   networkFacts: [{ sourceId: facts.sourceId, title: facts.title, text: facts.text }],
-                  ...(changeGuide && { passages: [{ sourceId: changeGuide.sourceId, title: changeGuide.title, text: changeGuide.excerpt }] }),
+                  ...(guides.length > 0 && { passages: guides.map(hit => ({ sourceId: hit.sourceId, title: hit.title, text: hit.excerpt })) }),
                   verifierNote,
                 }),
                 state.sharedHashes, "answer");
               if (!fresh() || response.kind !== "answer" || response.model !== callDeps.selectedProfile?.model) return null;
               try {
-                const sourceIds = changeGuide ? [facts.sourceId, changeGuide.sourceId] : [facts.sourceId];
+                const sourceIds = [facts.sourceId, ...guides.map(hit => hit.sourceId)];
                 const revised = checkedManagedAnswer(response.value, { sourceIds: new Set(sourceIds) });
                 return revised.action === "reply" && revised.confidence === "high" && revised.sources.includes(facts.sourceId) ? revised : null;
               } catch (error) {

@@ -57,7 +57,7 @@ const SCENARIOS = [
   "unlinked", "revoked", "imitated-outage", "newer", "edited", "repeats-target", "unsupported-figure",
   "flag-off", "other-room", "revised", "latest-follow-up",
 ] as const;
-type Scenario = (typeof SCENARIOS)[number];
+type Scenario = (typeof SCENARIOS)[number] | "screened-deposit";
 
 const hex = (draw: Rng, length: number) =>
   draw.pick([..."123456789abcdef"]) + draw.text("0123456789abcdef", length - 1);
@@ -121,12 +121,15 @@ async function runDesk(draw: Rng, scenario: Scenario,
     kind: "faq", title: "Can I identify the Bitcoin change output?",
     text: "Amount and position cannot identify change. Look for an output the sending wallet labels as its own.",
   }, T);
+  const depositGuide = scenario === "screened-deposit"
+    ? addSource(db, { kind: "faq", title: "Where is my exchange deposit?", text: "Check the receiving exchange’s deposit history for account credit." }, T)
+    : null;
   const sourcesBefore = db.sql.exec("SELECT COUNT(*) AS n FROM kb_sources").toArray()[0].n;
 
   let verified: { chain: Chain; address: string }[] = [];
   let target: string | null = null;
   const messages: Message[] = [];
-  if (scenario === "revised") {
+  if (scenario === "revised" || scenario === "screened-deposit") {
     const link = permalink(draw, chain);
     target = link.value;
     messages.push(ask(1, chain === "bitcoin"
@@ -271,6 +274,17 @@ async function runDesk(draw: Rng, scenario: Scenario,
         sources: (JSON.parse(user).passages as { sourceId: string }[]).map((passage) => passage.sourceId),
       }), model);
     const facts = (JSON.parse(user).networkFacts as { sourceId: string }[] | undefined)?.[0];
+    if (facts && depositGuide) {
+      const guideId = `kb:${depositGuide.id}-1`;
+      if (kind !== "network-revision")
+        return answer(value(`Send ${figure} ETH now.`, { sources: [facts.sourceId, guideId] }), model);
+      const guides = JSON.parse(user).passages as { sourceId: string; title: string }[];
+      expect(guides.map(row => row.sourceId)).toEqual([guideId]);
+      expect(system).toContain(`The amount sent was ${figure} ETH.`);
+      return answer(value(`The amount sent was ${figure} ETH. Check the receiving exchange’s deposit history for account credit.`, {
+        sources: [facts.sourceId, guideId],
+      }), model);
+    }
     if (facts && scenario === "imitated-outage")
       return answer(value(CRYPTO_LOOKUP_REPLIES["receipt-unavailable"], { action: "clarify" }), model);
     if (!facts) return answer(value("Share the public address and the network you used.", { sources: [`kb:${faq.id}-1`] }), model);
@@ -315,7 +329,11 @@ async function runDesk(draw: Rng, scenario: Scenario,
       observedAt: now,
       answeredProviders: observed[read.chain].slice(0, providerCount),
       facts: [
-        { label: "Status", value: draw.pick(["confirmed", "succeeded"]) },
+        { label: "Status", value: depositGuide ? "succeeded" : draw.pick(["confirmed", "succeeded"]) },
+        ...(depositGuide ? [
+          { label: "Action", value: "requested a direct ETH transfer" },
+          { label: "ETH sent directly", value: `${figure} ETH` },
+        ] : []),
         { label: "Transaction", value: `in, ${new Date(now).toISOString()}, ${figure} ${UNIT[chain]}` },
         { label: "From", value: counterparty },
       ],
@@ -403,6 +421,17 @@ describe("crypto desk network facts", () => {
       expect(run.refused).toEqual([]);
       expect(run.reads).toHaveLength(1);
     }
+  });
+
+  simulate("a screened direct payment reply uses its current receipt and cited exchange guide", async draw => {
+    const run = await runDesk(draw, "screened-deposit", "enabled", "ethereum");
+    expect(run.first).toEqual(["answered"]);
+    expect(run.reads).toHaveLength(1);
+    expect(run.calls.map(call => call.kind)).toEqual(["answer", "network-revision", "verify"]);
+    expect(run.replies).toHaveLength(1);
+    expect(run.replies[0]).toContain("deposit history");
+    expect(run.replies[0]).not.toContain("Send ");
+    expect(run.refused).toEqual([]);
   });
 
   simulate("reads one selected case target and grounds only fresh facts for that turn", async (draw) => {

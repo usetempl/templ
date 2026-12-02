@@ -62,6 +62,7 @@ function bitcoinAddress(value: string): string | null {
 }
 
 const lightning = /lightning|ライトニング|闪电|閃電|라이트닝|لایتنینگ|لايتنينغ/iu;
+const labeledPaymentHash = /((?:payment[ _-]hash|hash (?:de |do |du )?(?:pagamento|pago|pagament|paiement)|Zahlungshash)(?:\s+Lightning)?(?:\s+(?:is|es|é|est|ist))?\s*[:=#]?\s*)[a-f0-9]{64}(?![\p{L}\p{N}])/giu;
 const comparePaymentMethods = /\b(?:same|different|difference|instead|compatible|format|field|box|mesm[oa]s?|mism[oa]s?|diferen[çc]a|diferencia|m[eê]me|champ|format[oa]?|identisch|unterschied)\b|同じ|違い|形式|相同|区别|區別|같은|형식/iu;
 const paymentStatus = /\b(?:balance|paid|pending|confirmed|arrived|received|history|transactions?|saldo|pendente|pendiente|pagou|confirmad[oa]|recibid[oa]|solde|reçu|historique|guthaben|eingegangen)\b|残高|履歴|入金|着金|餘額|余额|到账|到帳|거래내역/iu;
 
@@ -116,12 +117,13 @@ export function resolveCryptoLookup(text: string, verified: readonly CryptoWalle
   const targets = new Map<string, Target>();
   let explorer = false, ambiguousId = false, unsupportedLink = false, invalidAddress = false;
   const add = (target: Target) => targets.set(target.chain + "/" + target.value, target);
-  const rest = text.replace(/(?:[a-z][a-z0-9+.-]*:\/\/|(?:[a-z0-9-]+\.)+[a-z]{2,}\/)[^\s<>]+/gi, raw => {
+  const prose = text.replace(/(?:[a-z][a-z0-9+.-]*:\/\/|(?:[a-z0-9-]+\.)+[a-z]{2,}\/)[^\s<>]+/gi, raw => {
     const target = explorerTarget(raw.replace(/[.,!?)\]]+$/g, ""));
     if (target) { add(target); explorer = true; }
     else unsupportedLink = true;
     return " ";
   });
+  const rest = lightning.test(prose) ? prose.replace(labeledPaymentHash, "$1") : prose;
   for (const word of rest.match(/[\p{L}\p{N}_-]+/gu) ?? []) {
     if (opaqueHex.test(word) || isSolanaSignature(word)) { ambiguousId = true; continue; }
     const address = addressTarget(word);
@@ -151,6 +153,7 @@ export function resolveCryptoLookup(text: string, verified: readonly CryptoWalle
     if (networks.length && !networks.includes(target.chain)) return { kind: "clarify", reason: "choose-network" };
     return { kind: "lookup", from: "pasted", ...target, ...(target.subject === "address" ? newest : {}) };
   }
+  if (rest !== prose && !directRequest.test(rest)) return { kind: "none" };
   if (previousQuestion && newestFollowup.test(text.trim())) {
     const earlier = resolveCryptoLookup(previousQuestion, verified);
     if (earlier.kind === "lookup" && earlier.subject === "address") return { ...earlier, newestTransaction: true };
