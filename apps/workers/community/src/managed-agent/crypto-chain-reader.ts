@@ -22,8 +22,11 @@ type Activity = NonNullable<Extract<CryptoAddressRead, { kind: "read" }>["activi
 
 const fact = (label: string, value: unknown): Fact[] =>
   value === null || value === undefined || value === "" ? [] : [{ label, value: String(value) }];
-const token = (amount: string | null, raw: string, label: string | null) =>
-  label && amount !== null ? `${amount} ${label}` : `${raw} raw units of an unreviewed token`;
+function token(amount: string | null, raw: string, label: string | null) {
+  if (!label || amount === null) return `${raw} raw units of an unreviewed token`;
+  const name = label === "WETH" ? "WETH (wrapped ether, the token form of ETH)" : label;
+  return `${amount} ${name}`;
+}
 const reference = (value: string) => value.slice(0, 6) + "…" + value.slice(-4);
 const shown = (history: { shown: number; complete: boolean }, units = "transactions") =>
   `${history.shown} ${units}${history.complete ? "" : ", not complete"}`;
@@ -64,17 +67,21 @@ function solanaError(error: SolanaTxFacts["error"]) {
 }
 
 function txFacts(tx: TxFacts): Facts {
-  if (tx.chain === "bitcoin")
+  if (tx.chain === "bitcoin") {
+    const outputs = tx.outputs.slice(0, 4);
     return {
       core: [
         ...fact("Status", tx.state), ...fact("Confirmations", tx.confirmations ?? (tx.state === "confirmed" ? "unavailable" : null)),
         ...fact("Block", tx.blockHeight), ...fact("Block time", tx.blockTime),
+        ...fact("Transaction type", tx.coinbase ? "miner's block reward (coinbase transaction), not a payment from a wallet" : null),
         ...fact("Fee", `${tx.feeBtc} BTC (${sats(tx.feeSats)}, ${tx.feeRateSatVb} sat/vB)`),
-        ...fact("Total output", `${tx.totalOutBtc} BTC`),
+        ...fact("Total output", `${tx.totalOutBtc} BTC${tx.outputCount > 1 && !tx.coinbase ? " across all outputs, including any change" : ""}`),
+        ...fact("Outputs", tx.outputCount > outputs.length ? `${tx.outputCount} total; only some outputs are shown` : String(tx.outputCount)),
       ],
-      items: tx.outputs.slice(0, 4).flatMap((output) =>
+      items: outputs.flatMap((output) =>
         fact("Output", `${btc(output.valueSats)} to ${output.address ?? "no address"}`)),
     };
+  }
   if (tx.chain !== "solana")
     return {
       core: [
@@ -86,7 +93,8 @@ function txFacts(tx: TxFacts): Facts {
         ...fact("Block time", tx.blockTime),
         ...fact("ETH sent directly", tx.valueMoved ? `${tx.valueEth} ETH` : "none recorded"),
         ...fact("Fee", tx.feeEth === null ? null : `${tx.feeEth} ETH`),
-        ...fact("Execution fee", tx.feeEth === null && tx.executionFeeEth != null ? tx.executionFeeEth + " ETH" : null),
+        ...fact("Execution fee", tx.executionFeeEth != null ? tx.executionFeeEth + " ETH" : null),
+        ...fact("Fee for posting blob data", tx.blobFeeEth != null ? tx.blobFeeEth + " ETH" : null),
         ...fact("L1 data fee", tx.feeEth === null && tx.l1DataFeeEth != null ? tx.l1DataFeeEth + " ETH" : null),
         ...fact("Spending permission", approvalText(tx.approval)),
         ...fact("Verification", tx.approval ? "In the block explorer, open the transaction's event logs. Find Approval to check the spender and allowance. This event alone does not establish a swap." : null),
@@ -134,7 +142,7 @@ function activityFacts(activity: Activity): Facts {
       core: fact("History shown", shown(activity.history)),
       items: activity.items.slice(0, 5).flatMap((item) =>
         fact("Transaction", item.agreement === "conflict" ? "providers disagree about this entry" :
-          `${reference(item.txid)}, ${item.state}, ${item.blockTime ?? "no block yet"}, net ${item.netBtc} BTC for this address; whole transaction fee ${btc(item.feeSats)} (${sats(item.feeSats)})`)),
+          `${reference(item.txid)}, ${item.state}, ${item.blockTime ?? "no block yet"}, net ${item.netBtc} BTC for this address; whole transaction fee ${btc(item.feeSats)} (${sats(item.feeSats)})${item.agreement === "single" ? "; one provider listed this entry" : ""}`)),
     };
   if (activity.chain !== "solana")
     return {
@@ -166,23 +174,28 @@ function activityFacts(activity: Activity): Facts {
           item.change.feePaid ? `this wallet paid the ${item.change.feeLamports} lamport fee` : "another account paid the fee",
           ...(item.change.seenBy.length === 1 ? ["one source checked the balance change"] : []),
         ].join(", ")
-        : item.changeIssue ? solanaChangeIssues[item.changeIssue] : "change not read"}`)),
+        : item.changeIssue ? solanaChangeIssues[item.changeIssue] : "change not read"}${item.agreement === "single" ? "; one provider listed this entry" : ""}`)),
   };
 }
 
 function reading(read: Read, { core, items }: Facts): Extract<CryptoChainReading, { ok: true }> {
   const unconfirmedBalanceDetails = "activity" in read && read.activity?.chain === "solana" && read.activity.items.some(item => item.changeIssue);
-  const partialHistory = "activity" in read && !!read.activity && read.agreement === "single" && read.sources.length === 1;
+  const history = "activity" in read && !!read.activity;
+  const partialHistory = history && read.agreement === "single" && read.sources.length === 1;
+  const providers = read.sources.filter(source => source.requests > 0 && (
+    source.outcome === "answered" || (history && source.outcome === "not-found") || partialHistory
+  )).map(source => source.provider);
+  const mixedLists = history && read.agreement === "single" && providers.length > 1;
   return {
     ok: true,
     observedAt: Date.parse(read.checkedAt),
-    answeredProviders: read.sources.filter(source => source.requests > 0 && (source.outcome === "answered" || partialHistory))
-      .map(source => source.provider),
+    answeredProviders: providers,
     facts: [
       ...core,
       ...fact("Sources", read.agreement === "agreed"
         ? (unconfirmedBalanceDetails ? "two independent providers agreed on the history entries" : "two independent providers agreed") :
-        read.agreement === "conflict" ? "the providers disagree" : "only one provider confirmed these details"),
+        read.agreement === "conflict" ? "the providers disagree" :
+        mixedLists ? "both providers returned history, but their lists differ" : "only one provider confirmed these details"),
       ...read.notes.flatMap((note) => fact("Note", CRYPTO_READ_NOTES[note])),
       ...items,
     ],

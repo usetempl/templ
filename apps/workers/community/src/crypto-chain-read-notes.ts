@@ -8,7 +8,7 @@ import type {
  * lines are plain English for the model. */
 export const CRYPTO_READ_NOTES = Object.freeze({
   "single-source":
-    "Only one provider answered. Treat this as one observation, not a confirmed fact.",
+    "Some details have only one source.",
   "providers-conflict":
     "The providers do not agree. The data may be changing right now. Check again in a few minutes.",
   "provider-wait":
@@ -28,7 +28,7 @@ export const CRYPTO_READ_NOTES = Object.freeze({
   "pending-no-fee-yet":
     "A pending transaction has no final fee yet. It may still fail or be replaced.",
   "unconfirmed-can-change":
-    "An unconfirmed Bitcoin transaction can still be replaced or dropped. It is final only after confirmations.",
+    "An unconfirmed Bitcoin payment can be replaced or dropped. Each confirmation makes it harder to reverse. The recipient decides how many confirmations to wait for.",
   "internal-transfers-not-shown":
     "ETH that a contract sends during a transaction (an internal transfer) is not shown.",
   "not-found-meaning":

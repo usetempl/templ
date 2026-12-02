@@ -1,4 +1,6 @@
-import { groundedFigures } from "../src/managed-agent/grounded";
+import { readFileSync } from "node:fs";
+import { groundedFigures, groundedPassages } from "../src/managed-agent/grounded";
+import { fundedGptCaller, prepaidGptRequest, PREPAID_GPT_REQUEST_BYTES } from "../src/managed-agent/gpt";
 import type { GroundedChainFacts } from "../src/managed-agent/crypto-chain-facts";
 import { CRYPTO_PROVIDER_PAGES } from "@templ/chat/crypto-help-links";
 import { cryptoLinkProblem } from "../src/crypto-links";
@@ -14,7 +16,7 @@ import { base58Encode } from "@templ/chat/solana";
 import { WORKSPACE_FLAG_KEYS, type WorkspaceFeatures } from "@templ/chat/workspace-flags";
 import { knowledgeTestDb } from "./knowledge-sqlite";
 import { ensureSchema, writeMeta } from "../src/support-knowledge-schema";
-import { addSource } from "../src/support-knowledge-kb";
+import { addSource, cryptoPromptPassage, recordFetch } from "../src/support-knowledge-kb";
 import { addJobs } from "../src/managed-agent/store";
 import { runManagedJobs, type JobOutcome, type RunnerDeps } from "../src/managed-agent/runner";
 import { verifyGroundedReceipt } from "../src/managed-agent/grounded";
@@ -104,7 +106,7 @@ const value = (text: string, extra: object = {}) => ({
  * selection and its write-time recheck. The fake room serves the bot view and
  * admits a managed reply only with a current receipt. Nothing reaches a network. */
 async function runDesk(draw: Rng, scenario: Scenario,
-  rollout?: "off" | "enabled" | "enable-during-sol" | "revoke-during-call" | "revoke-between-reads" | "lost-sponsor" | "late-receipt", forcedChain?: Chain) {
+  rollout?: "off" | "enabled" | "enable-during-sol" | "revoke-during-call" | "revoke-between-reads" | "lost-sponsor" | "late-receipt", forcedChain?: Chain, fullCatalog = false) {
   const desk = scenario !== "other-room";
   const room = desk ? DESK : OTHER;
   const startsOnTerra = rollout !== undefined && rollout !== "off" && rollout !== "enable-during-sol";
@@ -117,6 +119,17 @@ async function runDesk(draw: Rng, scenario: Scenario,
   ensureSchema(db, T);
   writeMeta(db, "room", room);
   const faq = addSource(db, { kind: "faq", title: "Wallet activity", text: "Share the public address and the network you used." }, T);
+  if (fullCatalog) {
+    const faqs: { question: string; answer: string; references: string[] }[] = JSON.parse(readFileSync(new URL("../../../../packages/chat/knowledge/crypto-help-desk.json", import.meta.url), "utf8")).faqs;
+    for (const row of faqs) addSource(db, { kind: "faq", title: row.question, text: [row.answer, ...row.references.map(url => "Reference: " + url)].join(" ") }, T);
+    addSource(db, { kind: "faq", title: "Private Bitcoin change policy", text: "Internal receipt handling.", visibility: "staff-only" }, T);
+    for (let i = 0; i < 20; i++) {
+      const title = "Settlement reference " + i;
+      const { id } = addSource(db, { kind: "doc", title, url: "https://manual.example/" + i }, T);
+      const text = (JSON.stringify({ field: "取引", section: "status", path: "data\\ledger\\entries", view: "settlement", unit: "tokens" }) + "\n").repeat(12);
+      recordFetch(db, id, { kind: "text", title, text, etag: null, sha256: i.toString(16).padStart(64, "0") }, T);
+    }
+  }
   if (scenario === "revised") addSource(db, {
     kind: "faq", title: "Can I identify the Bitcoin change output?",
     text: "Amount and position cannot identify change. Look for an output the sending wallet labels as its own.",
@@ -129,7 +142,7 @@ async function runDesk(draw: Rng, scenario: Scenario,
   let verified: { chain: Chain; address: string }[] = [];
   let target: string | null = null;
   const messages: Message[] = [];
-  if (scenario === "revised" || scenario === "screened-deposit") {
+  if (fullCatalog || scenario === "revised" || scenario === "screened-deposit") {
     const link = permalink(draw, chain);
     target = link.value;
     messages.push(ask(1, chain === "bitcoin"
@@ -257,6 +270,8 @@ async function runDesk(draw: Rng, scenario: Scenario,
   };
   const figure = `0.${draw.int(1, 9)}${draw.int(1, 9)}`;
   const counterparty = "0x" + hex(draw, 40);
+  let unboundedBytes = 0;
+  const fundedBytes: number[] = [];
   const provider = async ({ system, user }: ModelRequest): Promise<ModelResult> => {
     if (rollout === "revoke-during-call") terraEnabled = false;
     if (rollout === "enable-during-sol") terraEnabled = true;
@@ -274,6 +289,17 @@ async function runDesk(draw: Rng, scenario: Scenario,
         sources: (JSON.parse(user).passages as { sourceId: string }[]).map((passage) => passage.sourceId),
       }), model);
     const facts = (JSON.parse(user).networkFacts as { sourceId: string }[] | undefined)?.[0];
+    if (fullCatalog && facts) {
+      const payload = JSON.parse(user);
+      const broad = await groundedPassages(db, null, now, payload.question, true);
+      const original = JSON.stringify({ ...payload, passages: broad.hits.map(hit => cryptoPromptPassage(hit)) });
+      unboundedBytes = new TextEncoder().encode(JSON.stringify(prepaidGptRequest(system, original, "answer", model, "crypto"))).length;
+      expect(new TextEncoder().encode(JSON.stringify(payload.passages)).length).toBeLessThanOrEqual(8 * 1024);
+      expect(user).not.toContain("Internal receipt handling.");
+      const guide = payload.passages.find((p: { title: string }) => p.title.includes("Bitcoin payment have two outputs"));
+      expect(guide.excerpt).toContain("Reference: https://");
+      return answer(value(`The network read shows ${figure} BTC moved. Check the sending wallet’s change label.`, { sources: [facts.sourceId, guide.sourceId] }), model);
+    }
     if (facts && depositGuide) {
       const guideId = `kb:${depositGuide.id}-1`;
       if (kind !== "network-revision")
@@ -357,6 +383,18 @@ async function runDesk(draw: Rng, scenario: Scenario,
         expect(admittedAt).toBe(desk && startsOnTerra && rollout !== "revoke-between-reads" ? now : undefined);
       }
       if (Boolean(sponsored) !== desk) throw new Error("The call used another funding path.");
+      if (fullCatalog) return async request => {
+        const ai = { async run(_model: string, body: ReturnType<typeof prepaidGptRequest>) {
+          fundedBytes.push(new TextEncoder().encode(JSON.stringify(body)).length);
+          const response = await provider({ ...request, system: body.instructions, user: body.input[0].content[0].text });
+          if (response.kind !== "answer") throw new Error("Expected the simulated provider to answer");
+          return { model, status: "completed", usage: { input_tokens: 100, output_tokens: 15, input_tokens_details: { cached_tokens: 0, cache_write_tokens: 0 }, output_tokens_details: { reasoning_tokens: 0 } },
+            output: [{ type: "message", content: [{ type: "output_text", text: JSON.stringify(response.value) }] }] };
+        } } as unknown as Pick<Ai, "run">;
+        return fundedGptCaller({ ai, model, desk: "crypto", gatewayId: "simulation" }, {
+          reserve: async () => true, settle: async () => ({ available: true }),
+        })({ ...request, deadlineAt: request.deadlineAt === undefined ? undefined : Date.now() + request.deadlineAt - now });
+      };
       return provider;
     },
     // A misrouted reader in another workspace must still never run.
@@ -381,10 +419,22 @@ async function runDesk(draw: Rng, scenario: Scenario,
   }
   const sourcesAfter = db.sql.exec("SELECT COUNT(*) AS n FROM kb_sources").toArray()[0].n;
   db.raw.close();
-  return { chain, providers: reads.length ? observed[reads[0].target.chain].slice(0, providerCount) : [], target, verified, first, firstCalls, retried, elapsed, calls, reads, replies, refused, posts, evidence, sourcesBefore, sourcesAfter, counterparty, figure };
+  return { chain, providers: reads.length ? observed[reads[0].target.chain].slice(0, providerCount) : [], target, verified, first, firstCalls, retried, elapsed, calls, reads, replies, refused, posts, evidence, sourcesBefore, sourcesAfter, counterparty, figure, unboundedBytes, fundedBytes };
 }
 
 describe("crypto desk network facts", () => {
+  simulate("answers from the full desk catalog and the same network receipt within the funded request limit", async draw => {
+    const run = await runDesk(draw, "pasted-transaction", "enabled", "bitcoin", true);
+    expect(run.first).toEqual(["answered"]);
+    expect(run.calls.map(call => call.kind)).toEqual(["answer", "verify"]);
+    expect(run.unboundedBytes - run.fundedBytes[0]!).toBeGreaterThan(8 * 1024);
+    expect(run.fundedBytes).toHaveLength(2);
+    expect(Math.max(...run.fundedBytes)).toBeLessThanOrEqual(PREPAID_GPT_REQUEST_BYTES);
+    expect(run.reads).toHaveLength(1);
+    expect(run.refused).toEqual([]);
+    expect(run.evidence).toHaveLength(1);
+    expect(run.replies[0]).toContain("change label");
+  }, { runs: 1 });
   simulate("sponsored Crypto Help captures the model for one turn and checks the receipt before sending", async draw => {
     for (const rollout of draw.shuffle(["off", "enabled", "enable-during-sol", "revoke-during-call", "lost-sponsor", "late-receipt"] as const)) {
       const run = await runDesk(draw, "pasted-transaction", rollout);

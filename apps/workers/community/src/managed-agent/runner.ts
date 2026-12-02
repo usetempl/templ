@@ -139,6 +139,7 @@ import type { ChatPrincipalId } from "@templ/chat/principal";
 import { uuidv7 } from "../uuidv7";
 import {
   queryKnowledgeBase,
+  selectKnowledgeContext,
   cryptoPromptPassage,
   type KnowledgeHitRow,
 } from "../support-knowledge-kb";
@@ -1577,7 +1578,23 @@ export async function runJob(
     if (gatewayUnavailable) return escalate("unsure");
     return "skipped";
   }
-  const answerHits = guideSelection.kind === "selected" ? guideSelection.hits : hits;
+  let answerHits = guideSelection.kind === "selected" ? guideSelection.hits : hits;
+  if (chain && paidContext) {
+    const guideBudget = 8 * 1024;
+    const size = new TextEncoder().encode(JSON.stringify(hits.map(hit => cryptoPromptPassage(hit)))).length;
+    if (size > guideBudget) {
+      const prior = caseMessages().filter(message => message.role === "member" && message.text !== memberText).at(-1);
+      const supplement = await selectKnowledgeContext(deps.db, {
+        text: prior ? memberText + " " + prior.text : memberText, maxBytes: guideBudget,
+        storageGrant: state.storageGrant, now: deps.now(),
+      });
+      if (supplement.version !== paidContext.version) return "retry";
+      answerHits = supplement.hits;
+      const available = new Map(hits.map(hit => [hit.sourceId, hit]));
+      for (const hit of answerHits) available.set(hit.sourceId, hit);
+      paidContext = { version: supplement.version, hits: [...available.values()] };
+    }
+  }
   const references = paidGrounded && state.sponsoredResearch && !chain ? cryptoPassageReferences(answerHits, language?.code === "en" && writeAs === "reply") : null;
   const questionContext = guideSelection.kind === "selected" && guideSelection.questionParts
     ? { questionParts: guideSelection.questionParts }
@@ -1599,7 +1616,7 @@ export async function runJob(
           teamQuestion: instruction,
           guidance: { ...guidance, text: redactForModel(guidance.text).text },
           messages: caseMessages(),
-          passages: references?.passages ?? (state.sponsoredResearch ? hits.map(hit => cryptoPromptPassage(hit)) : hits),
+          passages: references?.passages ?? (state.sponsoredResearch ? answerHits.map(hit => cryptoPromptPassage(hit)) : hits),
           ...(chain
             ? { networkFacts: [{ sourceId: chain.facts.sourceId, title: chain.facts.title, text: chain.facts.text }] }
             : {}),

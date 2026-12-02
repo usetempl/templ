@@ -430,7 +430,7 @@ function ethereumFixture(draw: Rng, fixedState?: "succeeded" | "failed" | "pendi
     input,
     gas: quantity(500_000),
     gasPrice: quantity(price),
-    type: "0x2",
+    type: blob ? "0x3" : "0x2",
     chainId: "0x1",
     blockNumber: block ? quantity(block.number) : null,
     blockHash: block?.hash ?? null,
@@ -449,7 +449,7 @@ function ethereumFixture(draw: Rng, fixedState?: "succeeded" | "failed" | "pendi
         blockNumber: quantity(block.number),
         blockHash: block.hash,
         logs,
-        type: "0x2",
+        type: blob ? "0x3" : "0x2",
         ...(blob ? { blobGasUsed: quantity(blob.used), blobGasPrice: quantity(blob.price) } : {}),
       }
     : null;
@@ -461,7 +461,8 @@ function ethereumFacts(fx: EthereumFixture, confirmations: number | null) {
   return {
     chain: "ethereum",
     action: fx.transfers.length ? "token-transfer-log" : fx.input !== "0x" ? "contract-call" : fx.value > 0n ? "native-value" : "unknown",
-    executionFeeEth: null,
+    executionFeeEth: fx.block && fx.blob ? decimal(fx.gasUsed * fx.price, 18) : null,
+    blobFeeEth: fx.block && fx.blob ? decimal(fx.blob.used * fx.blob.price, 18) : null,
     l1DataFeeEth: null,
     hash: fx.hash,
     state: fx.state,
@@ -744,6 +745,58 @@ simulate("binds each L2 receipt to its chain and reports only supported movement
       expect(read.notes.includes("approval-not-transfer")).toBe(state === "succeeded");
       expect(new Set(net.calls.map(c => c.provider))).toEqual(new Set(path.providers));
       expectEgress(net.calls, [fx.hash, fx.block!.hash]);
+    }
+  }
+});
+
+simulate("keeps the execution cost separate when a mined Ethereum blob fee cannot be verified", async draw => {
+  for (const state of ["succeeded", "failed"] as const) {
+    const fx = ethereumFixture(draw, state);
+    const execution = fx.gasUsed * fx.price;
+    const blobGas = 131072n;
+    const blobPrice = BigInt(draw.int(1, 9000));
+    const usual = ethereumRoute(fx, { publicnode: "ok", drpc: "ok" },
+      { publicnode: fx.block!.number + 1, drpc: fx.block!.number + 2 });
+    const used = quantity(blobGas);
+    const price = quantity(blobPrice);
+    const cases: { txType?: string; receiptType?: string; used?: string; price?: string; total?: bigint }[] = [
+      { txType: "0x3", receiptType: "0x3", used, price, total: execution + blobGas * blobPrice },
+      { txType: "0x3", receiptType: "0x3", used },
+      { txType: "0x3", receiptType: "0x3", price },
+      { txType: "0x3", receiptType: "0x3" },
+      { receiptType: "0x3" },
+      { txType: "0x3" },
+      { txType: "0x3", receiptType: "0x3", used, price: "0x0" },
+      { txType: "0x3", receiptType: "0x3", used: "0x0", price },
+      { txType: "0x2", receiptType: "0x3", used, price },
+      { txType: "0x7f", receiptType: "0x7f" },
+      ...["0x0", "0x1", "0x2", "0x4"].map(type => ({ txType: type, receiptType: type, total: execution })),
+    ];
+    for (const entry of cases) {
+      const net = network(call => {
+        if (call.rpc?.method === "eth_getTransactionByHash") return rpcReply(call, { ...fx.txJson, type: entry.txType });
+        if (call.rpc?.method === "eth_getTransactionReceipt") return rpcReply(call, {
+          ...fx.receiptJson, type: entry.receiptType, blobGasUsed: entry.used, blobGasPrice: entry.price,
+        });
+        return usual(call);
+      });
+      const facts = factsOf(await cryptoChainReader(deps(net.fetch))({
+        chain: "ethereum", subject: "transaction", value: fx.hash, permalink: `https://etherscan.io/tx/${fx.hash}`,
+      }, readerOptions()));
+      expect(facts).toContainEqual({ label: "Status", value: state });
+      if (entry.total !== undefined && entry.total > execution) {
+        expect(facts).toContainEqual({ label: "Execution fee", value: decimal(execution, 18) + " ETH" });
+        expect(facts).toContainEqual({ label: "Fee for posting blob data", value: decimal(blobGas * blobPrice, 18) + " ETH" });
+      } else {
+        expect(facts.some(fact => fact.label === "Fee for posting blob data")).toBe(false);
+      }
+      if (entry.total !== undefined) {
+        expect(facts).toContainEqual({ label: "Fee", value: decimal(entry.total, 18) + " ETH" });
+      } else {
+        expect(facts.some(fact => fact.label === "Fee")).toBe(false);
+        expect(facts).toContainEqual({ label: "Execution fee", value: decimal(execution, 18) + " ETH" });
+        expect(facts.some(fact => fact.label === "Note" && fact.value.includes("full fee could not be verified"))).toBe(true);
+      }
     }
   }
 });
@@ -1260,6 +1313,34 @@ simulate("reports the benchmark Bitcoin fee in sats and BTC", async (draw) => {
   expect(factValue(facts, "Fee")).toBe(`0.00046355 BTC (46355 sats, ${Math.floor(tenths / 10)}.${tenths % 10} sat/vB)`);
   expect(facts.filter((entry) => entry.label === "Output").map((entry) => entry.value))
     .toEqual([`0.6 BTC to ${r.outputs[0].address}`, `0.4 BTC to ${r.outputs[1].address}`]);
+});
+
+simulate("separates a Bitcoin payment from its output total and identifies a block reward", async (draw) => {
+  const tx = bitcoinTx(draw, hex(draw, 32), true);
+  for (const count of [1, 4, 5, 12]) {
+    tx.outputs = Array.from({length: count}, () => ({address: draw.pick(BTC_ADDRESSES), value: draw.int(600, 200000)}));
+    const total = tx.outputs.reduce((sum, item) => sum + item.value, 0);
+    tx.inputs = [{address: draw.pick(BTC_ADDRESSES), value: total + tx.fee}];
+    const payment = esploraJson(tx);
+    const generation = { ...payment, fee: 0, vin: [{txid: "0".repeat(64), vout: 4294967295, prevout: null, is_coinbase: true}] };
+    for (const [body, reward] of [[payment, false], [generation, true]] as const) {
+      const net = network(call => call.url.endsWith("/blocks/tip/height") ? new Response(String(tx.block!.height + 5)) : json(body));
+      const view = factsOf(await cryptoChainReader(deps(net.fetch))({
+        chain: "bitcoin", subject: "transaction", value: tx.txid, permalink: "https://mempool.space/tx/" + tx.txid,
+      }, readerOptions()));
+      expect(factValue(view, "Total output")).toContain(decimal(BigInt(total), 8) + " BTC");
+      expect(factValue(view, "Outputs")).toContain(String(count));
+      expect(factValue(view, "Outputs")?.includes("some outputs are shown")).toBe(count > 4);
+      expect(factValue(view, "Total output")?.includes("including any change")).toBe(!reward && count > 1);
+      expect(factValue(view, "Transaction type")?.includes("block reward") ?? false).toBe(reward);
+      expect(view.filter(item => item.label === "Output")).toHaveLength(Math.min(count, 4));
+      expectEgress(net.calls, [tx.txid]);
+    }
+    const bad = { ...generation, vin: [{...generation.vin[0], txid: hex(draw, 32)}] };
+    const net = network(() => json(bad));
+    const lookup = await readCryptoTransaction({chain:"bitcoin", txid:tx.txid, evidence:{kind:"permalink", url:"https://mempool.space/tx/" + tx.txid}}, deps(net.fetch));
+    expect(lookup).toMatchObject({kind:"read", result:null});
+  }
 });
 
 /** A public Solana RPC that refuses a getTransaction whose version cap is below the transaction's. */
@@ -2072,6 +2153,34 @@ describe("public chain reads", () => {
       expect(new Set((read as { notes: string[] }).notes)).toEqual(notes);
     }
   });
+
+  simulate("reports the providers that returned wallet history, including a valid empty page", async draw => {
+    const target = { chain: "bitcoin", subject: "address", value: P2WPKH } as const;
+    const options = { address: P2WPKH, side: "in" as const };
+    const common = bitcoinTx(draw, hex(draw, 32), true, options);
+    const recent = bitcoinTx(draw, hex(draw, 32), false, options);
+    for (const state of ["empty", "mixed", "one-timeout"] as const) {
+      const net = network(call => {
+        if (state === "one-timeout" && call.provider === "blockstream.info") return new Response(null, { status: 503 });
+        const rows = state !== "mixed" ? [] : call.provider === "mempool.space" ? [recent, common] : [common];
+        return json(rows.map(esploraJson));
+      });
+      const read = await cryptoChainReader(deps(net.fetch))(target, readerOptions());
+      expect(read.ok).toBe(true);
+      if (!read.ok) throw new Error("Expected validated history");
+      expect(read.answeredProviders).toEqual(state === "one-timeout" ? ["mempool.space"] : [...ESPLORA]);
+      if (state === "mixed") {
+        expect(read.facts).toContainEqual({ label: "Sources", value: "both providers returned history, but their lists differ" });
+        const items = read.facts.filter(fact => fact.label === "Transaction");
+        expect(items).toHaveLength(2);
+        expect(items.find(fact => fact.value.includes("unconfirmed"))?.value).toContain("one provider listed this entry");
+        expect(items.find(fact => !fact.value.includes("unconfirmed"))?.value).not.toContain("one provider listed this entry");
+      } else {
+        expect(read.facts.filter(fact => fact.label === "Transaction")).toEqual([]);
+        expect(read.facts.some(fact => fact.label === "History shown" && fact.value.includes("0"))).toBe(true);
+      }
+    }
+  }, { runs: 2 });
 
   it("marks Bitcoin history partial when Esplora returns its full page", async () => {
     const draw = rng(5);

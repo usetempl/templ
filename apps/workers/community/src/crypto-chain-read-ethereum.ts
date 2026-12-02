@@ -85,6 +85,7 @@ type EvmAction =
 export type EthereumTxFacts = {
   action: EvmAction;
   executionFeeEth: string | null;
+  blobFeeEth: string | null;
   l1DataFeeEth: string | null;
   chain: CryptoEvmNetwork;
   hash: Hex;
@@ -184,6 +185,7 @@ const absent = (raw: unknown) => raw === null || raw === undefined;
 const eth = (wei: bigint) => formatUnits(wei, 18);
 
 type RpcTx = {
+  type: bigint | null;
   hash: Hex;
   from: Hex;
   to: Hex | null;
@@ -201,6 +203,7 @@ function rpcTx(raw: unknown, chain: CryptoEvmNetwork): RpcTx {
   if ((blockNumber === null) !== (blockHash === null)) invalid("tx block");
   if (!absent(raw.chainId) && quantity(raw.chainId) !== BigInt(cryptoEvmChainIds[chain])) invalid("chain id");
   return {
+    type: absent(raw.type) ? null : quantity(raw.type),
     hash: hash32(raw.hash),
     from: address(raw.from),
     to: raw.to === null ? null : address(raw.to),
@@ -222,13 +225,24 @@ type RpcReceipt = {
   contractAddress: Hex | null;
   gasUsed: bigint;
   effectiveGasPrice: bigint | null;
-  blobFee: bigint;
+  blobFee: bigint | null;
   l1DataFee: bigint | null;
   blockNumber: bigint;
   blockHash: Hex;
   logs: RpcLog[];
 };
-function rpcReceipt(raw: unknown, requireLogIdentity: boolean): RpcReceipt {
+function ethereumBlobFee(txType: bigint | null, raw: Record<string, unknown>): bigint | null {
+  const receiptType = absent(raw.type) ? null : quantity(raw.type);
+  if (txType !== null && receiptType !== null && txType !== receiptType) return null;
+  const type = txType ?? receiptType;
+  const used = absent(raw.blobGasUsed) ? null : quantity(raw.blobGasUsed);
+  const price = absent(raw.blobGasPrice) ? null : quantity(raw.blobGasPrice);
+  if (type === 3n) return used !== null && used > 0n && price !== null && price > 0n ? used * price : null;
+  const ordinary = type === 0n || type === 1n || type === 2n || type === 4n;
+  return ordinary && used === null && price === null ? 0n : null;
+}
+
+function rpcReceipt(raw: unknown, requireLogIdentity: boolean, chain: CryptoEvmNetwork, txType: bigint | null): RpcReceipt {
   if (!isRecord(raw)) return invalid("receipt");
   const status = quantity(raw.status);
   if (status > 1n) invalid("status");
@@ -252,10 +266,7 @@ function rpcReceipt(raw: unknown, requireLogIdentity: boolean): RpcReceipt {
     gasUsed: quantity(raw.gasUsed),
     effectiveGasPrice: absent(raw.effectiveGasPrice) ? null : quantity(raw.effectiveGasPrice),
     l1DataFee: absent(raw.l1Fee) ? null : quantity(raw.l1Fee),
-    blobFee:
-      absent(raw.blobGasUsed) || absent(raw.blobGasPrice)
-        ? 0n
-        : quantity(raw.blobGasUsed) * quantity(raw.blobGasPrice),
+    blobFee: chain === "ethereum" ? ethereumBlobFee(txType, raw) : 0n,
     blockNumber: quantity(raw.blockNumber),
     blockHash: hash32(raw.blockHash),
     logs,
@@ -351,16 +362,18 @@ function txFacts(
   const price = receipt?.effectiveGasPrice ?? (chain === "ethereum" ? tx.gasPrice : null);
   if (chain === "ethereum" && receipt && price === null) invalid("gas price");
   const gasFee = receipt && price !== null ? receipt.gasUsed * price : null;
+  const blobFee = chain === "ethereum" && receipt?.blobFee != null && receipt.blobFee > 0n ? receipt.blobFee : null;
   const opFees = chain === "op-mainnet" || chain === "base";
   // Nitro includes its parent-chain charge in gasUsed. OP-family receipts
   // expose the L1 fee but do not consistently include every operator charge.
-  const fee = gasFee !== null && receipt && !opFees ? gasFee + (chain === "ethereum" ? receipt.blobFee : 0n) : null;
+  const fee = gasFee !== null && receipt?.blobFee != null && !opFees ? gasFee + receipt.blobFee : null;
   const state = receipt ? (receipt.succeeded ? "succeeded" : "failed") : "pending";
   const approval = provenApproval(chain, tx, receipt);
   return {
     chain,
     action: action(tx.to, tx.input, tx.value, tokenTransferCount, approval !== null),
-    executionFeeEth: opFees && gasFee !== null ? eth(gasFee) : null,
+    executionFeeEth: gasFee !== null && (fee === null || blobFee !== null) ? eth(gasFee) : null,
+    blobFeeEth: blobFee === null ? null : eth(blobFee),
     l1DataFeeEth: opFees && receipt?.l1DataFee != null ? eth(receipt.l1DataFee) : null,
     hash: tx.hash,
     state,
@@ -407,7 +420,7 @@ async function observeTx(
   if (!receiptReply.ok) return { provider, ok: false, failure: receiptReply.failure };
   try {
     const tx = txReply.result === null ? null : rpcTx(txReply.result, chain);
-    const receipt = receiptReply.result === null ? null : rpcReceipt(receiptReply.result, provider === "alchemy-ethereum");
+    const receipt = receiptReply.result === null ? null : rpcReceipt(receiptReply.result, provider === "alchemy-ethereum", chain, tx?.type ?? null);
     if (!tx) {
       if (receipt) invalid("receipt without transaction");
       return { provider, ok: true, value: { found: false } };

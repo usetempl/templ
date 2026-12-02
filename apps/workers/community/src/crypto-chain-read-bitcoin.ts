@@ -228,7 +228,11 @@ function esploraTx(raw: unknown): Parsed {
   if (coinbase && raw.vin.length !== 1) invalid("coinbase");
   const inputs = raw.vin.map((input: unknown) => {
     if (!isRecord(input) || typeof input.is_coinbase !== "boolean") return invalid("vin");
-    if (input.is_coinbase) return { address: null, valueSats: null };
+    if (input.is_coinbase) {
+      if (input.txid !== "0".repeat(64) || input.vout !== 0xffffffff || input.prevout != null || fee !== 0)
+        return invalid("coinbase input");
+      return { address: null, valueSats: null };
+    }
     if (!isRecord(input.prevout)) return invalid("prevout");
     return { address: answerAddress(input.prevout), valueSats: integer(input.prevout.value) };
   });
