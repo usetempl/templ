@@ -211,14 +211,16 @@ export async function groundedPassages(
   now: number,
   question: string,
   preferFaqs = false,
+  researchedDocument?: string,
 ): Promise<GroundedContext> {
-  const context = await completeContext(db, storageGrant, now);
+  const context = preferFaqs && researchedDocument ? null : await completeContext(db, storageGrant, now);
   return (
     context ??
     (await selectKnowledgeContext(db, {
       text: question,
       maxBytes: CONTEXT_BYTES,
       preferFaqs,
+      researchedDocument,
       storageGrant,
       now,
     }))

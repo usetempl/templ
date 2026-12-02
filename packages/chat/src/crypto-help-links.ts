@@ -63,6 +63,22 @@ export const CRYPTO_PROVIDER_PAGES = {
 } as const;
 export type CryptoProviderPage = (typeof CRYPTO_PROVIDER_PAGES)[keyof typeof CRYPTO_PROVIDER_PAGES];
 
+/** Fixed public references offered to the existing multilingual guide selector.
+ * A title is a discovery hint. Only fetched, current member-safe passages are evidence. */
+export const reviewedArticles = {
+  aave: [
+    { title: "Aave V3 supply, aTokens and accrued interest", url: "https://aave.com/docs/aave-v3/markets/supply", terms: "aToken interest supply withdraw underlying" },
+    { title: "Aave borrowing, variable interest and loan balances", url: "https://aave.com/help/borrowing/borrow-tokens", terms: "borrow interest rate debt" },
+    { title: "Aave health factor and liquidations", url: "https://aave.com/help/borrowing/liquidations", terms: "health factor liquidation collateral" },
+  ],
+  uniswap: [
+    { title: "Uniswap concentrated liquidity, position ranges and fees", url: "https://developers.uniswap.org/docs/get-started/concepts/liquidity-providers/concentrated-liquidity", terms: "range price liquidity fees single asset" },
+    { title: "Uniswap swaps, price impact, slippage and minimum output", url: "https://developers.uniswap.org/docs/get-started/concepts/traders/swaps", terms: "minimum output slippage price impact" },
+    { title: "Uniswap swap fees and fee tiers", url: "https://developers.uniswap.org/docs/get-started/concepts/fees", terms: "swap fee tiers liquidity" },
+  ],
+};
+export type ReviewedResearchArticle = (typeof reviewedArticles.aave)[number];
+
 const fixedLinks: readonly CryptoLink[] = [
   { label: "Receive bitcoin in Blockstream App", url: "https://help.blockstream.com/blockstream-app/set-up-transact-recover-your-wallet/receive-bitcoin", kind: "guide", networks: ["bitcoin"] },
   { label: "Unwanted tokens and NFTs in Phantom", url: "https://help.phantom.com/articles/38409446731539", kind: "guide", networks: ["solana", ...EVM] },
@@ -206,6 +222,9 @@ export const CRYPTO_BARE_HOSTS: ReadonlySet<string> = new Set(fixedLinks.map(lin
 const fixedUrls = new Set(fixedLinks.map(link => link.url));
 export const CRYPTO_LINKS: readonly CryptoLink[] = [
   ...fixedLinks,
+  ...Object.values(reviewedArticles).flat().filter(article => !fixedUrls.has(article.url)).map((article): CryptoLink => ({
+    label: article.title, url: article.url, kind: "guide", networks: EVM,
+  })),
   { label: "Templ support limits", url: "https://usetempl.com/safety", kind: "guide", networks: [] },
   ...protocolDocs.filter(page => !fixedUrls.has(page.url)).map((page): CryptoLink => ({
     label: page.name + " docs",

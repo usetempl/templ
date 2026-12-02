@@ -18,7 +18,7 @@ import {
   cryptoLinkProblem,
   withCryptoSources,
 } from "../src/crypto-links";
-import { researchCryptoDocs } from "../src/crypto-research";
+import { researchCryptoDocs, reviewedResearchArticles } from "../src/crypto-research";
 import {
   CRYPTO_GROUNDED_SYSTEM,
   CRYPTO_GROUNDED_VERIFIER_SYSTEM,
@@ -333,12 +333,18 @@ async function ask(
   pages: { url: string; text: string }[],
   reply: string,
   cite = true,
+  crowded = false,
+  articleTitle?: string,
 ) {
   const desk = room === DESK;
   const model = desk ? CRYPTO_SUPPORT_MODEL : DEFAULT_SUPPORT_MODEL;
   const db = knowledgeTestDb();
   ensureSchema(db, T);
   writeMeta(db, "room", room);
+  if (crowded) {
+    for (let i = 0; i < 80; i++)
+      addSource(db, { kind: "faq", title: "Wallet display question " + i, text: "This guide explains how to view wallet activity. ".repeat(20) }, T);
+  }
   const ids: string[] = [];
   for (const page of pages) {
     const source = addSource(db, { kind: "doc", url: page.url, title: "Official page" }, T);
@@ -386,11 +392,25 @@ async function ask(
       ? "triage"
       : system.startsWith("You independently check") ? "verify" : "answer";
     calls.push({ kind, system, user });
-    const sources = kind === "verify"
+    let sources = kind === "verify"
       ? (JSON.parse(user).passages as { sourceId: string }[]).map((passage) => passage.sourceId)
       : kind === "answer" && cite ? ids : [];
+    let output = kind === "triage" ? "other" : kind === "verify" ? "Supported." : reply;
+    if (crowded && kind === "answer") {
+      const request = JSON.parse(user) as { guides?: { preview?: string; title: string; id: string }[]; passages?: { excerpt: string; sourceId: string }[] };
+      if (request.guides) {
+        const selected = request.guides.find(guide => articleTitle ? guide.title === articleTitle : guide.preview?.includes(reply));
+        expect(selected, "The selector needs the source passage").toBeDefined();
+        sources = [selected!.id];
+        output = "Selected.";
+      } else {
+        const passage = request.passages?.find(item => item.excerpt.includes(reply));
+        expect(passage, "The answering model needs the selected evidence").toBeDefined();
+        sources = [passage!.sourceId];
+      }
+    }
     return { kind: "answer", model, usage: {}, value: {
-      action: "reply", text: kind === "triage" ? "other" : kind === "verify" ? "Supported." : reply,
+      action: "reply", text: output,
       confidence: "high", handoffReason: null, sources, facts: [], claims: [], comparisons: [], summary: "",
     } };
   };
@@ -453,6 +473,42 @@ const BEGINNERS = [
 ];
 
 describe("crypto desk replies", () => {
+  simulate("a multilingual guide selection reads one fixed first-party article and delivers its verified source", async draw => {
+    const question = draw.pick(["Aave 供給市場の仕組みは？", "Aave에서 예치한 자산은 어디에 표시되나요?"]);
+    const article = reviewedResearchArticles(question)[0]!;
+    const reply = "The supply balance is represented by aTokens.";
+    const reads: string[] = [];
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+      const url = new URL(String(input));
+      if (url.hostname === "cloudflare-dns.com")
+        return Response.json({ Answer: [{ type: 1, data: "1.1.1.1" }] });
+      reads.push(url.href);
+      expect(url.href).toBe(article.url);
+      return new Response("<title>Aave supply guide</title><main><nav>Menu</nav></main>" +
+        "<script><article>Wrong script text</article></script><article><p>" + reply + "</p></article>",
+        { headers: { "content-type": "text/html" } });
+    });
+    try {
+      const result = await ask(DESK, question, [], reply, true, true, article.title);
+      expect(reads).toEqual([article.url]);
+      expect(result.replies).toEqual([reply + sourcesFor(article.title)]);
+      expect(result.handoffs).toEqual([]);
+      expect(result.calls.map(call => call.kind)).toEqual(["answer", "answer", "verify"]);
+    } finally { vi.unstubAllGlobals(); }
+  }, { runs: 2 });
+
+  simulate("delivers a receipt-backed answer using the selected named protocol document", async (draw) => {
+    const url = "https://help.lido.fi/en/";
+    const question = "Where does the Lido guide show an activity estimate?";
+    const reply = "The activity panel shows the estimate.";
+    const pages = draw.shuffle([
+      { url, text: ["Site navigation and background. ".repeat(30), reply + " Read the entry details for the reporting period.".repeat(18)].join("\n\n") },
+      { url: "https://other.example/estimate", text: "Activity estimate: this manual describes a separate product. ".repeat(14) },
+    ]);
+    const result = await ask(DESK, question, pages, reply, true, true);
+    expect(result.replies).toEqual([reply + sourcesFor("Lido docs")]);
+    expect(result.handoffs).toEqual([]);
+  }, { runs: 3 });
   simulate(
     "sends beginner wallet help with reviewed links, and only reviewed source pages, in the visitor's language",
     async (draw) => {

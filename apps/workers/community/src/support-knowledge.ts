@@ -1,3 +1,5 @@
+import { isReviewedResearchArticle } from "./crypto-research";
+import { CRYPTO_SUPPORT_WORKSPACE } from "./crypto-support";
 import { websiteUrl } from "./website-brand";
 import { telegramKnowledgeOperation } from "./support-knowledge-telegram";
 import { learningKnowledgeOperation, forgetLearningKnowledge, learnedReplyCorrectionSources, quarantineLearnedReplySource } from "./support-knowledge-learning";
@@ -299,7 +301,8 @@ async function refreshSource(
 ) {
   const row = sourceRow(db, id);
   if (!row || row.kind !== "doc" || row.origin === "upload" || !row.url) return;
-  const page = await fetchPage(row.url, includeBrand || findSuggestion ? null : row.etag, dependencies, includeBrand, findSuggestion);
+  const pinned = isReviewedResearchArticle(row.url) && readMeta(db, "room") === "room:" + CRYPTO_SUPPORT_WORKSPACE;
+  const page = await fetchPage(row.url, includeBrand || findSuggestion ? null : row.etag, dependencies, includeBrand, findSuggestion, pinned ? "exact" : false, pinned);
   if (page.kind === "text")
     recordFetch(
       db,

@@ -1,4 +1,4 @@
-import { protocolDocs } from "@templ/chat/crypto-help-links";
+import { protocolDocs, reviewedArticles, type ReviewedResearchArticle } from "@templ/chat/crypto-help-links";
 import { REDACTION_MARKERS } from "@templ/chat/support-safety";
 import { CRYPTO_SUPPORT_WORKSPACE } from "./crypto-support";
 import { fetchPage, type IngestDependencies } from "./knowledge-ingest";
@@ -212,6 +212,21 @@ function protocolIn(question: string) {
   return matches[0]?.url;
 }
 
+export type { ReviewedResearchArticle };
+
+export function reviewedResearchArticles(question: string): readonly ReviewedResearchArticle[] {
+  if (protocolIn(question) === null) return [];
+  const named = protocolDirectories.filter(([pattern]) => pattern.test(question));
+  if (named.length !== 1) return [];
+  if (named[0]![1] === "https://aave.com/sitemap.xml") return reviewedArticles.aave;
+  if (named[0]![1] === "https://developers.uniswap.org/llms.txt") return reviewedArticles.uniswap;
+  return [];
+}
+
+export function isReviewedResearchArticle(url: string) {
+  return Object.values(reviewedArticles).some(articles => articles.some(article => article.url === url));
+}
+
 type CachedDirectory = { until: number; index: string };
 const directoryCache = new WeakMap<KnowledgeDb, Map<string, CachedDirectory>>();
 
@@ -236,17 +251,18 @@ export async function researchCryptoDocs(
   question: string,
   now: number,
   dependencies: IngestDependencies = {},
-) {
+  selected?: ReviewedResearchArticle,
+): Promise<string | undefined> {
   if (room !== "room:" + CRYPTO_SUPPORT_WORKSPACE) return;
   const protocol = protocolIn(question);
   if (protocol === null) return;
   const exists = (url: string) =>
     db.sql.exec("SELECT id FROM kb_sources WHERE url = ?", url).toArray().length > 0;
+  if (selected && !reviewedResearchArticles(question).some(article => article.url === selected.url)) return;
   const namedGuide = protocolDirectories.find(([pattern]) => pattern.test(question))?.[1];
-  const direct = namedGuide ? undefined : protocol;
+  const direct = selected?.url ?? (namedGuide ? undefined : protocol);
   const directory = namedGuide ?? directories.find(([pattern]) => pattern.test(question))?.[1];
   if (!direct && (!directory || !topicTerms(question).length)) return;
-  if (direct && exists(direct)) return;
   let reserved = false;
   let url = direct;
   if (!url && directory) {
@@ -278,9 +294,11 @@ export async function researchCryptoDocs(
     if (!index) return;
     url = selectResearchPage(directory, index, question);
   }
-  if (!url || exists(url) || (!reserved && !reserveResearch(db, now))) return;
+  if (!url) return;
+  if (exists(url)) return url;
+  if (!reserved && !reserveResearch(db, now)) return;
   const sourceUrl = url;
-  const page = await fetchPage(url, null, dependencies, false, false, url === protocol ? "exact" : true);
+  const page = await fetchPage(url, null, dependencies, false, false, url === protocol || selected ? "exact" : true, isReviewedResearchArticle(url));
   if (page.kind !== "text") return;
   const sha256 = await sha256Hex(page.text);
   db.transaction(() => {
@@ -288,4 +306,5 @@ export async function researchCryptoDocs(
     const source = addSource(db, { kind: "doc", url: sourceUrl }, now);
     recordFetch(db, source.id, { ...page, sha256 }, now);
   });
+  return sourceUrl;
 }

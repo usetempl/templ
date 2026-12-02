@@ -124,6 +124,12 @@ function decodeEntities(text: string): string {
     return ENTITIES[name.toLowerCase()] ?? all;
   });
 }
+function readableMarkup(html: string) {
+  return html
+    .replace(/<(script|style|noscript|svg|nav|header|footer|form|template|iframe)\b[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ");
+}
+
 /** Readable text and the title of an HTML page: scripts, styles, navigation
  * and forms are dropped; block elements become paragraph breaks. */
 export function htmlToText(html: string): { title: string | null; text: string } {
@@ -132,9 +138,7 @@ export function htmlToText(html: string): { title: string | null; text: string }
     /<article[^>]*>([\s\S]*?)<\/article>/i.exec(html)?.[1] ??
     /<body[^>]*>([\s\S]*?)<\/body>/i.exec(html)?.[1] ??
     html;
-  const text = main
-    .replace(/<(script|style|noscript|svg|nav|header|footer|form|template|iframe)\b[\s\S]*?<\/\1>/gi, " ")
-    .replace(/<!--[\s\S]*?-->/g, " ")
+  const text = readableMarkup(main)
     .replace(/<(?:br|hr)\s*\/?>/gi, "\n")
     .replace(/<\/(?:p|div|section|li|h[1-6]|tr|pre|blockquote|dd|dt)>/gi, "\n\n")
     .replace(/<[^>]+>/g, " ");
@@ -181,6 +185,7 @@ export async function fetchPage(
   includeBrand = false,
   findSuggestion = false,
   sameHost: boolean | "exact" = false,
+  useReviewedArticle = false,
 ): Promise<PageFetch> {
   try {
     const response = await fetchWebsiteAsset(
@@ -208,6 +213,13 @@ export async function fetchPage(
       type === "text/html" || type === "application/xhtml+xml"
         ? htmlToText(body)
         : { title: /^#\s+(.+)$/m.exec(body)?.[1]?.trim() ?? null, text: body };
+    if (useReviewedArticle && !page.text.trim() && (type === "text/html" || type === "application/xhtml+xml")) {
+      // Some reviewed guides stream their actual article beside a layout-only main.
+      // A tag spelled inside a script, comment or template is not an article.
+      const markup = readableMarkup(body);
+      const article = /<article\b[^>]*>[\s\S]*?<\/article>/i.exec(markup);
+      if (article) page.text = htmlToText(article[0]).text;
+    }
     if ((await Promise.all([page.title ?? "", page.text].map((text) => detectStoredSecret(text)))).some(Boolean))
       return { kind: "failed", error: "secret-refused" };
     const brand = includeBrand && (type === "text/html" || type === "application/xhtml+xml")

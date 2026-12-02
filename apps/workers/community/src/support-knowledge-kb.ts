@@ -597,7 +597,7 @@ export async function readKnowledgeContext(
  * readKnowledgeContext, read in one transaction, so a later edit fails the same version check. */
 export async function selectKnowledgeContext(
   db: KnowledgeDb,
-  args: { text: string; maxBytes: number; storageGrant?: StorageUploadGrant | null; now?: number; preferFaqs?: boolean },
+  args: { text: string; maxBytes: number; storageGrant?: StorageUploadGrant | null; now?: number; preferFaqs?: boolean; researchedDocument?: string },
 ): Promise<Pick<KnowledgeContextPage, "hits" | "version">> {
   const uploadsAllowed = brainUploadUseAllowed(db, args.storageGrant, args.now ?? Date.now());
   const uploads = uploadsAllowed ? 1 : 0;
@@ -605,19 +605,28 @@ export async function selectKnowledgeContext(
   // A serialized hit takes at least 160 bytes, so this many rows of each list can fill the bound.
   const rows = Math.ceil(args.maxBytes / 160);
   const snapshot = db.transaction(() => {
-    let matched: Record<string, unknown>[] = [];
-    if (match)
+    const matches = (limit: number, url?: string): Record<string, unknown>[] => {
+      if (!match) return [];
       try {
-        matched = db.sql.exec(
-          `SELECT ${CONTEXT_ROW}, bm25(kb_fts) AS score FROM kb_fts JOIN kb_chunks c ON c.id = kb_fts.chunk_id JOIN kb_sources s ON s.id = c.source_id WHERE kb_fts MATCH ? AND ${CONTEXT} ORDER BY score, s.id, c.seq LIMIT ?`,
-          match, uploads, rows,
+        return db.sql.exec(
+          `SELECT ${CONTEXT_ROW}, bm25(kb_fts) AS score FROM kb_fts JOIN kb_chunks c ON c.id = kb_fts.chunk_id JOIN kb_sources s ON s.id = c.source_id WHERE kb_fts MATCH ? AND ${CONTEXT}${url ? " AND s.kind = 'doc' AND s.origin = 'link' AND s.url = ?" : ""} ORDER BY score, s.id, c.seq LIMIT ?`,
+          match, uploads, ...(url ? [url] : []), limit,
         ).toArray();
       } catch {
-        /* A question the index cannot parse still gets each source's passages. */
+        return [];
       }
+    };
+    const url = args.preferFaqs && args.researchedDocument;
+    let researched = url ? matches(3, url) : [];
+    if (url && !researched.length)
+      researched = db.sql.exec(
+        `SELECT ${CONTEXT_ROW} FROM kb_chunks c JOIN kb_sources s ON s.id = c.source_id WHERE ${CONTEXT} AND s.kind = 'doc' AND s.origin = 'link' AND s.url = ? ORDER BY c.seq LIMIT 1`,
+        uploads, url,
+      ).toArray();
     return {
       sources: contextSources(db, uploads),
-      matched,
+      matched: matches(rows),
+      researched,
       faqs: args.preferFaqs ? db.sql.exec(
         `SELECT ${CONTEXT_ROW} FROM kb_chunks c JOIN kb_sources s ON s.id = c.source_id WHERE ${CONTEXT} AND s.kind = 'faq' ORDER BY c.seq, s.id LIMIT ?`,
         uploads, rows,
@@ -646,7 +655,8 @@ export async function selectKnowledgeContext(
   const ranked = [...snapshot.matched, ...snapshot.spread];
   if (args.preferFaqs) {
     const manualBudget = Math.min(8 * 1024, Math.floor(args.maxBytes / 3));
-    take(ranked.filter(row => row.kind === "doc"), manualBudget, true);
+    take(snapshot.researched, manualBudget);
+    if (!chosen.size) take(ranked.filter(row => row.kind === "doc"), manualBudget, true);
     take([...snapshot.matched.filter(row => row.kind === "faq"), ...snapshot.faqs], args.maxBytes);
   }
   take(ranked, args.maxBytes);

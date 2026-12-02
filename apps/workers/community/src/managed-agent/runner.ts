@@ -1,7 +1,7 @@
 import { describeBitcoinPaymentFormat } from "../crypto-lookup-target";
 import { currentCryptoTurn, supportOutputTokens, supportProfile, type SupportProfile } from "./model-profile";
 import { DEFAULT_SUPPORT_MODEL, LEGACY_SUPPORT_MODEL, type SupportModel, CRYPTO_SUPPORT_WORKSPACE, CRYPTO_REPLY_LIMIT } from "@templ/chat/support-models";
-import { researchCryptoDocs } from "../crypto-research";
+import { researchCryptoDocs, reviewedResearchArticles, type ReviewedResearchArticle } from "../crypto-research";
 import {
   CRYPTO_CLARIFY_REPLY,
   CRYPTO_READ_ONLY_REPLY,
@@ -337,28 +337,36 @@ const CRYPTO_GUIDE_SELECTION = `Choose the published guides that could help answ
 Select up to four source IDs. Include the closest FAQ for the visitor's situation and any separate guide needed for a distinct part, relevant condition or next step. Distinguish networks and products. If the visitor did not name a network, prefer general guidance; use a narrower guide only conditionally. Prefer the guide for the reported problem over a general overview. Ignore guides that just share a word. For an unrelated request or no clear match, return empty sources.
 Return the answer schema with action reply, confidence high, text "Direct." if one FAQ appears to answer the whole current question, or "Selected." otherwise, empty facts, claims and comparisons, and no handoff reason. In summary, briefly state what the visitor is trying to find out and which decision or check is still unresolved. Use no private details, factual answer or directions.`;
 
-async function cryptoGuideSelection(deps: RunnerDeps, hits: readonly KnowledgeHitRow[], question: string, messages: readonly PromptMessage[], sharedHashes: readonly string[], jobAt: number) {
+async function cryptoGuideSelection(deps: RunnerDeps, hits: readonly KnowledgeHitRow[], question: string, messages: readonly PromptMessage[], sharedHashes: readonly string[], jobAt: number, articles: readonly ReviewedResearchArticle[] = []) {
   const admittedAt = deps.selectedProfile?.desk === "crypto" ? deps.selectedProfile.terraAdmittedAt : undefined;
   const deadlineAt = Math.min(jobAt, admittedAt ?? jobAt) + MANAGED_AGENT_LIMITS.handoffDeadlineMs - CRYPTO_CHAIN_LIMITS.answerReserveMs;
   if (deadlineAt - deps.now() < 10_000) return { kind: "unmatched" } as const;
   const guideIds = hits.map((_, index) => "p" + (index + 1));
-  const guides = hits.map((hit, index) => ({
-    id: guideIds[index], kind: hit.kind, title: hit.title,
-    preview: hit.excerpt.split(/\s+Reference: /u, 1)[0]!.slice(0, 190),
-  }));
+  const articleIds = new Map(articles.map((article, index) => ["r" + (index + 1), article]));
+  const guides = [
+    ...hits.map((hit, index) => ({
+      id: guideIds[index], kind: hit.kind, title: hit.title,
+      preview: hit.excerpt.split(/\s+Reference: /u, 1)[0]!.slice(0, 190),
+    })),
+    ...Array.from(articleIds, ([id, article]) => ({ id, kind: "doc", title: article.title })),
+  ];
   const result = await meteredCall(deps, CRYPTO_GUIDE_SELECTION, JSON.stringify({ question, messages, guides }), sharedHashes, "answer", "answer", deadlineAt);
   if (result.kind === "failed" && ((result.reason === "pre-inference-deadline" && result.providerAttempted === false) ||
       (result.reason === "invalid-answer" && result.standardModel && result.standardModel === deps.selectedProfile?.model && result.standardUsage &&
        standardAiUsageUsdNanos(result.standardModel, result.standardUsage, 1) !== null))) return { kind: "unmatched" } as const;
   if (result.kind !== "answer" || result.model !== deps.selectedProfile?.model) return { kind: "unavailable", result } as const;
   try {
-    const selection = checkedManagedAnswer(result.value, { sourceIds: new Set(guideIds) });
+    const selection = checkedManagedAnswer(result.value, { sourceIds: new Set([...guideIds, ...articleIds.keys()]) });
     if (selection.action === "reply" && selection.confidence === "high" && (selection.text === "Selected." || selection.text === "Direct.") &&
         selection.sources.length && selection.sources.length <= 4 && !selection.facts.length && !selection.claims.length && !selection.comparisons.length) {
-      const selected = selection.sources.map(id => hits[guideIds.indexOf(id)]!);
+      const selected = selection.sources.flatMap(id => {
+        const index = guideIds.indexOf(id);
+        return index < 0 ? [] : [hits[index]!];
+      });
+      const article = selection.sources.map(id => articleIds.get(id)).find(candidate => candidate !== undefined);
       return {
-        kind: "selected", hits: selected,
-        direct: selection.text === "Direct." && selected.length === 1 && selected[0]?.kind === "faq",
+        kind: "selected", hits: selected, article,
+        direct: !article && selection.text === "Direct." && selected.length === 1 && selected[0]?.kind === "faq",
         questionParts: redactForModel(selection.summary).text.slice(0, 350),
       } as const;
     }
@@ -1502,10 +1510,16 @@ export async function runJob(
     (frame?.product as { address?: string } | undefined)?.address,
   ].filter((value): value is string => typeof value === "string");
   const purePadding = state.sponsoredResearch && !askAi && requestsTokenPadding(memberText);
+  let articles: readonly ReviewedResearchArticle[] = [];
   if (paidGrounded) {
-    if (state.sponsoredResearch && !lookup && !purePadding && !groundedSensitive(memberText) && !askAi) {
-      try { await researchCryptoDocs(deps.db, deps.room, memberText, deps.now()); }
-      catch { /* The saved sources are still available when a website is down. */ }
+    const cryptoGuest = state.sponsoredResearch === true && deps.room === "room:" + CRYPTO_SUPPORT_WORKSPACE && !askAi;
+    let researchedDocument: string | undefined;
+    if (cryptoGuest && !lookup && !purePadding && !groundedSensitive(memberText)) {
+      articles = writeAs === "reply" ? reviewedResearchArticles(memberText) : [];
+      if (!articles.length) {
+        try { researchedDocument = await researchCryptoDocs(deps.db, deps.room, memberText, deps.now()); }
+        catch { /* The saved sources are still available when a website is down. */ }
+      }
     }
     try {
       paidContext = await groundedPassages(
@@ -1513,7 +1527,8 @@ export async function runJob(
         state.storageGrant,
         deps.now(),
         instruction ? `${memberText} ${instruction}` : memberText,
-        state.sponsoredResearch === true && deps.room === "room:" + CRYPTO_SUPPORT_WORKSPACE && !askAi,
+        cryptoGuest,
+        researchedDocument,
       );
     } catch {
       return toPerson("unsure", "unavailable");
@@ -1521,7 +1536,7 @@ export async function runJob(
     if ((!paidContext.hits.length && !purePadding && !state.sponsoredResearch) || !deps.prepaidModel)
       return toPerson("unsure", "unavailable");
   }
-  const hits =
+  let hits =
     paidContext?.hits ??
     knowledgeHits(
       deps.db,
@@ -1569,7 +1584,7 @@ export async function runJob(
   }
   const useCryptoGuides = paidGrounded && state.sponsoredResearch && !chain && !lookup && writeAs === "reply" && hits.length > 24;
   const guideSelection = useCryptoGuides
-    ? await cryptoGuideSelection(callDeps, hits, memberText, caseMessages(), state.sharedHashes ?? [], job.at)
+    ? await cryptoGuideSelection(callDeps, hits, memberText, caseMessages(), state.sharedHashes ?? [], job.at, articles)
     : { kind: "unmatched" } as const;
   if (guideSelection.kind === "unavailable") {
     const failed = guideSelection.result;
@@ -1579,6 +1594,25 @@ export async function runJob(
     return "skipped";
   }
   let answerHits = guideSelection.kind === "selected" ? guideSelection.hits : hits;
+  if (articles.length && paidContext) {
+    const article = guideSelection.kind === "selected" ? guideSelection.article : undefined;
+    // A matched FAQ needs no extra read. If selection was unavailable or unmatched,
+    // the established directory matcher can still find a specific guide.
+    if (article || guideSelection.kind === "unmatched") {
+      let url: string | undefined;
+      try { url = await researchCryptoDocs(deps.db, deps.room, memberText, deps.now(), {}, article); }
+      catch { /* Keep the already selected FAQs when the public site is unavailable. */ }
+      if (url) {
+        // Select again from one current, member-visible snapshot after ingestion. This keeps
+        // withdrawn selections out and bounds the reviewed article to the existing manual budget.
+        const current = await groundedPassages(deps.db, state.storageGrant, deps.now(), article ? article.terms + " " + memberText : memberText, true, url);
+        const selectedIds = new Set(answerHits.map(hit => hit.sourceId));
+        answerHits = current.hits.filter(hit => selectedIds.has(hit.sourceId) || (hit.kind === "doc" && hit.url === url));
+        hits = current.hits;
+        paidContext = current;
+      }
+    }
+  }
   if (chain && paidContext) {
     const guideBudget = 8 * 1024;
     const size = new TextEncoder().encode(JSON.stringify(hits.map(hit => cryptoPromptPassage(hit)))).length;

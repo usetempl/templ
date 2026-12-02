@@ -41,3 +41,50 @@ it("keeps desk FAQs available beside matching manuals when a translated question
     db.raw.close();
   }
 });
+
+simulate("keeps the selected public article's useful section in a crowded desk library", async (draw) => {
+  const db = knowledgeTestDb();
+  ensureSchema(db, START);
+  const url = "https://help.lido.fi/en/";
+  const query = "settlement estimate";
+  const publicFact = "The public guide explains the settlement estimate in the activity panel.";
+  const page = (url: string, text: string, title: string) => {
+    const { id } = addSource(db, { kind: "doc", url }, START);
+    recordFetch(db, id, { kind: "text", title, text, etag: null, sha256: id }, START);
+    return id;
+  };
+  const docs = (context: GroundedContext) => context.hits.filter(hit => hit.url === url);
+  try {
+    for (let i = 0; i < 80; i++)
+      addSource(db, { kind: "faq", title: "Desk question " + i, text: "General help on viewing your wallet activity. ".repeat(23) }, START);
+    for (let i = 0; i < 52; i++) {
+      const sections = Array.from({ length: 8 }, (_, j) => `Section ${j}. ${"Settlement estimate timing for this product. ".repeat(22)}`);
+      page(`https://other.example/manual-${i}`, sections.join("\n\n"), "Settlement estimate timing");
+    }
+    const opening = "This is the project overview. ".repeat(30).trim();
+    const section = publicFact + " Historical records appear beside each entry in the interface.".repeat(15);
+    const id = page(url, [opening, ...draw.shuffle(["An unrelated section. ".repeat(41), section])].join("\n\n"), "Project manual");
+    const desk = () => groundedPassages(db, null, START, query, true, url);
+    const previous = await groundedPassages(db, null, START, query, true);
+    expect(docs(previous)).toEqual([]);
+    const selected = await desk();
+    expect(docs(selected).some(hit => hit.excerpt.includes(publicFact))).toBe(true);
+    expect(docs(selected).length).toBeLessThanOrEqual(3);
+    expect(selected.hits.filter(hit => hit.kind === "faq").length).toBeGreaterThan(35);
+    expect(bytes(selected.hits.map(hit => cryptoPromptPassage(hit)))).toBeLessThanOrEqual(BOUND);
+    expect(selected.version).toEqual(previous.version);
+    const translated = await groundedPassages(db, null, START, "待处理的记录", true, url);
+    expect(docs(translated).map(hit => hit.sourceId)).toEqual([`kb:${id}-1`]);
+    const neighbor = await groundedPassages(db, null, START, query);
+    expect(await groundedPassages(db, null, START, query, false, url)).toEqual(neighbor);
+    updateSource(db, { id, visibility: "staff-only" }, START + 1);
+    expect(docs(await desk())).toEqual([]);
+    updateSource(db, { id, visibility: "member-safe", era: "legacy" }, START + 2);
+    expect(docs(await desk())).toEqual([]);
+    updateSource(db, { id, era: "current" }, START + 3);
+    recordFetch(db, id, { kind: "gone" }, START + 4);
+    expect(docs(await desk())).toEqual([]);
+  } finally {
+    db.raw.close();
+  }
+}, { runs: 3 });

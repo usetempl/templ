@@ -1,3 +1,4 @@
+import { fetchPage } from "../src/knowledge-ingest";
 import { readFileSync } from "node:fs";
 import { DEFAULT_SUPPORT_MODEL, CRYPTO_SUPPORT_MODEL } from "@templ/chat/support-models";
 import type { ChatPrincipalId } from "@templ/chat/principal";
@@ -18,7 +19,7 @@ vi.mock("@templ/chat/support-models", async (original) => ({
 import { expect, it, vi } from "vitest";
 import { simulate } from "@templ/chat/simulation.test.helpers";
 import { CRYPTO_SUPPORT_WORKSPACE } from "../src/crypto-support";
-import { researchCryptoDocs } from "../src/crypto-research";
+import { researchCryptoDocs, reviewedResearchArticles } from "../src/crypto-research";
 import { ensureSchema, readMeta, writeMeta } from "../src/support-knowledge-schema";
 import { knowledgeTestDb } from "./knowledge-sqlite";
 
@@ -66,6 +67,50 @@ async function lookup(
     db.raw.close();
   }
 }
+
+simulate("only a reviewed guide can use an article beside an empty main", async draw => {
+  const url = "https://aave.com/help/borrowing/borrow-tokens";
+  const chrome = "<main><nav>Navigation</nav></main>";
+  const suppressed = draw.pick(["script", "noscript", "template", "iframe", "form"]);
+  const fragment = "<" + suppressed + "><article>Not a guide.</article></" + suppressed + ">";
+  const read = (article: string, reviewed: boolean) => fetchPage(url, null, {
+    resolve: async () => ["1.1.1.1"],
+    fetch: async () => new Response(chrome + fragment + article, { headers: { "content-type": "text/html" } }),
+  }, false, false, "exact", reviewed);
+  expect(await read("<article>Public interest guide.</article>", false)).toMatchObject({ kind: "failed", error: "empty" });
+  expect(await read("", true)).toMatchObject({ kind: "failed", error: "empty" });
+  expect(await read("<article>Public interest guide.</article>", true)).toMatchObject({ kind: "text", text: "Public interest guide." });
+}, { runs: 3 });
+
+simulate("keeps a selected research article bound to the named protocol, exact URL and research cap", async draw => {
+  const db = knowledgeTestDb();
+  const now = Date.UTC(2026, 11, 2);
+  ensureSchema(db, now);
+  const req = "Uniswap bei einer neuen Position";
+  const article = draw.pick([...reviewedResearchArticles(req)]);
+  const requests: string[] = [];
+  const deps = {
+    resolve: async () => ["1.1.1.1"],
+    fetch: async (input: RequestInfo | URL) => {
+      requests.push(String(input));
+      return new Response(null, { status: 302, headers: { location: "https://unrelated.example/" } });
+    },
+  };
+  try {
+    expect(reviewedResearchArticles("Aave and Uniswap")).toEqual([]);
+    expect(reviewedResearchArticles("Uniswap and Lido")).toEqual([]);
+    expect(await researchCryptoDocs(db, "room:neighbor", req, now, deps, article)).toBeUndefined();
+    expect(await researchCryptoDocs(db, room, "Aave", now, deps, article)).toBeUndefined();
+    expect(await researchCryptoDocs(db, room, req, now, deps, { ...article, url: article.url + "?from=visitor" })).toBeUndefined();
+    expect(requests).toEqual([]);
+    expect(await researchCryptoDocs(db, room, req, now, deps, article)).toBeUndefined();
+    expect(requests).toEqual([article.url]);
+    writeMeta(db, "crypto.research.hour", JSON.stringify({ hour: Math.floor(now / 3_600_000), count: 20 }));
+    expect(await researchCryptoDocs(db, room, req, now, deps, article)).toBeUndefined();
+    expect(requests).toEqual([article.url]);
+    expect(db.sql.exec("SELECT url FROM kb_sources").toArray()).toEqual([]);
+  } finally { db.raw.close(); }
+}, { runs: 2 });
 
 simulate("reads one reviewed protocol guide for the named app", async (draw) => {
   const doc = "https://docs.yearn.fi/";
