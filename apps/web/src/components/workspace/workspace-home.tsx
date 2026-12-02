@@ -16,7 +16,7 @@ import { useWorkspaceSectionFocus } from "./workspace-sections";
 import styles from "./workspace.module.css";
 
 export function WorkspaceHome({ context }: { context: WorkspaceContext }) {
-  const { room, account, manager, workspace, go } = context;
+  const { room, account, manager, go } = context;
   const canSetUpAi = canManageWorkspace(
     { isManager: manager, permissions: context.state.viewer?.permissions },
     context.state.bots?.some(bot => bot.principalId === account),
@@ -63,7 +63,7 @@ export function WorkspaceHome({ context }: { context: WorkspaceContext }) {
 
   return (
     <div data-workspace-settings="" className={`${styles.page} ${styles.pageNarrow}`}>
-      <PageHeader title={workspace.name} />
+      <PageHeader title="Chat setup" />
       <div className={styles.stack}>
         {manager && !current ? (
           <Skeleton height={96} />
@@ -87,7 +87,7 @@ export function WorkspaceHome({ context }: { context: WorkspaceContext }) {
             paid={paid}
           />
         ) : (
-          <Card title="Team chat">
+          <Card title="Support chat">
             <div className={styles.row}>
               <button className="button" onClick={() => go("inbox")}>
                 Open inbox

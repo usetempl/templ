@@ -51,13 +51,17 @@
   flex-direction: column;
   gap: var(--templ-space-4);
   min-height: 0;
+  min-width: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--templ-border-strong) transparent;
 }
 .navGroup {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 2px;
 }
 .navLabel {
@@ -74,6 +78,7 @@
   align-items: center;
   gap: var(--templ-space-3);
   width: 100%;
+  min-width: 0;
   min-height: 38px;
   padding: var(--templ-space-2) var(--templ-space-2);
   border: 0;
@@ -118,7 +123,7 @@
   position: absolute;
   top: 9px;
   bottom: 9px;
-  left: -12px;
+  left: 0;
   width: 3px;
   border-radius: var(--templ-radius-surface);
   background: var(--templ-accent-text);
@@ -133,6 +138,7 @@
   white-space: nowrap;
 }
 .navBadge {
+  flex: none;
   min-width: 22px;
   padding: 1px var(--templ-space-2);
   border-radius: var(--templ-radius-pill);

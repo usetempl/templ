@@ -17,6 +17,8 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import {
   IconAlertTriangle,
+  IconClock,
+  IconListCheck,
   IconBook,
   IconCode,
   IconCreditCard,
@@ -87,6 +89,7 @@ import {
 } from "./workspace-reads";
 import styles from "./workspace.module.css";
 import { useWorkspaceHistory } from "./workspace-history";
+import { useWorkspaceHash } from "./workspace-sections";
 
 function WorkspaceTabLoading() {
   return (
@@ -182,6 +185,7 @@ const WorkspaceActivity = dynamic(
 );
 
 export type WorkspaceTab =
+  | "setup"
   | "home"
   | "inbox"
   | "quality"
@@ -195,6 +199,7 @@ export type WorkspaceTab =
   | "plan";
 const TABS: WorkspaceTab[] = [
   "home",
+  "setup",
   "inbox",
   "quality",
   "widget",
@@ -206,7 +211,8 @@ const TABS: WorkspaceTab[] = [
   "plan",
 ];
 const TITLES: Record<WorkspaceTab, string> = {
-  home: "Workspace",
+  home: "Home",
+  setup: "Chat setup",
   inbox: "Cases",
   quality: "Reports",
   knowledge: "AI",
@@ -305,6 +311,7 @@ function Workspace({ id, supportUrl }: WorkspaceEntry) {
     ? current.view
     : (kept ?? workspaceViews.get(account, id));
   const [tab, setTabValue] = useState<WorkspaceTab | null>(readTab);
+  const hash = useWorkspaceHash();
   const [conversation, setConversation] = useState<string | null>(
     readConversation,
   );
@@ -402,7 +409,9 @@ function Workspace({ id, supportUrl }: WorkspaceEntry) {
       ? true
       : value === "knowledge"
         ? admin || hasSupportKnowledge(state?.features)
-        : value === "quality"
+        : value === "setup"
+          ? manager
+          : value === "quality"
           ? state?.features?.quality === true
           : value === "follow-ups"
             ? followUpsAllowed(state?.features)
@@ -428,33 +437,41 @@ function Workspace({ id, supportUrl }: WorkspaceEntry) {
       if (open) url.searchParams.set("support", open);
       else url.searchParams.delete("support");
       // The page scrolls to the section once it has loaded.
+      const previousHash = url.hash;
       url.hash = section ?? "";
       if (!pushHistory(url)) return;
       setTabValue(next);
       setConversation(open);
       document.getElementById("main-content")?.scrollTo({ top: 0 });
-      if (section) window.dispatchEvent(new HashChangeEvent("hashchange"));
+      if (section || previousHash !== url.hash) window.dispatchEvent(new HashChangeEvent("hashchange"));
     },
     [pushHistory],
   );
   useEffect(() => {
-    if (!admin || tab !== "settings") return;
-    const redirectEncryption = () => {
+    if (tab === "quality" || (tab === "home" && hash === "#ai-setup" && manager)) {
       const url = new URL(window.location.href);
-      if (url.hash !== "#case-encryption") return;
+      const next = tab === "home" ? "setup" : url.hash === "#answer-reports" ? "inbox" : "home";
+      if (next === "inbox") url.searchParams.delete("tab");
+      else url.searchParams.set("tab", next);
+      if (pushHistory(url, true)) {
+        setTabValue(next);
+        if (url.hash) window.dispatchEvent(new HashChangeEvent("hashchange"));
+      }
+      return;
+    }
+    if (admin && tab === "settings" && hash === "#case-encryption") {
+      const url = new URL(window.location.href);
       url.searchParams.set("tab", "widget");
       if (pushHistory(url, true)) setTabValue("widget");
-    };
-    redirectEncryption();
-    window.addEventListener("hashchange", redirectEncryption);
-    return () => window.removeEventListener("hashchange", redirectEncryption);
-  }, [admin, tab, pushHistory]);
+    }
+  }, [admin, manager, tab, hash, pushHistory]);
   const reload = useCallback(() => setRetry((value) => value + 1), []);
   useEffect(() => {
     if (
       !current?.view?.state ||
       !current.view.status ||
       !tab ||
+      tab === "quality" ||
       tab === visible
     )
       return;
@@ -468,7 +485,7 @@ function Workspace({ id, supportUrl }: WorkspaceEntry) {
     setConversation(null);
   }, [current, tab, visible, pushHistory]);
   const product = state?.product;
-  const trialCheckout = manager && (visible === "home" || visible === "plan") &&
+  const trialCheckout = manager && (visible === "setup" || visible === "plan") &&
     product && isBillingView(product) && product.standardPlan?.status === "demo" && product.mode !== "exempt";
   const countAdminView = Boolean(team && admin && workspace && current && !trialCheckout && !plansOpen && tab !== "plan" && visible !== "plan");
   const countedWorkspace = useRef<string | undefined>(undefined);
@@ -711,70 +728,33 @@ function Workspace({ id, supportUrl }: WorkspaceEntry) {
       id,
       name: workspace.name,
       image: workspace.image,
-      href: nativeRoomHref({ id }),
+      href: nativeRoomHref({ id }) + "?tab=home",
     });
-  const settingsView = visible !== "inbox" && visible !== "knowledge";
+  const destination = (next: WorkspaceTab) => next === "inbox" ? nativeRoomHref({ id }) : nativeRoomHref({ id }) + "?tab=" + next;
+  const navItem = (next: WorkspaceTab, icon: typeof IconHome, label = TITLES[next], badge?: string) => (
+    <RailNavItem icon={icon} label={label} href={destination(next)} onClick={() => go(next)}
+      active={visible === next || (next === "widget" && visible === "setup")} badge={badge} />
+  );
   const rail = (
     <>
-      <WorkspaceSwitcher
-        current={{ id, name: workspace.name, image: workspace.image }}
-        role={role}
-        workspaces={workspaces}
-      />
+      <WorkspaceSwitcher current={{ id, name: workspace.name, image: workspace.image }} role={role} workspaces={workspaces} />
       <RailNavGroup label="Support">
-        {trialCheckout && (
-          <RailNavItem icon={IconHome} label="Workspace" active={visible === "home"} onClick={() => go("home")} />
-        )}
-        <RailNavItem
-          icon={IconInbox}
-          label="Cases"
-          active={visible === "inbox"}
-          onClick={() => go("inbox")}
-          badge={count ?? undefined}
-        />
-        {team && (admin || hasSupportKnowledge(state?.features)) && (
-          <RailNavItem
-            icon={IconBook}
-            label="AI"
-            active={visible === "knowledge"}
-            onClick={() => go("knowledge")}
-          />
-        )}
-        {team && (
-          <RailNavItem
-            icon={IconSettings}
-            label="Settings"
-            active={settingsView && !trialCheckout}
-            onClick={() => go("settings")}
-          />
-        )}
+        {navItem("home", IconHome)}
+        {navItem("inbox", IconInbox, "Cases", count || undefined)}
+        {allowed("follow-ups") && navItem("follow-ups", IconListCheck)}
+        {allowed("knowledge") && navItem("knowledge", IconBook)}
       </RailNavGroup>
-      {settingsView && !trialCheckout && (
-        <>
-          <RailNavGroup label="Workspace settings">
-            <RailNavItem icon={IconHome} label="Workspace" active={visible === "home"} onClick={() => go("home")} />
-            {admin && (
-              <>
-                <RailNavItem icon={IconCode} label="Chat" active={visible === "widget"} onClick={() => go("widget")} />
-                <RailNavItem icon={IconUsersGroup} label="Team" active={visible === "team"} onClick={() => go("team")} />
-              </>
-            )}
-            {billing && (
-              <RailNavItem
-                icon={IconCreditCard}
-                label="Plan & usage"
-                active={visible === "plan"}
-                onClick={() => go("plan")}
-              />
-            )}
-          </RailNavGroup>
-          <InboxAlertsToggle />
-          <PushAlertsToggle
-            room={room}
-            enabled={state?.features?.installableInbox === true}
-          />
-        </>
-      )}
+      <RailNavGroup label="Workspace">
+        {navItem("settings", IconSettings)}
+        {admin && navItem("widget", IconCode, "Chat settings")}
+        {admin && navItem("team", IconUsersGroup)}
+        {billing && navItem("plan", IconCreditCard)}
+        {manager && navItem("activity", IconClock, "Activity log")}
+      </RailNavGroup>
+      <div className={styles.alertControls}>
+        <InboxAlertsToggle />
+        <PushAlertsToggle room={room} enabled={state?.features?.installableInbox === true} />
+      </div>
     </>
   );
   return (
@@ -786,11 +766,11 @@ function Workspace({ id, supportUrl }: WorkspaceEntry) {
       fill={visible === "inbox"}
     >
       <Fragment key={accessScope}>
-        {visible === "home" && <WorkspaceHome context={context} />}
+        {visible === "home" && <WorkspaceReports context={context} />}
+        {visible === "setup" && <WorkspaceHome context={context} />}
         {visible === "inbox" && (
           <WorkspaceInbox context={context} conversation={conversation} firstCasePage={current?.firstCasePage} />
         )}
-        {visible === "quality" && <WorkspaceReports context={context} />}
         {visible === "knowledge" && <WorkspaceAi context={context} />}
         {visible === "follow-ups" && <WorkspaceFollowUps context={context} />}
         {visible === "widget" && <WorkspaceWidget context={context} />}
@@ -809,7 +789,7 @@ function Workspace({ id, supportUrl }: WorkspaceEntry) {
           onSetUpAi={admin && team && state?.features?.managedAgent && !state.bots?.length
             ? () => { setPlansOpen(null); go("knowledge", null, "managed-ai"); }
             : undefined}
-          onPlanReady={team ? () => { setPlansOpen(null); go("home"); } : undefined}
+          onPlanReady={team ? () => { setPlansOpen(null); go(manager ? "setup" : "home"); } : undefined}
           assertCurrent={() => {
             if (communitySessionRevision() !== sessionRevision)
               throw new Error("Your account changed. Reopen plans.");
@@ -828,7 +808,7 @@ function switcherWorkspaces(joined: { nativeRoom?: NativeRoom }[]) {
             id: item.nativeRoom.id,
             name: item.nativeRoom.name,
             image: item.nativeRoom.image,
-            href: nativeRoomHref(item.nativeRoom),
+            href: nativeRoomHref(item.nativeRoom) + "?tab=home",
           },
         ]
       : [],
@@ -860,6 +840,7 @@ function WorkspaceFrameLoading({
             workspaces={switcherWorkspaces(workspaces)}
           />
           <RailNavGroup label="Support">
+            <RailNavItem icon={IconHome} label="Home" onClick={() => onGo("home")} />
             <RailNavItem
               icon={IconInbox}
               label="Cases"

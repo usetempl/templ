@@ -83,7 +83,7 @@ export function InboxAlertsToggle() {
         ) : (
           <IconBellOff aria-hidden="true" />
         )}
-        <span className={styles.navText}>Alert me in this browser</span>
+        <span className={styles.navText}>Browser alerts</span>
         {on && (
           <span className={styles.navBadge} aria-hidden="true">
             On
@@ -143,7 +143,7 @@ export function InboxAlertsNudge({
   );
 }
 
-const WORKSPACE_PATH = /^\/rooms\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\/|$)/;
+const WORKSPACE_PATH = /^\/(?:inbox|rooms)\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\/|$)/;
 /** Loads the workspace's escalation target once per workspace page, so
  * rows past it read "Past your 30 min target". People outside the team get
  * a 404 and no chip. */

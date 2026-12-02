@@ -74,7 +74,7 @@ export function WorkspaceAi({ context }: { context: WorkspaceContext }) {
   }, [room, account, context.manager, paid, hasHostedName, activating]);
   const knowledge = hasSupportKnowledge(context.state?.features);
   // The answers users reported, for the owner and Admins while the
-  // workspace has them on. The Reports page checks access again.
+  // workspace has them on. Cases checks access again.
   const reported =
     admin &&
     context.state?.features?.quality === true &&
@@ -85,7 +85,7 @@ export function WorkspaceAi({ context }: { context: WorkspaceContext }) {
       <PageHeader title="Support AI" actions={(reported || telegram) && (
         <>
           {reported && (
-            <button type="button" className="button secondary" onClick={() => context.go("quality", null, "answer-reports")}>
+            <button type="button" className="button secondary" onClick={() => context.go("inbox", null, "answer-reports")}>
               Reported answers
             </button>
           )}
@@ -97,7 +97,7 @@ export function WorkspaceAi({ context }: { context: WorkspaceContext }) {
         </>
       )} />
       {activating && nameError && <Callout role="alert">Your hosted name could not be confirmed.{" "}
-        <button type="button" className="button secondary" onClick={() => context.go("home")}>Check your chat link</button>
+        <button type="button" className="button secondary" onClick={() => context.go("setup")}>Check your chat link</button>
       </Callout>}
       <div className={layout.sections}>
         {knowledge && <WorkspaceKnowledge key={`sources:${room}:${account}:${admin}`} context={context} />}

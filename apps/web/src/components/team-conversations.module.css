@@ -1849,3 +1849,29 @@
   gap: .5rem;
   padding: .5rem 1rem;
 }
+
+.reportViews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--templ-space-2);
+}
+
+.reportDetails {
+  display: grid;
+  gap: var(--templ-space-3);
+  margin: 0;
+  padding: 0 var(--templ-space-4) var(--templ-space-4);
+  list-style: none;
+}
+
+.reportDetails li {
+  display: grid;
+  justify-items: start;
+  gap: var(--templ-space-1);
+  overflow-wrap: anywhere;
+  font-size: var(--templ-text-small);
+}
+
+.reportDetails p {
+  margin: 0;
+}

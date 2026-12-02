@@ -213,7 +213,7 @@ export function NativeChatCreate({
         /* Creation is already confirmed. */
       }
       router.push(
-        `/inbox/${room.id}?tab=${showPlanAfterCreate ? "plan" : "home"}`,
+        `/inbox/${room.id}?tab=${showPlanAfterCreate ? "plan" : "setup"}`,
       );
     } catch (reason) {
       inFlight.current = false;
@@ -262,7 +262,7 @@ export function NativeChatCreate({
             <Callout tone="danger" role="alert">
               {error}{" "}
               {createdRoom && (
-                <a href={`/inbox/${createdRoom}?tab=home`}>
+                <a href={`/inbox/${createdRoom}?tab=setup`}>
                   Open your workspace
                 </a>
               )}

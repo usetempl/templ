@@ -299,17 +299,17 @@ const support = mountSupportWidget({
   return (
     <div data-workspace-settings="" className={styles.page}>
       <PageHeader
-        eyebrow="Chat"
-        title="Set up visitor chat"
+        title="Chat settings"
         description="Embed chat in your app, share a standalone support page, or use both with this workspace."
-        actions={
+        actions={<>
+          {context.manager && <button type="button" className="button secondary" onClick={() => go("setup")}>Hosted chat</button>}
           <a
             className="button secondary"
             href={`${SITE.docs}/install`}
           >
             <IconBook aria-hidden="true" /> Setup guide
           </a>
-        }
+        </>}
       />
       <div className={styles.stack}>
         {!RELEASE.supportWidgetVerified && (

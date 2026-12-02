@@ -188,7 +188,7 @@ export function GoldenSetPanel({
             <button
               type="button"
               className={styles.inlineLink}
-              onClick={() => context.go("quality", null, "answer-reviews")}
+              onClick={() => context.go("home", null, "answer-reviews")}
             >
               {GOLDEN_COPY.openReviews}
             </button>

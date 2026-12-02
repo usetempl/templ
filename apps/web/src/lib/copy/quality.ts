@@ -80,14 +80,12 @@ export const QUALITY_COPY = {
   labelSaved: "Label saved.",
   labelCleared: "Label cleared.",
   labeledBy: (who: string) => `Labeled by ${who}`,
-  reviewsTitle: "Reviews",
+  reviewsTitle: "Sampled cases",
   reviewsEmpty:
     "Nothing to review. Sampled cases show up here after they're resolved.",
   reviewViews: { mine: "Assigned to me", open: "Open", done: "Done" },
   // Reported answers, for the owner and Admins.
   reportsTitle: "Reported answers",
-  reportsDescription:
-    "AI answers users reported as not helpful. Only the owner and Admins see this list.",
   reportViews: { open: "To review", done: "Reviewed" },
   reportsEmpty: {
     open: "No reported answers to review.",

@@ -177,7 +177,7 @@ function DefaultRail() {
                 />
               }
               label={item.nativeRoom.name}
-              href={nativeRoomHref(item.nativeRoom)}
+              href={nativeRoomHref(item.nativeRoom) + "?tab=home"}
             />
           ))}
         </RailNavGroup>

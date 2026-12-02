@@ -713,3 +713,74 @@
 }
 .installTheme legend { margin-bottom: .5rem; }
 .installTheme label { display: inline-flex; align-items: center; gap: .375rem; cursor: pointer; }
+
+.alertControls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--templ-space-1);
+}
+.alertControls:empty {
+  display: none;
+}
+
+.dashboardBody {
+  display: grid;
+  gap: var(--templ-space-4);
+}
+.dashboardBody p {
+  margin: 0;
+}
+.dashboardStats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--templ-space-4);
+}
+.dashboardStats > div {
+  align-content: start;
+  min-width: 0;
+}
+.dashboardStats > div > span:nth-child(2) {
+  font-size: clamp(1.3rem, 2.3vw, 1.9rem);
+  line-height: 1.15;
+}
+.dashboardControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--templ-space-3);
+}
+.metricNotes, .reviewDetails {
+  min-width: 0;
+}
+.metricNotes summary, .reviewDetails summary {
+  cursor: pointer;
+  width: fit-content;
+  max-width: 100%;
+}
+.metricNotes {
+  color: var(--templ-muted);
+  font-size: var(--templ-text-small);
+}
+.metricNotes p {
+  margin-block-start: var(--templ-space-2);
+  max-width: 70ch;
+}
+.reviewDetails > summary {
+  padding-block: var(--templ-space-2);
+  font-weight: var(--templ-weight-heading);
+}
+.reviewDetails[open] > summary {
+  margin-bottom: var(--templ-space-3);
+}
+@media (max-width: 640px) {
+  .dashboardStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+@media (max-width: 480px) {
+  :has(> .dashboardControls) {
+    flex-direction: column;
+  }
+}

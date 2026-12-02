@@ -47,7 +47,7 @@ export function SupportWorkspaceList() {
     !directory.joinedError &&
     !directory.hasMoreJoined &&
     workspaces.length === 1
-      ? nativeRoomHref(workspaces[0].nativeRoom)
+      ? nativeRoomHref(workspaces[0].nativeRoom) + "?tab=home"
       : null;
   const inboxId = inboxHref ? workspaces[0].nativeRoom?.id : undefined;
   useEffect(() => {
@@ -183,8 +183,8 @@ export function SupportWorkspaceList() {
               return (
                 <section key={room.id} className={styles.card}>
                   {content}
-                  <Link href={nativeRoomHref(room)} className={styles.cardFoot}>
-                    <IconInbox aria-hidden="true" /> Open inbox
+                  <Link href={nativeRoomHref(room) + "?tab=home"} className={styles.cardFoot}>
+                    <IconInbox aria-hidden="true" /> Open workspace
                     <IconArrowRight
                       aria-hidden="true"
                       className={styles.arrow}
@@ -200,12 +200,12 @@ export function SupportWorkspaceList() {
             return (
               <Link
                 key={room.id}
-                href={nativeRoomHref(room)}
+                href={nativeRoomHref(room) + "?tab=home"}
                 className={styles.card}
               >
                 {content}
                 <span className={styles.cardFoot}>
-                  <IconInbox aria-hidden="true" /> Open inbox
+                  <IconInbox aria-hidden="true" /> Open workspace
                   <IconArrowRight aria-hidden="true" className={styles.arrow} />
                 </span>
               </Link>

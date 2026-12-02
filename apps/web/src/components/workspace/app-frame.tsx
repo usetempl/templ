@@ -128,6 +128,11 @@ export function RailNavItem({
   return href ? (
     <Link
       href={href}
+      onClick={onClick ? (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        onClick();
+      } : undefined}
       className={styles.navItem}
       data-active={active}
       aria-current={active ? "page" : undefined}
@@ -514,7 +519,7 @@ export function AppFrame({
           onClick={(event) => {
             if (
               event.target instanceof Element &&
-              event.target.closest("nav button")
+              event.target.closest("nav button, nav a")
             )
               setOpen(false);
           }}

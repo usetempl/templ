@@ -73,18 +73,18 @@ type Snapshot = {
 /** Reports retain the worker's current role checks and measured time units. */
 export function WorkspaceReports({ context }: { context: WorkspaceContext }) {
   const team =
-    context.manager ||
+    context.manager || context.status?.team ||
     context.state.viewer.permissions.includes("handleConversations");
-  if (!context.account || !team || context.state.features?.quality !== true)
+  if (!context.account || !team)
     return null;
   return <Reports context={context} />;
 }
 
 function Reports({ context }: { context: WorkspaceContext }) {
-  useWorkspaceSectionFocus(["answer-reviews", "answer-reports"]);
-  const lead =
-    context.manager ||
-    context.state.viewer.permissions.includes("manageSupport");
+  useWorkspaceSectionFocus(["answer-reviews"]);
+  const quality = context.state.features?.quality === true;
+  const lead = quality && (context.manager || context.state.viewer.permissions.includes("manageSupport"));
+  const [reviewsOpen, setReviewsOpen] = useState(false);
   const [window, setWindow] = useState<SupportReportWindow>("30d");
   const [retry, setRetry] = useState(0);
   const [snapshot, setSnapshot] = useState<Snapshot>();
@@ -119,9 +119,16 @@ function Reports({ context }: { context: WorkspaceContext }) {
     <div className={styles.page}>
       <div className={styles.stack}>
         <PageHeader
-          title="Reports"
-          description="Review workload, reply times and answer quality."
-          actions={
+          title={context.workspace.name}
+          actions={<>
+            {context.manager && <button type="button" className="button secondary" onClick={() => context.go("setup")}>Chat setup</button>}
+            <button type="button" className="button" onClick={() => context.go("inbox")}>Open cases</button>
+          </>}
+        />
+        <Card
+          bodyClassName={styles.dashboardBody}
+          title={lead ? "Support activity" : "Live workload"}
+          actions={<div className={styles.dashboardControls}>
             <button
               type="button"
               className="button secondary"
@@ -130,12 +137,7 @@ function Reports({ context }: { context: WorkspaceContext }) {
             >
               <IconRefresh aria-hidden="true" /> Refresh
             </button>
-          }
-        />
-        <Card
-          title={lead ? "Support activity" : "Live workload"}
-          actions={
-            lead ? (
+            {lead && (
               <div
                 className={styles.reportWindows}
                 role="group"
@@ -154,8 +156,8 @@ function Reports({ context }: { context: WorkspaceContext }) {
                   </button>
                 ))}
               </div>
-            ) : undefined
-          }
+            )}
+          </div>}
         >
           {!current ? (
             <div className={styles.grid3} aria-label="Loading report">
@@ -178,7 +180,7 @@ function Reports({ context }: { context: WorkspaceContext }) {
             </div>
           ) : (
             <>
-              <div className={styles.grid3}>
+              <div className={styles.dashboardStats}>
                 {report ? (
                   <>
                     <Stat label="Cases opened" value={report.requests} />
@@ -229,49 +231,29 @@ function Reports({ context }: { context: WorkspaceContext }) {
                   .
                 </p>
               )}
-              {report ? (
-                <>
-                  <p className={styles.small}>
-                    Cases and reply times cover cases opened in this period.
-                    Spam and test cases are excluded.
-                  </p>
-                  <p className={styles.small}>
-                    Resolved counts include team and AI status changes. Review
-                    member confirmation, corrections and reopened cases before
-                    treating an answer as a successful AI resolution.
-                  </p>
-                  <p className={styles.small}>
-                    Composing time measures typing only. Total time is the
-                    optional range a person records when resolving a case.
-                    Customer charges do not measure delivery cost. Provider and
-                    shared hosting costs need separate reconciliation.
-                  </p>
-                  {report.truncated && (
-                    <p className={styles.small}>
-                      Counts cover the newest{" "}
-                      {SUPPORT_LIMITS.reportCaseScan.toLocaleString("en-US")}{" "}
-                      cases.
-                    </p>
-                  )}
-                </>
-              ) : (
-                <p className={styles.small}>
-                  Your workspace manager or support lead can view reply times.
-                </p>
+              {report && (
+                <details className={styles.metricNotes}>
+                  <summary>How these numbers work</summary>
+                  <p>Counts and reply times cover cases opened in this period. Spam and test cases are excluded. Waiting for reply is the current count.</p>
+                  <p>Resolved includes cases closed by your team or AI. A closed case alone does not tell you whether the answer helped.</p>
+                </details>
               )}
+              {report?.truncated && <p role="status" className={styles.small}>
+                Counts cover the newest {SUPPORT_LIMITS.reportCaseScan.toLocaleString("en-US")} cases.
+              </p>}
               {(report?.complete === false || pulse?.complete === false) && (
                 <p role="status">Templ is still counting cases.</p>
               )}
             </>
           )}
         </Card>
-        <section id="answer-reviews">
-          <h3>Answer reviews</h3>
-            <AnswerReviews
-              key={`${context.room}:${context.account}`}
-              context={context}
-            />
-        </section>
+        {quality && (
+          <details id="answer-reviews" className={styles.reviewDetails}
+            onToggle={event => setReviewsOpen(event.currentTarget.open)}>
+            <summary>Case quality reviews</summary>
+            {reviewsOpen && <AnswerReviews key={`${context.room}:${context.account}`} context={context} />}
+          </details>
+        )}
       </div>
     </div>
   );

@@ -4,6 +4,7 @@ import { CustomerEncryptedSupport } from "./customer-encrypted-support";
 import { sharedWalletAddresses } from "@templ/chat/widget-wallet";
 import { threadIdentityLabel } from "@templ/chat/support-identity-label";
 import { InboxCaseRow } from "./inbox-case-row";
+import { ReportedCaseList, ReportedCaseRow, ReportListStatus, useCaseAnswerReports } from "./reported-case-list";
 import { useReplyDraft } from "./use-reply-draft";
 import {
   SUPPORT_IDENTITY_LABELS,
@@ -28,6 +29,7 @@ import {
   IconListCheck,
   IconCopy,
   IconFilter,
+  IconFlag,
   IconMessageCircle,
   IconMessages,
   IconLoader2,
@@ -209,7 +211,9 @@ function shortTime(value: string) {
     ? shortTimeFormatter.format(date)
     : date.toLocaleTimeString();
 }
+type ReportNavigation = { account: ChatPrincipalId; active: boolean; go: (show: boolean) => void };
 type BodyProps = {
+  reportNavigation?: ReportNavigation;
   features?: Partial<import("@templ/chat/workspace-flags").WorkspaceFeatures>;
   room: ChatRoomId;
   communityName: string;
@@ -240,6 +244,7 @@ function TeamConversationsBody(props: BodyProps) {
 }
 function ScopedTeamConversationsBody({
   features,
+  reportNavigation,
   room,
   communityName,
   view,
@@ -265,6 +270,7 @@ function ScopedTeamConversationsBody({
   const [statusError, setStatusError] = useState("");
   const [selected, setSelected] = useState<string | null>(() => {
     if (initialConversation) return initialConversation;
+    if (reportNavigation?.active) return null;
     const known = cache.status();
     if (view === "mine") return known?.mine ?? null;
     return known?.team
@@ -317,8 +323,7 @@ function ScopedTeamConversationsBody({
           )
             setSelected(
               initialConversation ??
-                readSupportInboxState(room, account).selected ??
-                null,
+                (reportNavigation?.active ? null : readSupportInboxState(room, account).selected ?? null),
             );
           if (initial) linkedConversation.current = initialConversation;
         }
@@ -358,7 +363,7 @@ function ScopedTeamConversationsBody({
       window.clearInterval(timer);
       window.removeEventListener("focus", focused);
     };
-  }, [room, view, revision, account, initialConversation, cache, primedTeam]);
+  }, [room, view, revision, account, initialConversation, cache, primedTeam, reportNavigation?.active]);
   const refreshStatus = useCallback(() => {
     statusRefresh.current();
   }, []);
@@ -437,6 +442,7 @@ function ScopedTeamConversationsBody({
       {status && team && (
         <div className={styles.split} data-selected={Boolean(selected)}>
           <TeamQueue
+            reportNavigation={reportNavigation?.account === account ? reportNavigation : undefined}
             draftsEnabled={features?.aiDrafts === true}
             key={`queue:${room}:${account ?? "guest"}`}
             room={room}
@@ -522,6 +528,7 @@ export function TeamConversationsPane(props: BodyProps) {
 /** The team's room-scoped queue. Members never see it; a member who reaches
  * it through a stale link sees only their own thread. */
 function TeamQueue({
+  reportNavigation,
   draftsEnabled,
   room,
   revision,
@@ -535,6 +542,7 @@ function TeamQueue({
   pendingCases,
   firstCasePage,
 }: {
+  reportNavigation?: ReportNavigation;
   draftsEnabled: boolean;
   room: ChatRoomId;
   revision: number;
@@ -555,6 +563,11 @@ function TeamQueue({
 }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const account = useChatAuth().session?.principalId;
+  const [reportView, setReportView] = useState<"open" | "done">("open");
+  const reports = useCaseAnswerReports(
+    room, account, Boolean(reportNavigation), reportNavigation?.active ? reportView : "open",
+    Boolean(reportNavigation && !reportNavigation.active),
+  );
   const filterId = useId();
   const [savedInbox] = useState(() => readSupportInboxState(room, account));
   /** The service's words when a ledger view is still being set up. The
@@ -946,6 +959,13 @@ function TeamQueue({
       </div>
     </form>
   );
+  if (reportNavigation?.active) {
+    return <ReportedCaseList reports={reports} view={reportView} setView={setReportView}
+      selected={selected} onOpen={onOpen} onBack={() => reportNavigation.go(false)} />;
+  }
+  const listed = new Set(rows?.map(row => row.id));
+  const outsidePage = [...reports.groups].filter(([thread]) => !listed.has(thread));
+  const reportCount = reports.current?.items.length;
   return (
     <div className={styles.queue}>
       <div className={styles.queueHead}>
@@ -974,7 +994,7 @@ function TeamQueue({
             aria-label={t("room.team.refresh")}
             title={t("room.team.refresh")}
             disabled={!!current?.pending}
-            onClick={() => readQueue.current()}
+            onClick={() => { readQueue.current(); if (reportNavigation) reports.refresh(); }}
           >
             <IconRefresh
               size={17}
@@ -1006,6 +1026,14 @@ function TeamQueue({
         onOpen={onOpen}
       />
 
+      {reportNavigation && (
+        <button type="button" className="button small secondary" disabled={bulkBusy}
+          onClick={() => reportNavigation.go(true)}>
+          <IconFlag size={15} aria-hidden="true" />
+          Reported answers{reportCount ? ` (${reportCount}${reports.current?.next ? "+" : ""})` : ""}
+        </button>
+      )}
+      {reportNavigation && <ReportListStatus reports={reports} />}
       {filtersOpen && <div className={styles.filterPanel}>{filterForm}</div>}
       {!available && (
         <p className={styles.note} role="status">
@@ -1081,8 +1109,17 @@ function TeamQueue({
         className={styles.listScroll}
         data-view={filter}
       >
+        {outsidePage.length > 0 && (
+          <ul className={styles.list} aria-label="Reported cases outside this view">
+            {outsidePage.map(([thread, items]) => (
+              <li key={thread} data-inbox-case={thread}>
+                <ReportedCaseRow items={items} selected={selected === thread} onOpen={onOpen} />
+              </li>
+            ))}
+          </ul>
+        )}
         {rows === null && !error && <CaseListSkeleton />}
-        {rows?.length === 0 && !current?.nextCursor && !error && (
+        {rows?.length === 0 && !outsidePage.length && !current?.nextCursor && !error && (
           <div className={styles.queueEmpty}>
                 <InboxEmptyState
                   message={
@@ -1196,6 +1233,7 @@ function TeamQueue({
                     onOpen={selectionActive ? () => toggleCase(row.id) : () => onOpen(row.id, row)}
                   >
                       <span className={styles.rowMeta}>
+                        {reports.groups.has(row.id) && <span className={styles.tag}>Reported answer</span>}
                         {chip && <span className={styles.tag} title={chip.text}>{chip.text}</span>}
                         {statusLabel && <span className={styles.tag}>{statusLabel}</span>}
                         {row.staffMessagesStopped && <span className={styles.tag}>{t("room.team.rowStopped")}</span>}
@@ -1208,6 +1246,12 @@ function TeamQueue({
               );
             })}
           </ul>
+        )}
+        {reports.current?.next && (
+          <button type="button" className={`button small secondary ${styles.more}`}
+            disabled={reports.busy} onClick={() => void reports.loadMore()}>
+            Show more reported cases
+          </button>
         )}
         {current?.nextCursor && (
           <button

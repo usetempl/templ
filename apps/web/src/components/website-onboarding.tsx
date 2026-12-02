@@ -284,7 +284,7 @@ export function WebsiteOnboarding({ nextPlan }: { nextPlan: boolean }) {
           },
         );
         trackEvent("create_completed");
-        router.push("/inbox/" + id + "?tab=" + (nextPlan ? "plan" : "home"));
+        router.push("/inbox/" + id + "?tab=" + (nextPlan ? "plan" : "setup"));
       } catch (reason) {
         // Once an account holds the preview, the service accepts only its save.
         const latest = await communityFetch<Restored>(
