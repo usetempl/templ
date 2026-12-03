@@ -1,6 +1,7 @@
 import { CRYPTO_SUPPORT_WORKSPACE } from "@templ/chat/support-models";
 import { canonicalBitcoinProofAddress } from "./bitcoin-wallet-proof";
 import { reserveCryptoQuestion } from "./crypto-support";
+import { cryptoServiceReplies } from "./managed-agent/crypto-triage";
 import { cryptoChatLanguageInput, saveCryptoChatLanguage } from "./crypto-chat-language";
 import { CRYPTO_VOICE_ROOM_PATH, cryptoVoiceAdmission } from "./crypto-voice-notes";
 import { appAiEnabled, appAnswerStatus, assertAppAnswerWrite, finishAppAnswer } from "./app-ai-replies";
@@ -3656,9 +3657,19 @@ async function conversationRoomRoute(
       aiReplyExpected = data.state !== "resolved" && data.state !== "spam" && effective.mode === "answers" &&
         await teamReplyBlock(reader, context, record, effective.mode) === null;
     }
+    const last = before === null ? messages.at(-1) : undefined;
+    const offerWallet = last && role === "member" && context.room === `room:${CRYPTO_SUPPORT_WORKSPACE}` &&
+      !record.encryptedCases && record.state === "open" && !record.stopped && !record.handoff && !record.deleting &&
+      context.appOrigin === "https://usetempl.com" && context.headers.get("X-Support-Widget-Origin") === context.appOrigin &&
+      context.headers.get("X-Support-Widget") === "member" && context.headers.get("X-Support-Entry") === "hosted" &&
+      !context.headers.has("X-Support-Widget-Frame") && ["anonymous", "connected"].includes(context.headers.get("X-Support-Access-Level") ?? "") &&
+      !shown.verifiedWalletAddress && !shown.verifiedWalletAddresses?.length && !shown.verifiedBitcoinWalletAddresses?.length &&
+      last.author === await managedPrincipal(context.room) && cryptoServiceReplies.isWalletAddressRequest(last.text) &&
+      await featureOn(context.mediaEnv, storage, "cryptoDeskWalletProofs");
     const result: TeamConversationMessages = {
       conversation: {
         ...shown,
+        ...(offerWallet ? { walletAddressPromptId: last.id } : {}),
         ...(visitorReplyPolicy ? { aiReplyExpected } : {}),
         ...(aiQueued ? { aiQueued } : {}),
       },

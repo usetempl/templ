@@ -128,7 +128,7 @@ export function HostedSupportChat({
           appearance: { logo: deskLogo() },
           walletShareHint: "Sign a message to share your public address in this chat. This won’t move any money.",
         } : {}),
-        ...(cryptoDesk && !frameRequired ? { namedLinks: cryptoDeskLink, reviewSources: cryptoDeskSources, confirmCryptoTransactionLinks: true } : {}),
+        ...(cryptoDesk && !frameRequired ? { namedLinks: cryptoDeskLink, reviewSources: cryptoDeskSources, prepareMemberText: async (text: string) => (await import("@/lib/crypto-chat-member-text")).cryptoChatMemberText(text) } : {}),
         chatFirst: true,
         transactionField: false,
         guestPath: `/help/${workspace}`,

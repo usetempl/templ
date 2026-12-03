@@ -4,7 +4,7 @@ import type { TailHost, WidgetMessage } from "./support-widget";
  * the first case read can finish before the hosted recording module loads. */
 export function acknowledgeVoice(host: TailHost, thread: string, messages: readonly WidgetMessage[]) {
   const principal = host.client.session?.principalId;
-  if (!host.options.confirmCryptoTransactionLinks || host.options.persistDrafts === false || !principal) return;
+  if (!host.options.prepareMemberText || host.options.persistDrafts === false || !principal) return;
   const ids = messages.flatMap(m => m.author === principal && m.id && m.clientId ? [m.clientId] : []);
   if (!ids.length) return;
   if (host.voiceRecovery) host.voiceRecovery.received(thread, principal, ids);

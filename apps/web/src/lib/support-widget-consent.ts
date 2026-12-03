@@ -237,18 +237,21 @@ export function consent(
     },
     async send(
       text: string,
-      send: (wallet?: SupportSelectedWallet) => void,
+      send: (wallet?: SupportSelectedWallet, prepared?: string) => void,
     ): Promise<ReviewResult> {
       if (showing || reading) return "busy";
       reading = true;
       const current = revision;
       const session = client.session;
+      const conversation = state().conversation;
       const inputs = pickedInputs();
       const rows = JSON.stringify(pickedRows(inputs));
       const selected = walletTick?.checked ? offeredWallet : undefined;
       const told = !!copy.childNodes.length;
       try {
-        if (/[a-z0-9]{64}|\[/i.test(text)) {
+        const prepare = typeof __TEMPL_WIDGET_OPS__ === "undefined" ? host.options.prepareMemberText : undefined;
+        const prepared = prepare ? await prepare(text) : text;
+        if (!prepare && /[a-z0-9]{64}|\[/i.test(text)) {
           const currentOps = await ops();
           if (!(await currentOps.beforeSend())) return "cancelled";
         }
@@ -260,7 +263,7 @@ export function consent(
           }
         }
         if (
-          current !== revision ||
+          current !== revision || state().conversation !== conversation ||
           session?.principalId !== client.session?.principalId ||
           draft.value.trim() !== text ||
           rows !== JSON.stringify(pickedRows(pickedInputs())) ||
@@ -277,7 +280,7 @@ export function consent(
           return "cancelled";
         step("widget_send_clicked");
         if (told) client.dataNotice?.(true);
-        send(selected);
+        send(selected, prepared);
         return "sent";
       } finally {
         if (current === revision) reading = false;

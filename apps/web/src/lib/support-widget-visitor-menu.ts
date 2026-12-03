@@ -47,6 +47,26 @@ export function addCryptoChatMenu(host: TailHost, actions: HTMLElement, translat
     settings.append(who);
   }
   menu.prepend(notices, settings);
+  const disclosure = menu.closest("details")!;
+  let focusFor: string | undefined;
+  function focusWallet() {
+    if (!focusFor || !disclosure.open || host.thread?.() !== focusFor) return;
+    const wallet = menu.querySelector(".wallet-families")?.closest("section");
+    if (!wallet || wallet.hidden) return;
+    const choice = [...wallet.querySelectorAll<HTMLButtonElement>("button.drawer-primary")]
+      .find(button => !button.disabled && !button.closest("[hidden]"));
+    if (choice) {
+      focusFor = undefined;
+      choice.focus();
+    }
+  }
+  host.openWalletChoices = () => {
+    focusFor = host.thread?.() ?? undefined;
+    if (!disclosure.open) disclosure.querySelector("summary")?.click();
+    focusWallet();
+  };
+  queueMicrotask(() => { if (!host.lifetime?.aborted) host.render?.(); });
+  disclosure.addEventListener("toggle", () => { if (!disclosure.open) focusFor = undefined; }, {signal: host.lifetime});
   const walletMount = new MutationObserver(() => {
     const wallet = menu.querySelector(".wallet-families")?.closest("section");
     if (!wallet) return;
@@ -60,6 +80,7 @@ export function addCryptoChatMenu(host: TailHost, actions: HTMLElement, translat
       }
     }
     settings.before(wallet);
+    focusWallet();
   });
   walletMount.observe(menu, { childList: true });
   host.lifetime!.addEventListener("abort", () => walletMount.disconnect(), { once: true });
@@ -108,5 +129,5 @@ export function addCryptoChatMenu(host: TailHost, actions: HTMLElement, translat
 .shared-chat .crypto-menu>a.drawer-section{min-height:44px;font-size:13px}
 @container wallet-menu (max-width:300px){.shared-chat .crypto-menu .drawer-notices form:has(label:not([hidden])){grid-template-columns:minmax(0,1fr)}}
 `;
-  return refresh;
+  return () => { refresh(); focusWallet(); };
 }

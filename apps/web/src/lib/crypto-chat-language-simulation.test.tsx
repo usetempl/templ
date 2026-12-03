@@ -6,8 +6,8 @@ import { CRYPTO_DESK, cryptoDeskLink } from "./crypto-desk";
 import portuguese from "../../public/chat-languages/pt-BR.json";
 import { CRYPTO_CHAT_STRINGS } from "./crypto-chat-strings";
 import { checkedLanguageBundle, createCryptoChatLanguage, type CryptoChatLanguageStore } from "./crypto-chat-language";
-import { deviceChatLanguage, entryCopy } from "./crypto-chat-entry";
-import { ops } from "./support-widget-ops";
+import { deviceChatLanguage } from "./crypto-chat-entry";
+import { cryptoChatMemberText } from "./crypto-chat-member-text";
 import { firstMessageLanguage } from "./crypto-chat-language-match";
 import { cryptoLanguagePickers } from "./crypto-chat-language-picker";
 import { localizeCryptoChat } from "./crypto-chat-localizer";
@@ -380,50 +380,17 @@ simulate("switching language rewrites only the hosted chat's own interface text"
   for (const path of files) expect(path).toMatch(/^\/chat-languages\/[\w-]+\.json$/);
 });
 
-simulate("a public transaction link keeps its consent step when the bare-ID warning changes language", async draw => {
+simulate("pasting a transaction ID keeps the visitor's language and text", async draw => {
+  const devices = [["pt-BR", "pt-BR"], ["zh-TW", "zh-Hant"], ["zh-CN", "zh-Hans"], ["fr-CA", "fr"],
+    ["sr-Latn", "sr-Latn"], ["pt-PT", "pt-PT"], ["und-XXXXX", "en"]] as const;
+  for (const [tag, code] of devices) expect(deviceChatLanguage([tag])).toBe(code);
   const store = createCryptoChatLanguage(CRYPTO_SUPPORT_WORKSPACE, API, staticFiles([]));
-  const widget = make("div");
-  document.body.append(widget);
-  const root = widget.attachShadow({ mode: "open" });
-  const form = make("form");
-  const composer = make("div", "composer");
-  const draft = make("textarea");
-  composer.append(draft);
-  form.append(composer);
-  root.append(form);
-  const host = {
-    draft,
-    options: { confirmCryptoTransactionLinks: true },
-    client: { adopt: () => [{ token: "guest" }], onSessionChange: () => () => {} },
-  } as unknown as TailHost;
-  const review = ops({ host, form, thread: () => null });
-  const dispose = localizeCryptoChat(root, store);
-  const devices = [["pt-BR", "pt-BR"], ["zh-TW", "zh-Hant"], ["zh-CN", "zh-Hans"],
-    ["fr-CA", "fr"], ["sr-Latn", "sr-Latn"], ["pt-PT", "pt-PT"], ["und-XXXXX", "en"]] as const;
-  const [tag, code] = draw.pick(devices);
-  const languages = vi.spyOn(navigator, "languages", "get").mockReturnValue([tag]);
-  try {
-    for (const [locale, supported] of devices) expect(deviceChatLanguage([locale])).toBe(supported);
-    await enable(store);
-    const id = "4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b";
-    draft.value = id;
-    expect(await review.beforeSend()).toBe(false);
-    const message = form.querySelector("[role=status] > p")!;
-    const action = form.querySelector<HTMLButtonElement>("[role=status] > button")!;
-    await vi.waitFor(() => expect(message.textContent).toBe(entryCopy(code).transactionHint));
-    expect(action.hidden).toBe(true);
-    expect(store.state.chosen ?? store.state.matched).toBeUndefined();
-    await store.choose("fr");
-    expect(message.textContent).toBe(entryCopy("fr").transactionHint);
-    draft.value = "https://mempool.space/tx/" + id;
-    draft.dispatchEvent(new Event("input"));
-    expect(await review.beforeSend()).toBe(false);
-    expect(action.hidden).toBe(false);
-    expect(draft.value).toBe("https://mempool.space/tx/" + id);
-  } finally {
-    languages.mockRestore();
-    dispose();
-  }
+  await enable(store);
+  await store.choose(draw.pick(["fr", "pt-BR"]));
+  const id = draw.text("0123456789abcdef", 64);
+  for (const text of [id, "TxID: 0x" + id, "https://mempool.space/tx/" + id])
+    expect(await cryptoChatMemberText(text)).toBe(text);
+  expect(["fr", "pt-BR"]).toContain(store.state.shown.code);
 }, { runs: 4 });
 
 simulate("the language picker searches, pages and chooses by keyboard without leaving the chat", async draw => {

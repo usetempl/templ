@@ -120,7 +120,7 @@ export type SupportWidgetOptions = {
   replyAfterReceipt?: boolean;
   decorateOwnMenu?(host: TailHost, actions: HTMLElement): () => void;
   walletShareHint?: string;
-  confirmCryptoTransactionLinks?: boolean;
+  prepareMemberText?(text: string): Promise<string>;
   namedLinks?(href: string): string | undefined;
   reviewSources?(sources: { title: string; url?: string }[], answer: string): { title: string; url: string }[];
   /** The frame adapter receives public display settings only. */
@@ -852,7 +852,7 @@ export function createSupportClient(
         // A resumed credential keeps the thread stored beside it.
         if (started.credential === stored?.credential && stored.thread)
           remember(stored.thread);
-        if (typeof __TEMPL_WIDGET_BUILD__ === "undefined" && options.confirmCryptoTransactionLinks &&
+        if (typeof __TEMPL_WIDGET_BUILD__ === "undefined" && options.prepareMemberText &&
             !stored && !claim && !resumeOnly && session.level === "anonymous")
           announceFreshVoiceGuest(client, publishSession);
         else publishSession();
@@ -1112,6 +1112,7 @@ export type WidgetMessages = {
     Pick<
       TeamConversation,
       | "id"
+      | "walletAddressPromptId"
       | "aiReplyExpected"
       | "revision"
       | "verifiedWalletAddress"
@@ -1610,6 +1611,7 @@ export type TailHost = {
   draftingConversation?(): boolean;
   showCase?(id: string): Promise<void>;
   replyNotices?: boolean;
+  openWalletChoices?: () => void;
   focusReplyEmail?: (input: HTMLInputElement) => void;
   notify?: () => Promise<void>;
   talk?: () => void;
@@ -3295,7 +3297,7 @@ function renderSupportWidget(
     ) => {
       node.className = `message${mine ? " own" : ""}`;
       if (mine && message.clientId) node.dataset.clientId = message.clientId;
-      if (!mine || (typeof __TEMPL_WIDGET_BUILD__ === "undefined" && options.confirmCryptoTransactionLinks)) messageAuthors.set(node, message.author);
+      if (!mine || (typeof __TEMPL_WIDGET_BUILD__ === "undefined" && options.prepareMemberText)) messageAuthors.set(node, message.author);
       const author = el("small", who);
       if (!mine && message.teamName && who === message.teamName)
         author.append(" ", el("span", "Team", "tag"));
@@ -3364,6 +3366,18 @@ function renderSupportWidget(
         },
       );
     });
+    if (typeof __TEMPL_WIDGET_BUILD__ === "undefined" && !attempt && !newCaseFrom && tailHost.openWalletChoices &&
+        info?.walletAddressPromptId && latest.at(-1)?.id === info.walletAddressPromptId &&
+        tailHost.policy?.walletIdentification?.enabled && (client.session?.level === "anonymous" || client.session?.level === "connected")) {
+      const currentThread = conversation, promptId = info.walletAddressPromptId;
+      add("~wallet-lookup", [currentThread, promptId], node => {
+        node.className = "system tail";
+        node.append(button("Verify wallet", () => {
+          if (!pending && !newCaseFrom && conversation === currentThread && info?.walletAddressPromptId === promptId)
+            tailHost.openWalletChoices?.();
+        }));
+      });
+    }
     for (const line of joins) add(...line);
     unsent();
     // What happens next, under the newest message. Derived from the thread,
@@ -4024,8 +4038,10 @@ function renderSupportWidget(
       return void withCards().then(() => cards && again());
     }
     if (txNote.textContent) return tx.focus();
-    const queue = (wallet?: Selected) => {
-      queueMessage(text, wallet);
+    const queue = (wallet?: Selected, prepared?: string) => {
+      if (typeof __TEMPL_WIDGET_BUILD__ === "undefined" && prepared !== undefined && prepared !== text && tailHost.voiceRecovery?.queueId)
+        tailHost.voiceRecovery.refused(tailHost.voiceRecovery.queueId);
+      queueMessage(typeof __TEMPL_WIDGET_BUILD__ === "undefined" ? prepared ?? text : text, wallet);
     };
     const sendMessage = typeof __TEMPL_WIDGET_BUILD__ === "undefined" ? voiceQueue(tailHost, queue) : queue;
     if (demoContainer) sendMessage();

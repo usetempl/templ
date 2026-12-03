@@ -1,5 +1,3 @@
-import { cryptoExplorerNetwork } from "@templ/chat/crypto-explorer-networks";
-import { solanaBytesAreKeypair } from "./support-widget-solana-keypair";
 import { widgetMessageId } from "./support-widget-message-id";
 import { FEATURE_LIMITS } from "@templ/chat/feature-limits";
 import type { SupportContextInput } from "@templ/chat/support";
@@ -32,24 +30,6 @@ const appText = (value: unknown): string[] =>
       ? Object.values(value).flatMap(appText)
       : [];
 const same = (a?: string, b?: string) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
-
-export async function canShareCryptoTransaction(draft: string, candidate: string, solanaBytes?: Uint8Array): Promise<boolean> {
-  if (!candidate || draft.indexOf(candidate) !== draft.lastIndexOf(candidate)) return false;
-  const links = [...draft.matchAll(/(?:^|\s|[(<])((?:https?:\/\/)[^\s<>]+)/g)];
-  if (links.length !== 1) return false;
-  const link = /^https:\/\/([a-z0-9.]+)\/tx\/([A-Za-z0-9]+)\/?$/.exec(links[0][1].replace(/[.,!?)\]]+$/, ""));
-  if (!link || link[2] !== candidate) return false;
-  const chain = cryptoExplorerNetwork(link[1]);
-  if (!chain) return false;
-  if (chain === "bitcoin") return /^[0-9a-f]{64}$/i.test(candidate);
-  if (chain !== "solana") return /^0x[0-9a-f]{64}$/i.test(candidate);
-  if (!solanaBytes || !/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(candidate)) return false;
-  try {
-    return !(await solanaBytesAreKeypair(solanaBytes));
-  } catch {
-    return false;
-  }
-}
 
 export function check(host: CheckHost) {
   let ended = false;

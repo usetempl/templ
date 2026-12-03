@@ -52,6 +52,7 @@ function serviceReplySource(text: string) {
 
 export const cryptoServiceReplies = {
   has: (text: string) => serviceReplySource(text) !== undefined,
+  isWalletAddressRequest: (text: string) => serviceReplySource(text) === CRYPTO_LOOKUP_REPLIES["need-address"],
   isServiceUnavailable: (text: string) => serviceReplySource(text) === CRYPTO_UNAVAILABLE_REPLY,
   isReceiptUnavailable: (text: string) => serviceReplySource(text) === CRYPTO_LOOKUP_REPLIES["receipt-unavailable"],
 };

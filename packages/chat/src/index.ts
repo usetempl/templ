@@ -207,6 +207,7 @@ export type TeamConversationState = "open" | "resolved";
 export type TeamConversation = {
   /** A wallet the guest proved for this conversation. Membership stays with the guest. */
   verifiedWalletAddress?: string;
+  walletAddressPromptId?: string;
   /** Widget member view. The current request permits automatic answers. */
   aiReplyExpected?: boolean;
   /** The active agent can pick up this case but has no typing mark yet. */
