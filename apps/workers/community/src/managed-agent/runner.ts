@@ -30,6 +30,7 @@ import {
 } from "./crypto-chain-facts";
 import {
   GROUNDED_POLICY,
+  GROUNDED_CONTEXT_BYTES,
   GROUNDED_SYSTEM,
   CRYPTO_GROUNDED_SYSTEM,
   GROUNDED_SUMMARY,
@@ -140,6 +141,7 @@ import { uuidv7 } from "../uuidv7";
 import {
   queryKnowledgeBase,
   selectKnowledgeContext,
+  cryptoCatalogPassage,
   cryptoPromptPassage,
   type KnowledgeHitRow,
 } from "../support-knowledge-kb";
@@ -384,11 +386,14 @@ function requestsExactFaq(raw: unknown) {
 
 function cryptoPassageReferences(hits: readonly KnowledgeHitRow[], english: boolean) {
   const sourceIds = new Map<string, string>();
-  const passages = hits.map((hit, index) => {
+  const fullPassages = hits.map((hit, index) => {
     const reference = "p" + (index + 1);
     sourceIds.set(reference, hit.sourceId);
     return cryptoPromptPassage(hit, reference);
   });
+  const passages = new TextEncoder().encode(JSON.stringify(fullPassages)).length <= GROUNDED_CONTEXT_BYTES
+    ? fullPassages
+    : hits.map((hit, index) => cryptoCatalogPassage(hit, fullPassages[index]!.sourceId));
   return {
     passages,
     instruction: english ? FAQ_REPLY_RULE : "",

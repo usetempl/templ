@@ -84,11 +84,11 @@
     {
       "topic": "defi",
       "question": "How does liquidation risk work on Aave?",
-      "answer": "Your health factor compares the risk-adjusted value of your collateral with what you owe. Below 1, your position can be liquidated. That number alone can't tell you whether it happened. In Aave, check the activity for your wallet on the network and market you borrowed from. Look for a liquidation entry. On V3, open History and filter by Liquidation. Open the matching transaction and compare the collateral taken and debt repaid. A balance change alone doesn't identify a liquidation.",
+      "answer": "Open your Aave dashboard for the wallet, network and market you used. Check what you owe now and which assets count as collateral. The health factor compares that collateral, adjusted for risk, with your debt. Below 1, someone can repay part or all of your debt and take collateral in return. Just above 1, a price change or growing debt can put you below it. If you have no debt in this market, there’s no loan to liquidate here. History shows past events. On V3, look for a liquidation entry to see the debt repaid and collateral taken.",
       "references": [
         "https://aave.com/help/borrowing/liquidations",
-        "https://aave.com/docs/aave-v3/markets/advanced",
-        "https://aave.com/docs/aave-v4/tools/activities"
+        "https://aave.com/help/borrowing/borrow-tokens",
+        "https://aave.com/docs/aave-v3/markets/advanced"
       ]
     },
     {
@@ -595,9 +595,19 @@
     {
       "topic": "defi",
       "question": "My swap gave me less than the quote showed.",
-      "answer": "The price can move between the quote and the swap. That difference is called slippage. Your trade can also move the price, especially in a pool with few tokens available. Compare what you received with the original quote.",
+      "answer": "A pool holds tokens people can trade. Your swap changes the pool price as it trades through the tokens available at that price. A bigger swap relative to that liquidity gets a worse average price per token. This is price impact, and it’s already in the preview. A later quote for the same amount can change because other people traded in the meantime. Slippage is the difference between the quoted price and what you actually get. If you swap a fixed amount, check the minimum you agreed to receive. Raising tolerance lets the swap go through at a worse price.",
       "references": [
-        "https://support.uniswap.org/hc/en-us/articles/8643794102669-Price-Impact-vs-Price-Slippage"
+        "https://support.uniswap.org/hc/en-us/articles/8643794102669-Price-Impact-vs-Price-Slippage",
+        "https://developers.uniswap.org/docs/get-started/concepts/traders/swaps"
+      ]
+    },
+    {
+      "topic": "defi",
+      "question": "My Uniswap v3 position went out of range. What happens to my tokens and fees?",
+      "answer": "Compare the current pool price with your position’s range. Outside it, the position holds one token and earns no new swap fees. Fees you earned in range stay yours to collect separately. If you leave the position open, it becomes active again automatically when the price returns to the range. You don’t need to reopen it to earn fees on new swaps.",
+      "references": [
+        "https://developers.uniswap.org/docs/get-started/concepts/liquidity-providers/concentrated-liquidity",
+        "https://developers.uniswap.org/docs/get-started/concepts/fees"
       ]
     },
     {

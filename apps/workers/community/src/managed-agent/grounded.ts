@@ -162,7 +162,7 @@ function chainBound(chain: GroundedChainReceipt | undefined, at: number) {
   );
 }
 
-const CONTEXT_BYTES = 60 * 1024;
+export const GROUNDED_CONTEXT_BYTES = 60 * 1024;
 /** Complete, successfully ingested, current member-safe passages, or null over the bound. Never silently truncate a source. */
 async function completeContext(
   db: KnowledgeDb,
@@ -186,7 +186,7 @@ async function completeContext(
       if (seen.has(hit.sourceId)) throw new Error("grounded-source-duplicate");
       seen.add(hit.sourceId);
       bytes += encoder.encode(JSON.stringify(hit)).length + (hits.length ? 1 : 0);
-      if (bytes > CONTEXT_BYTES) return null;
+      if (bytes > GROUNDED_CONTEXT_BYTES) return null;
       hits.push(hit);
     }
     after = page.nextCursor ?? undefined;
@@ -218,7 +218,7 @@ export async function groundedPassages(
     context ??
     (await selectKnowledgeContext(db, {
       text: question,
-      maxBytes: CONTEXT_BYTES,
+      maxBytes: GROUNDED_CONTEXT_BYTES,
       preferFaqs,
       researchedDocument,
       storageGrant,

@@ -1,3 +1,4 @@
+import { cryptoSourceLink } from "@templ/chat/crypto-help-links";
 import type { KnowledgeContextPage } from "@templ/chat/knowledge";
 import { brainUploadUseAllowed, type StorageUploadGrant } from "./brain-storage";
 /** The knowledge base inside SupportKnowledge: sources (docs pages, FAQ
@@ -47,6 +48,16 @@ export type KnowledgeHitRow = {
 };
 export function cryptoPromptPassage(hit: KnowledgeHitRow, sourceId = hit.sourceId) {
   return { sourceId, kind: hit.kind, title: hit.title, excerpt: hit.excerpt, ...(hit.url && { url: hit.url }) };
+}
+export function cryptoCatalogPassage(hit: KnowledgeHitRow, sourceId = hit.sourceId) {
+  const passage = cryptoPromptPassage(hit, sourceId);
+  if (hit.kind !== "faq" || hit.visibility !== "member-safe") return passage;
+  const [answer, ...urls] = hit.excerpt.split(" Reference: ");
+  if (!urls.length) return passage;
+  const labels = urls.map(url => cryptoSourceLink(url)?.label);
+  if (labels.some(label => !label)) return passage;
+  const compact = answer + " See: " + labels.join(", ");
+  return compact.length < hit.excerpt.length ? { ...passage, excerpt: compact } : passage;
 }
 const SOURCE_ID = /^kb-[0-9a-f]{16}$/;
 // eslint-disable-next-line no-control-regex
@@ -644,7 +655,7 @@ export async function selectKnowledgeContext(
     for (const row of candidates) {
       if (chosen.has(String(row.chunk_id))) continue;
       const hit = contextHit(row);
-      const promptHit = args.preferFaqs ? cryptoPromptPassage(hit) : hit;
+      const promptHit = args.preferFaqs ? cryptoCatalogPassage(hit) : hit;
       const size = new TextEncoder().encode(JSON.stringify(promptHit)).length + (chosen.size ? 1 : 0);
       if (bytes + size > limit) continue;
       bytes += size;
