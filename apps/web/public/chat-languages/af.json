@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Onderteken ’n boodskap om jou openbare adres in hierdie klets te deel. Geen geld word hierdeur oorgedra nie.",
   "Chat settings": "Kletsinstellings",
   "Need help with a wallet or payment?": "Hulp nodig met ’n beursie of betaling?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Vra oor Bitcoin, Solana, Ethereum, laag 2-netwerke of DeFi-toepassings."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Vra oor Bitcoin, Solana, Ethereum, laag 2-netwerke of DeFi-toepassings.",
+  "Send first part": "Stuur eerste deel",
+  "Long message. The rest stays here for your next send.": "Lang boodskap. Die res bly hier sodat jy dit volgende keer kan stuur.",
+  "Private details were removed.": "Privaat besonderhede is verwyder.",
+  "Edit your message and send it again.": "Wysig jou boodskap en stuur dit weer."
 }

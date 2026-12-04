@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Ënnerschreif eng Noriicht, fir deng ëffentlech Adress an dësem Chat ze deelen. Dobäi gëtt kee Geld iwwerwisen.",
   "Chat settings": "Chat-Astellungen",
   "Need help with a wallet or payment?": "Brauchs du Hëllef mat enger Wallet oder enger Bezuelung?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Stell Froen iwwer Bitcoin, Solana, Ethereum, Layer-2-Netzwierker oder DeFi-Appen."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Stell Froen iwwer Bitcoin, Solana, Ethereum, Layer-2-Netzwierker oder DeFi-Appen.",
+  "Send first part": "Éischten Deel schécken",
+  "Long message. The rest stays here for your next send.": "Laang Noriicht. De Rescht bleift hei fir däin nächste Versand.",
+  "Private details were removed.": "Privat Detailer goufen ewechgeholl.",
+  "Edit your message and send it again.": "Änner deng Noriicht a schéck se nach eng Kéier."
 }

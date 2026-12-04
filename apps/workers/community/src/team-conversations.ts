@@ -1817,7 +1817,7 @@ async function postMessage(
   if (role === "team" && record.stopped)
     throw new HttpError(409, STOPPED_ERROR, undefined, "stopped");
   const text = messageText(body.text);
-  await refusePhrase(text, "sent");
+  await refusePhrase(text, "sent", role === "member" && record.room === `room:${CRYPTO_SUPPORT_WORKSPACE}`);
   if (role === "team")
     refuseSecretRequest(text, {
       allowWalletInstructions: canManageWorkspace(viewer, context.isBot),
@@ -4013,7 +4013,7 @@ async function conversationRoomRoute(
       // Finish secret screening before the synchronous edit callback.
       // Edits keep their current ownership check.
       // The room independently verifies key candidates with WebCrypto.
-      await refusePhrase(context.body.text, "sent");
+      await refusePhrase(context.body.text, "sent", role === "member" && record.room === `room:${CRYPTO_SUPPORT_WORKSPACE}`);
       const edit = await editMessage(storage, {
         channel: { id: record.id },
         id: numeric,
@@ -4399,7 +4399,8 @@ export async function conversationWorkerRoute(
   if (!match) return null;
   // A recovery phrase is refused here, before pacing, open reservations and
   // the room: nothing is reserved, stored or counted for it.
-  await screenConversationWrite(input.path, input.method, input.body ?? {});
+  await screenConversationWrite(input.path, input.method, input.body ?? {},
+    headers.get("X-Native-Room-Id") === CRYPTO_SUPPORT_WORKSPACE);
   const enabled = conversationsEnabled(env);
   headers.set(CONVERSATIONS_HEADER, String(enabled));
   headers.set(

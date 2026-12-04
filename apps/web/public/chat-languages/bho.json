@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "एह चैट में आपन सार्वजनिक पता साझा करे खातिर एगो संदेश पर साइन करीं। एह से कवनो पइसा कहीं ना जाई।",
   "Chat settings": "चैट सेटिंग",
   "Need help with a wallet or payment?": "वॉलेट भा भुगतान में मदद चाहीं?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, लेयर 2 नेटवर्क भा DeFi ऐप के बारे में पूछीं।"
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, लेयर 2 नेटवर्क भा DeFi ऐप के बारे में पूछीं।",
+  "Send first part": "पहिला हिस्सा भेजीं",
+  "Long message. The rest stays here for your next send.": "लंबा संदेश बा। बाकी हिस्सा रउआ अगिला बेर भेजे खातिर इहाँ रही।",
+  "Private details were removed.": "निजी जानकारी हटा दिहल गइल।",
+  "Edit your message and send it again.": "आपन संदेश बदल के फेर से भेजीं।"
 }

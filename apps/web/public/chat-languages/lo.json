@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "ເຊັນຂໍ້ຄວາມເພື່ອແບ່ງປັນທີ່ຢູ່ສາທາລະນະຂອງທ່ານໃນການສົນທະນານີ້. ຂັ້ນຕອນນີ້ຈະບໍ່ມີການໂອນເງິນໃດໆທັງສິ້ນ.",
   "Chat settings": "ການຕັ້ງຄ່າການສົນທະນາ",
   "Need help with a wallet or payment?": "ຕ້ອງການຄວາມຊ່ວຍເຫຼືອກ່ຽວກັບກະເປົາເງິນ ຫຼື ການຊຳລະເງິນບໍ?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "ຖາມໄດ້ກ່ຽວກັບ Bitcoin, Solana, Ethereum, ເຄືອຂ່າຍ Layer 2 ຫຼື ແອັບ DeFi."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "ຖາມໄດ້ກ່ຽວກັບ Bitcoin, Solana, Ethereum, ເຄືອຂ່າຍ Layer 2 ຫຼື ແອັບ DeFi.",
+  "Send first part": "ສົ່ງສ່ວນທຳອິດ",
+  "Long message. The rest stays here for your next send.": "ຂໍ້ຄວາມຍາວ. ສ່ວນທີ່ເຫຼືອຈະຢູ່ບ່ອນນີ້ສຳລັບການສົ່ງຄັ້ງຕໍ່ໄປ.",
+  "Private details were removed.": "ຂໍ້ມູນສ່ວນຕົວຖືກລຶບອອກແລ້ວ.",
+  "Edit your message and send it again.": "ແກ້ໄຂຂໍ້ຄວາມຂອງທ່ານ ແລ້ວສົ່ງອີກຄັ້ງ."
 }

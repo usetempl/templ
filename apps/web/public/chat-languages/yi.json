@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "שרײַבט אונטער אַן אָנזאָג, כּדי צו ווײַזן אײַער עפֿנטלעכן אַדרעס אין דעם שמועס. דערבײַ ווערט קיין געלט נישט אַריבערגעפֿירט.",
   "Chat settings": "שמועס־אײַנשטעלונגען",
   "Need help with a wallet or payment?": "דאַרפֿט איר הילף מיט אַ בײַטל אָדער אַ צאָלונג?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "פֿרעגט וועגן Bitcoin, Solana, Ethereum, Layer 2־נעצן אָדער DeFi־אַפּליקאַציעס."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "פֿרעגט וועגן Bitcoin, Solana, Ethereum, Layer 2־נעצן אָדער DeFi־אַפּליקאַציעס.",
+  "Send first part": "שיקט דעם ערשטן טייל",
+  "Long message. The rest stays here for your next send.": "א לאַנגע מעלדונג. די רעשט בלייבט דאָ פֿאַר אײַער קומעדיקן שיקן.",
+  "Private details were removed.": "פּריוואַטע פּרטים זענען אַוועקגענומען געוואָרן.",
+  "Edit your message and send it again.": "פֿאַרריכט אײַער מעלדונג און שיקט זי ווידער."
 }

@@ -1,5 +1,6 @@
 import { followTranscript } from "./support-widget-transcript-scroll";
-import { acknowledgeVoice, announceFreshVoiceGuest, voiceQueue } from "./crypto-voice-ack";
+import { cleanReceipt, cryptoMessageEditor, recoverableMessageError, splitReceipt } from "./crypto-chat-composer";
+import { acknowledgeVoice, announceFreshVoiceGuest, isFreshVoiceGuest, voiceQueue } from "./crypto-voice-ack";
 import { ordinaryGuestReturn, supportStorageKey } from "./support-widget-return";
 import { conversationModules } from "./support-widget-conversation-modules";
 import { transactionExample } from "./standalone-trial-example";
@@ -637,9 +638,7 @@ export function createSupportClient(
           new Error(
             typeof data?.error === "string"
               ? data.error
-              : data?.reason === "secret-refused"
-                ? "This looks like a wallet recovery phrase, so it wasn't sent. Don't share it with anyone."
-                : UNAVAILABLE,
+              : widgetErrorMessage(data),
           ),
           data,
           {
@@ -2805,6 +2804,9 @@ function renderSupportWidget(
   const draftNotice = el("p", undefined, "muted");
   draftNotice.setAttribute("role", "status");
   form.append(composer, attach, draftNotice);
+  const editor = typeof __TEMPL_WIDGET_BUILD__ === "undefined" && options.prepareMemberText
+    ? cryptoMessageEditor(draft, form)
+    : undefined;
   header.insertBefore(tools, close);
   // Safety stays in the opening chat, without permanent footer rows.
   const warning = el(
@@ -2870,7 +2872,7 @@ function renderSupportWidget(
           })
           .catch((reason) => {
             loadingConsent = undefined;
-            console.warn("widget_summary_failed", "chunk-load");
+            chunkFailed("consent");
             throw reason;
           }));
   const returning = !demoContainer && !!storedGuest(options.workspace);
@@ -2942,6 +2944,12 @@ function renderSupportWidget(
     Number.parseInt(id.slice(0, 8) + id.slice(9, 13), 16);
   let draftPrincipal: string | undefined;
   let refreshing: Promise<void> | undefined;
+  const clearMessages = () => {
+    earlier = latest = [];
+    before = null;
+    authors = {};
+    joined = {};
+  };
   const draftKey = (principal: string) =>
     `templ:support-draft:v1:${window.location.origin}:${options.workspace}:${principal}`;
   const own = (author: string) =>
@@ -3058,6 +3066,7 @@ function renderSupportWidget(
   function showPending() {
     const sending = !!pending && sendState !== "failed";
     send.disabled = busy || !!pending;
+    if (typeof __TEMPL_WIDGET_BUILD__ === "undefined") editor?.refresh(send.disabled);
     send.setAttribute("aria-busy", String(sending));
     send.setAttribute("aria-label", sending ? "Sending…" : "Send");
     showQuestions();
@@ -3068,8 +3077,13 @@ function renderSupportWidget(
     | Promise<typeof import("./support-widget-drafts")>
     | undefined;
   let draftRevision = 0;
+  const draftOwner = () =>
+    typeof __TEMPL_WIDGET_BUILD__ === "undefined" && editor && !draftPrincipal && !client.session && !client.ended && !storedGuest(options.workspace)
+      ? "first" : draftPrincipal;
   const withDraftStore = () =>
-    (loadingDraftStore ??= loadDrafts().then(
+    (loadingDraftStore ??= (typeof __TEMPL_WIDGET_BUILD__ === "undefined" && editor
+      ? import("./crypto-chat-draft-storage")
+      : loadDrafts()).then(
       (store) => (draftStore = store),
       (reason) => {
         loadingDraftStore = undefined;
@@ -3079,7 +3093,7 @@ function renderSupportWidget(
   function saveDraft() {
     const revision = ++draftRevision,
       epoch = sessionRevision,
-      principal = draftPrincipal;
+      principal = draftOwner();
     if (!principal || options.persistDrafts === false) return;
     const value = {
       text: draft.value,
@@ -3093,7 +3107,7 @@ function renderSupportWidget(
         !active ||
         revision !== draftRevision ||
         epoch !== sessionRevision ||
-        principal !== draftPrincipal
+        principal !== draftOwner()
       )
         return;
       try {
@@ -3116,7 +3130,7 @@ function renderSupportWidget(
     if (!draftStore) {
       void withDraftStore().then(
         () => {
-          if (active && principal === draftPrincipal) {
+          if (active && principal === draftOwner()) {
             restoreDraft(principal);
             render();
             showPending();
@@ -3152,6 +3166,16 @@ function renderSupportWidget(
     void withConsent().catch(showError);
   };
   draft.addEventListener("input", () => {
+    if (typeof __TEMPL_WIDGET_BUILD__ === "undefined" && editor) {
+      editor.notice.textContent = "";
+      const clean = cleanReceipt(draft.value);
+      if (clean !== draft.value) {
+        const start = cleanReceipt(draft.value.slice(0, draft.selectionStart)).length;
+        const end = cleanReceipt(draft.value.slice(0, draft.selectionEnd)).length;
+        draft.value = clean;
+        draft.setSelectionRange(start, end);
+      }
+    }
     saveDraft();
     showPending();
     fitDraft();
@@ -3727,7 +3751,12 @@ function renderSupportWidget(
       tailHost.messageSent = false;
       // A visitor's first session keeps what they already typed or sent.
       const carried = !draftPrincipal && (!!draft.value || !!pending);
-      if (draftPrincipal) {
+      const resumedIdentity = typeof __TEMPL_WIDGET_BUILD__ === "undefined" && !!editor && !draftPrincipal && signed && !isFreshVoiceGuest(client);
+      if (typeof __TEMPL_WIDGET_BUILD__ === "undefined" && editor) {
+        try { sessionStorage.removeItem(draftKey("first")); } catch { /* Storage is optional. */ }
+        editor.notice.textContent = "";
+      }
+      if (draftPrincipal || resumedIdentity) {
         sequence++;
         pending = undefined;
         newCaseFrom = undefined;
@@ -3739,18 +3768,16 @@ function renderSupportWidget(
       // A new guest has no thread yet; a wallet may already have one.
       if (draftPrincipal || signed?.level === "signed") noThreadYet = false;
       draftPrincipal = signed?.principalId;
-      conversation = before = null;
+      conversation = null;
       verifyRequested = hintTried = false;
-      latest = earlier = [];
-      authors = {};
-      joined = {};
+      clearMessages();
       typing = null;
       older.hidden = true;
       if (draftPrincipal) {
         restoreDraft(draftPrincipal);
         // What they wrote before it is saved under it at once, so a send
         // that then fails can still be retried after a reload.
-        if (carried) saveDraft();
+        if (carried && !resumedIdentity) saveDraft();
       }
       render();
     }
@@ -3788,6 +3815,9 @@ function renderSupportWidget(
   };
   const unsubscribe = client.onSessionChange(sessionChanged);
   sessionChanged();
+  if (typeof __TEMPL_WIDGET_BUILD__ === "undefined" && editor && draftOwner() === "first") {
+    try { if (sessionStorage.getItem(draftKey("first"))) restoreDraft("first"); } catch { /* Storage is optional. */ }
+  }
   // See loadLive. The chunk loads at once for a returning
   // guest or a page with a wallet (a remembered sign-in needs one), and
   // otherwise when the chat opens. `pulse()` says whether the panel is open
@@ -3897,9 +3927,7 @@ function renderSupportWidget(
           if (sent) {
             if (attempt.newCaseFrom) {
               sequence++;
-              earlier = latest = [];
-              before = null;
-              authors = joined = {};
+              clearMessages();
               older.hidden = true;
               newCaseFrom = undefined;
             }
@@ -3957,6 +3985,17 @@ function renderSupportWidget(
           };
           // Nothing was stored. A phrase leaves no copy on this device; a
           // hash the service can't read goes back to the visitor.
+          if (typeof __TEMPL_WIDGET_BUILD__ === "undefined" && editor && recoverableMessageError(reason)) {
+            pending = undefined;
+            draft.value = [cleanReceipt(attempt.text), draft.value].filter(Boolean).join("\n");
+            fitDraft();
+            saveDraft();
+            render();
+            showPending();
+            editor.notice.textContent = "Edit your message and send it again.";
+            draft.focus();
+            return;
+          }
           if (
             code == "secret-refused" ||
             code == "invalid-transaction" ||
@@ -3966,7 +4005,8 @@ function renderSupportWidget(
             pending = undefined;
             if (code[0] == "s") {
               if (typeof __TEMPL_WIDGET_BUILD__ === "undefined") tailHost.voiceRecovery?.refused(attempt.id);
-              draft.value = tx.value = "";
+              if (typeof __TEMPL_WIDGET_BUILD__ !== "undefined" || !editor) draft.value = "";
+              tx.value = "";
               setContext(hostContext);
             } else {
               draft.value ||= attempt.text;
@@ -4009,7 +4049,7 @@ function renderSupportWidget(
     showPending();
     draft.focus();
   }
-  function queueMessage(text: string, wallet?: Selected) {
+  function queueMessage(text: string, wallet?: Selected, remainder?: string) {
     if (!active || pending || busy) return;
     if (typeof __TEMPL_WIDGET_BUILD__ === "undefined") transcript?.latest();
     pending = {
@@ -4022,14 +4062,28 @@ function renderSupportWidget(
     };
     formController?.close();
     if (!cards?.mine()) tx.value = "";
-    draft.value = "";
+    draft.value = typeof __TEMPL_WIDGET_BUILD__ === "undefined" ? remainder ?? "" : "";
     fitDraft();
     setAttachOpen(false);
     saveDraft();
     deliver(true);
   }
   function submitMessage() {
-    const text = draft.value.trim();
+    if (typeof __TEMPL_WIDGET_BUILD__ === "undefined" && editor) {
+      const clean = cleanReceipt(draft.value);
+      if (clean !== draft.value) {
+        draft.value = clean;
+        fitDraft();
+        saveDraft();
+      }
+      if (!clean.trim()) {
+        editor.notice.textContent = "Edit your message and send it again.";
+        draft.focus();
+        return;
+      }
+    }
+    const original = draft.value;
+    const text = original.trim();
     if (!text || busy || pending || !active) return;
     // A typed hash waits for the card's module, which checks it. One Templ
     // can't read is never sent; the visitor fixes or clears it.
@@ -4041,7 +4095,13 @@ function renderSupportWidget(
     const queue = (wallet?: Selected, prepared?: string) => {
       if (typeof __TEMPL_WIDGET_BUILD__ === "undefined" && prepared !== undefined && prepared !== text && tailHost.voiceRecovery?.queueId)
         tailHost.voiceRecovery.refused(tailHost.voiceRecovery.queueId);
-      queueMessage(typeof __TEMPL_WIDGET_BUILD__ === "undefined" ? prepared ?? text : text, wallet);
+      if (typeof __TEMPL_WIDGET_BUILD__ === "undefined" && editor) {
+        const safe = prepared ?? text;
+        const [part, rest] = splitReceipt(safe);
+        if (safe !== text && safe.includes("[private value removed]")) editor.notice.textContent = "Private details were removed.";
+        const subsequent = draft.value.startsWith(original) ? draft.value.slice(original.length) : draft.value;
+        queueMessage(part, wallet, rest && subsequent ? rest + "\n" + subsequent : rest || subsequent);
+      } else queueMessage(text, wallet);
     };
     const sendMessage = typeof __TEMPL_WIDGET_BUILD__ === "undefined" ? voiceQueue(tailHost, queue) : queue;
     if (demoContainer) sendMessage();
@@ -4170,9 +4230,10 @@ function renderSupportWidget(
       formController.open(input);
     },
     setQuestion(text: string) {
-      if (busy || pending || typeof text !== "string" || text.length > 2000)
+      if (busy || pending || typeof text !== "string" || (text.length > 2000 && (typeof __TEMPL_WIDGET_BUILD__ !== "undefined" || !editor)))
         return;
       draft.value = text;
+      if (typeof __TEMPL_WIDGET_BUILD__ === "undefined") editor?.refresh(false);
       fitDraft();
       setStarter();
       saveDraft();

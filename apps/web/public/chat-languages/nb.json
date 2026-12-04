@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Signer en melding for å dele den offentlige adressen din i denne chatten. Dette flytter ingen penger.",
   "Chat settings": "Chatinnstillinger",
   "Need help with a wallet or payment?": "Trenger du hjelp med en kryptolommebok eller en betaling?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Spør om Bitcoin, Solana, Ethereum, lag 2-nettverk eller DeFi-apper."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Spør om Bitcoin, Solana, Ethereum, lag 2-nettverk eller DeFi-apper.",
+  "Send first part": "Send første del",
+  "Long message. The rest stays here for your next send.": "Lang melding. Resten blir liggende her til neste gang du sender.",
+  "Private details were removed.": "Private opplysninger ble fjernet.",
+  "Edit your message and send it again.": "Rediger meldingen og send den på nytt."
 }

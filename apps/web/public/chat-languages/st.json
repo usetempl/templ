@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Saena molaetsa ho arolelana aterese ea hao ea sechaba puisanong ena. Ha ho chelete e tla tsamaisoa.",
   "Chat settings": "Litlhophiso tsa puisano",
   "Need help with a wallet or payment?": "Na u hloka thuso ka sepache sa kripto kapa tefo?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Botsa ka Bitcoin, Solana, Ethereum, li-layer 2 kapa li-app tsa DeFi."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Botsa ka Bitcoin, Solana, Ethereum, li-layer 2 kapa li-app tsa DeFi.",
+  "Send first part": "Romela karolo ya pele",
+  "Long message. The rest stays here for your next send.": "Molaetsa o molelele. Karolo e setseng e dula mona bakeng sa ho romela ha hao ho latelang.",
+  "Private details were removed.": "Dintlha tsa poraefete di tlositswe.",
+  "Edit your message and send it again.": "Fetola molaetsa wa hao mme o o romele hape."
 }

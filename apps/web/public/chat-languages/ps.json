@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "په دې چټ کې د خپلې عامه پتې د شریکولو لپاره یو پیغام لاسلیک کړئ. له دې سره هېڅ پیسې نه لېږدول کېږي.",
   "Chat settings": "د چټ تنظیمات",
   "Need help with a wallet or payment?": "د والټ یا تادیې په اړه مرستې ته اړتیا لرئ؟",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "د Bitcoin، Solana، Ethereum، Layer 2 شبکو یا DeFi اپلیکېشنونو په اړه پوښتنه وکړئ."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "د Bitcoin، Solana، Ethereum، Layer 2 شبکو یا DeFi اپلیکېشنونو په اړه پوښتنه وکړئ.",
+  "Send first part": "لومړۍ برخه ولېږئ",
+  "Long message. The rest stays here for your next send.": "اوږد پیغام. پاتې برخه دلته پاتې کېږي چې بل ځل یې ولېږئ.",
+  "Private details were removed.": "شخصي معلومات لرې شول.",
+  "Edit your message and send it again.": "خپل پیغام سم کړئ او بیا یې ولېږئ."
 }

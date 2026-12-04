@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Pirmahi ang usa ka mensahe aron ipaambit ang imong public address niining chat. Dili kini mobalhin og bisan unsang kuwarta.",
   "Chat settings": "Mga setting sa chat",
   "Need help with a wallet or payment?": "Kinahanglan ka og tabang sa wallet o pagbayad?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Pangutana bahin sa Bitcoin, Solana, Ethereum, mga layer 2 o mga DeFi app."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Pangutana bahin sa Bitcoin, Solana, Ethereum, mga layer 2 o mga DeFi app.",
+  "Send first part": "Ipadala ang unang bahin",
+  "Long message. The rest stays here for your next send.": "Taas nga mensahe. Ang nahibilin magpabilin dinhi para sa imong sunod nga pagpadala.",
+  "Private details were removed.": "Gitangtang ang mga pribadong detalye.",
+  "Edit your message and send it again.": "Usba ang imong mensahe ug ipadala kini pag-usab."
 }

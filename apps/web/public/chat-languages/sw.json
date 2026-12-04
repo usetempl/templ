@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Tia sahihi kwenye ujumbe ili kushiriki anwani yako ya umma katika gumzo hili. Hatua hii haitahamisha pesa zozote.",
   "Chat settings": "Mipangilio ya gumzo",
   "Need help with a wallet or payment?": "Unahitaji msaada kuhusu pochi ya kripto au malipo?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Uliza kuhusu Bitcoin, Solana, Ethereum, mitandao ya Layer 2 au programu za DeFi."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Uliza kuhusu Bitcoin, Solana, Ethereum, mitandao ya Layer 2 au programu za DeFi.",
+  "Send first part": "Tuma sehemu ya kwanza",
+  "Long message. The rest stays here for your next send.": "Ujumbe mrefu. Sehemu iliyobaki itabaki hapa kwa utumaji wako unaofuata.",
+  "Private details were removed.": "Taarifa za faragha zimeondolewa.",
+  "Edit your message and send it again.": "Hariri ujumbe wako kisha uutume tena."
 }

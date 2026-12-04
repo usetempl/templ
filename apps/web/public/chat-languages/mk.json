@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Потпиши порака за да ја споделиш својата јавна адреса во овој разговор. Со ова нема да се префрлат никакви пари.",
   "Chat settings": "Поставки за разговорот",
   "Need help with a wallet or payment?": "Ти треба помош со паричник или плаќање?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Прашај за Bitcoin, Solana, Ethereum, мрежи од втор слој или DeFi апликации."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Прашај за Bitcoin, Solana, Ethereum, мрежи од втор слој или DeFi апликации.",
+  "Send first part": "Испрати го првиот дел",
+  "Long message. The rest stays here for your next send.": "Долга порака. Остатокот останува тука за следното праќање.",
+  "Private details were removed.": "Приватните податоци се отстранети.",
+  "Edit your message and send it again.": "Изменете ја пораката и испратете ја повторно."
 }

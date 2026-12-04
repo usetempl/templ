@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "بۇ پاراڭدا ئاممىۋى ئادرېسىڭىزنى ھەمبەھىرلەش ئۈچۈن ئۇچۇرغا ئىمزا قويۇڭ. بۇ ئارقىلىق ھېچقانداق پۇل يۆتكەلمەيدۇ.",
   "Chat settings": "پاراڭ تەڭشەكلىرى",
   "Need help with a wallet or payment?": "ھەميان ياكى پۇل تۆلەش توغرىسىدا ياردەم كېرەكمۇ؟",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin، Solana، Ethereum، 2-قەۋەت تورلىرى ياكى DeFi ئەپلىرى ھەققىدە سوئال سوراڭ."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin، Solana، Ethereum، 2-قەۋەت تورلىرى ياكى DeFi ئەپلىرى ھەققىدە سوئال سوراڭ.",
+  "Send first part": "بىرىنچى قىسمىنى يوللاش",
+  "Long message. The rest stays here for your next send.": "ئۇچۇر ئۇزۇن. قالغان قىسمى كېيىنكى يوللىشىڭىز ئۈچۈن بۇ يەردە قالىدۇ.",
+  "Private details were removed.": "شەخسىي ئۇچۇرلار ئۆچۈرۈلدى.",
+  "Edit your message and send it again.": "ئۇچۇرىڭىزنى تەھرىرلەپ قايتا يوللاڭ."
 }

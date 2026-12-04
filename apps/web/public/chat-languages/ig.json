@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Bịanye aka n'ozi iji kesaa adreesị ọha gị (public address) na mkparịta ụka a. Nke a agaghị ebufe ego ọ bụla.",
   "Chat settings": "Ntọala mkparịta ụka",
   "Need help with a wallet or payment?": "Ị chọrọ enyemaka gbasara akpa ego ma ọ bụ ịkwụ ụgwọ?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Jụọ maka Bitcoin, Solana, Ethereum, netwọkụ Layer 2 ma ọ bụ ngwa DeFi."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Jụọ maka Bitcoin, Solana, Ethereum, netwọkụ Layer 2 ma ọ bụ ngwa DeFi.",
+  "Send first part": "Zipu akụkụ mbụ",
+  "Long message. The rest stays here for your next send.": "Ozi dị ogologo. Ihe fọdụrụ ga-anọ ebe a maka ozi ọzọ ị ga-eziga.",
+  "Private details were removed.": "E wepụrụ nkọwa nzuzo.",
+  "Edit your message and send it again.": "Dezie ozi gị ma ziga ya ọzọ."
 }

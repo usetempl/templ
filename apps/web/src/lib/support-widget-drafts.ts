@@ -9,25 +9,20 @@ import type { SupportContextInput } from "@templ/chat/support";
 
 const thread = /^tc-[0-9a-f]{32}$/;
 
-function unsafe(value: unknown): boolean {
-  return typeof value === "string"
-    ? hasRecoveryPhraseShape(value) ||
-        detectKeySecret(value) !== null ||
-        solanaSecretCandidates(value).length > 0
-    : Array.isArray(value) &&
-        value.length === 64 &&
-        value.every(
-          (byte) => Number.isInteger(byte) && byte >= 0 && byte <= 255,
-        )
-      ? true
-      : !!value &&
-        typeof value === "object" &&
-        Object.entries(value).some(
-          ([key, item]) =>
-            unsafe(key) ||
-            unsafe(item) ||
-            detectKeySecretValue(key, item) !== null,
-        );
+type DraftScreen = { storage: Storage; safeText: (text: string) => boolean };
+
+function unsafe(value: unknown, screen?: DraftScreen): boolean {
+  if (typeof value === "string") {
+    if (screen) return !screen.safeText(value);
+    return hasRecoveryPhraseShape(value) || detectKeySecret(value) !== null || solanaSecretCandidates(value).length > 0;
+  }
+  if (Array.isArray(value) && value.length === 64 &&
+      value.every(byte => Number.isInteger(byte) && byte >= 0 && byte <= 255)) return true;
+  if (!value || typeof value !== "object") return false;
+  return Object.entries(value).some(([key, item]) =>
+    unsafe(key, screen) || unsafe(item, screen) ||
+    ((!screen || /key|seed|secret|\bpk\b/i.test(key)) && detectKeySecretValue(key, item) !== null)
+  );
 }
 
 export function canPersist(value: unknown): boolean {
@@ -46,7 +41,7 @@ function pendingContext(value: unknown): SupportContextInput | undefined {
 }
 
 /** Validate a retained attempt before the widget restores its retry controls. */
-export function pending(input: unknown) {
+export function pending(input: unknown, crypto = false) {
   if (!input || typeof input !== "object") return;
   const value = input as {
     id: string;
@@ -64,7 +59,7 @@ export function pending(input: unknown) {
     ) &&
     typeof value.text === "string" &&
     !!value.text.trim() &&
-    value.text.length <= 2000 &&
+    (crypto ? new TextEncoder().encode(value.text).length <= 4000 : value.text.length <= 2000) &&
     (value.target === null || thread.test(value.target)) &&
     (value.newCaseFrom === undefined ||
       (value.target === null && thread.test(value.newCaseFrom))) &&
@@ -93,24 +88,26 @@ export function save(
     savedAt?: number;
     transactionHash?: string;
   },
+  screen?: DraftScreen,
 ) {
-  if ((!value.text && !value.pending) || unsafe(value))
-    localStorage.removeItem(key);
-  else localStorage.setItem(key, JSON.stringify(value));
+  const storage = screen?.storage ?? localStorage;
+  if ((!value.text && !value.pending) || unsafe(value, screen)) storage.removeItem(key);
+  else storage.setItem(key, JSON.stringify(value));
 }
 
 /** Screens old device drafts before any text or pending send returns. */
-export function read(key: string) {
-  const value = JSON.parse(localStorage.getItem(key) ?? "null");
+export function read(key: string, screen?: DraftScreen) {
+  const storage = screen?.storage ?? localStorage;
+  const value = JSON.parse(storage.getItem(key) ?? "null");
   if (
     !value ||
     typeof value.text !== "string" ||
-    value.text.length > 2000 ||
+    value.text.length > (screen ? 32768 : 2000) ||
     !Number.isSafeInteger(value.savedAt) ||
     value.savedAt < Date.now() - 7 * 86400000 ||
-    unsafe(value)
+    unsafe(value, screen)
   ) {
-    localStorage.removeItem(key);
+    storage.removeItem(key);
     return;
   }
   if (

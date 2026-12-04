@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "E pūlima i kekahi memo no ka hōʻike ʻana i kou helu wahi ākea ma kēia kamaʻilio ʻana. ʻAʻole kēia e hoʻoneʻe i ke kālā.",
   "Chat settings": "Nā hoʻonohonoho kamaʻilio",
   "Need help with a wallet or payment?": "Pono anei iā ʻoe ke kōkua no kekahi ʻeke kālā a i ʻole kekahi uku?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "E nīnau no Bitcoin, Solana, Ethereum, nā pūnaewele papa 2, a i ʻole nā polokalamu DeFi."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "E nīnau no Bitcoin, Solana, Ethereum, nā pūnaewele papa 2, a i ʻole nā polokalamu DeFi.",
+  "Send first part": "Hoʻouna i ka ʻāpana mua",
+  "Long message. The rest stays here for your next send.": "He leka lōʻihi. E waiho ʻia ke koena ma ʻaneʻi no kāu hoʻouna aʻe.",
+  "Private details were removed.": "Ua wehe ʻia nā ʻikepili pilikino.",
+  "Edit your message and send it again.": "E hoʻoponopono i kāu leka a hoʻouna hou."
 }

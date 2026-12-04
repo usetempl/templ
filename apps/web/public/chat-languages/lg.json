@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Teeka omukono ku bubaka okusobola okugabana endagiriro yo ey’olukale mu mboozi eno. Kino tekitambuza ssente zonna.",
   "Chat settings": "Entegeka z’emboozi",
   "Need help with a wallet or payment?": "Weetaaga obuyambi ku waleti oba okusasula?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Buuza ku Bitcoin, Solana, Ethereum, emikutu gya layer 2 oba app za DeFi."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Buuza ku Bitcoin, Solana, Ethereum, emikutu gya layer 2 oba app za DeFi.",
+  "Send first part": "Weereza ekitundu ekisooka",
+  "Long message. The rest stays here for your next send.": "Obubaka buwanvu. Ebisigadde bisigala wano olw'okuweereza okuddako.",
+  "Private details were removed.": "Ebikukwatako eby'ekyama biggyiddwawo.",
+  "Edit your message and send it again.": "Kyusa obubaka bwo obuweereze nate."
 }

@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Энэ чатад нийтийн хаягаа хуваалцахын тулд мессежид гарын үсэг зурна уу. Ингэснээр ямар ч мөнгө шилжихгүй.",
   "Chat settings": "Чатын тохиргоо",
   "Need help with a wallet or payment?": "Хэтэвч эсвэл төлбөрийн талаар тусламж хэрэгтэй юу?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, 2-р давхаргын сүлжээ эсвэл DeFi аппуудын талаар асуугаарай."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, 2-р давхаргын сүлжээ эсвэл DeFi аппуудын талаар асуугаарай.",
+  "Send first part": "Эхний хэсгийг илгээх",
+  "Long message. The rest stays here for your next send.": "Урт мессеж байна. Үлдсэн хэсэг нь дараагийн илгээлтэд зориулж энд үлдэнэ.",
+  "Private details were removed.": "Хувийн мэдээллийг хассан.",
+  "Edit your message and send it again.": "Мессежээ засаад дахин илгээнэ үү."
 }

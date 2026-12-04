@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Peyamekê îmze bike da ku navnîşana xwe ya giştî di vê sohbetê de parve bikî. Bi vê yekê tu pere nayê şandin.",
   "Chat settings": "Mîhengên sohbetê",
   "Need help with a wallet or payment?": "Ji bo berîk an peredanê alîkarî pêwîst e?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Li ser Bitcoin, Solana, Ethereum, torên Layer 2 an sepanên DeFi bipirse."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Li ser Bitcoin, Solana, Ethereum, torên Layer 2 an sepanên DeFi bipirse.",
+  "Send first part": "Beşa yekem bişîne",
+  "Long message. The rest stays here for your next send.": "Peyama dirêj. Yê mayî ji bo şandina te ya din li vir dimîne.",
+  "Private details were removed.": "Agahiyên taybet hatin rakirin.",
+  "Edit your message and send it again.": "Peyama xwe biguherîne û dîsa bişîne."
 }

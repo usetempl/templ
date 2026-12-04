@@ -126,6 +126,26 @@ simulate("uses the public address in the message or a current proof shared in th
   for (const text of [id, "tx 0x" + id, "Bitcoin transaction " + id, "Solana transaction " + signature]) {
     expect(resolveCryptoLookup(text, verified)).toMatchObject({ kind: "clarify", reason: "need-explorer" });
   }
+  for (const [chain, link, value, participant] of [
+    ["ethereum", "https://etherscan.io/tx/0x" + id, "0x" + id, address],
+    ["bitcoin", "https://mempool.space/tx/" + id, id, onchain],
+    ["solana", "https://solscan.io/tx/" + signature, signature, solana],
+  ] as const) {
+    const duplicate = chain === "solana" ? value : value.toUpperCase();
+    for (const text of random.shuffle([
+      `C’est mon reçu. Destinataire : ${participant}\nTxID : ${duplicate}\n${link}`,
+      `What happened to my transfer?\n${link}\nSender: ${participant}`,
+      `Hash: ${duplicate}\n${link}\nExplorer: ${link}`,
+    ])) {
+      expect(resolveCryptoLookup(text, verified)).toMatchObject({ kind: "lookup", subject: "transaction", chain, value });
+    }
+    expect(resolveCryptoLookup(link + " and a different ID: " + "d".repeat(64), verified).kind).toBe("clarify");
+    expect(resolveCryptoLookup("Check my wallet " + participant + " and " + link, verified).kind).toBe("clarify");
+  }
+  const explorerLink = "https://etherscan.io/tx/0x" + id;
+  expect(resolveCryptoLookup(explorerLink + "#eventlog", verified)).toMatchObject({ kind: "lookup", permalink: explorerLink });
+  expect(resolveCryptoLookup(explorerLink + "?cluster=devnet", []).kind).not.toBe("lookup");
+  expect(resolveCryptoLookup("https://basescan.org/tx/0x" + id + " " + explorerLink, []).kind).toBe("clarify");
   for (const label of random.shuffle(["Lightning payment hash: ", "Hash de paiement Lightning : ", "Lightning, hash de pago: "])) {
     const message = label + id;
     expect(resolveCryptoLookup(message, verified)).toEqual({ kind: "none" });

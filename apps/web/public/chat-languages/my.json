@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "ဒီချတ်ထဲမှာ သင့်ရဲ့ အများသုံးလိပ်စာ (public address) ကို မျှဝေဖို့ မက်ဆေ့ချ်တစ်စောင်မှာ လက်မှတ်ထိုးပါ။ ဒီလိုလုပ်လို့ ငွေ လုံးဝ ရွှေ့ပြောင်းမှာ မဟုတ်ပါဘူး။",
   "Chat settings": "ချတ် ဆက်တင်များ",
   "Need help with a wallet or payment?": "ဝေါလက် ဒါမှမဟုတ် ငွေပေးချေမှုအတွက် အကူအညီ လိုပါသလား။",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin၊ Solana၊ Ethereum၊ Layer 2 ကွန်ရက်တွေ ဒါမှမဟုတ် DeFi အက်ပ်တွေအကြောင်း မေးနိုင်ပါတယ်။"
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin၊ Solana၊ Ethereum၊ Layer 2 ကွန်ရက်တွေ ဒါမှမဟုတ် DeFi အက်ပ်တွေအကြောင်း မေးနိုင်ပါတယ်။",
+  "Send first part": "ပထမအပိုင်းကို ပို့ရန်",
+  "Long message. The rest stays here for your next send.": "စာရှည်နေပါသည်။ ကျန်သည့်အပိုင်းကို နောက်တစ်ကြိမ် ပို့ရန် ဤနေရာတွင် ထားပေးပါမည်။",
+  "Private details were removed.": "ကိုယ်ရေးကိုယ်တာ အချက်အလက်များကို ဖယ်ရှားထားပါသည်။",
+  "Edit your message and send it again.": "သင့်စာကို ပြင်ဆင်ပြီး ထပ်မံပို့ပါ။"
 }

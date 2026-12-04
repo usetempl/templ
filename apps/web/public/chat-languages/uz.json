@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Ushbu chatda ochiq manzilingizni ulashish uchun xabarni imzolang. Bunda hech qanday pul o‘tkazilmaydi.",
   "Chat settings": "Chat sozlamalari",
   "Need help with a wallet or payment?": "Hamyon yoki to‘lov bo‘yicha yordam kerakmi?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, 2-qatlam tarmoqlari yoki DeFi ilovalari haqida so‘rang."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, 2-qatlam tarmoqlari yoki DeFi ilovalari haqida so‘rang.",
+  "Send first part": "Birinchi qismini yuborish",
+  "Long message. The rest stays here for your next send.": "Xabar uzun. Qolgan qismi keyingi yuborishingiz uchun shu yerda qoladi.",
+  "Private details were removed.": "Shaxsiy maʼlumotlar olib tashlandi.",
+  "Edit your message and send it again.": "Xabaringizni tahrirlab, qaytadan yuboring."
 }

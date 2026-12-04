@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Iffirma messaġġ biex taqsam l-indirizz pubbliku tiegħek f’din iċ-chat. Dan mhux se jċaqlaq l-ebda flus.",
   "Chat settings": "Settings taċ-chat",
   "Need help with a wallet or payment?": "Għandek bżonn għajnuna dwar wallet jew pagament?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Staqsi dwar Bitcoin, Solana, Ethereum, netwerks layer 2 jew apps DeFi."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Staqsi dwar Bitcoin, Solana, Ethereum, netwerks layer 2 jew apps DeFi.",
+  "Send first part": "Ibgħat l-ewwel parti",
+  "Long message. The rest stays here for your next send.": "Messaġġ twil. Il-bqija jibqa' hawn għall-bgħit li jmiss.",
+  "Private details were removed.": "Id-dettalji privati tneħħew.",
+  "Edit your message and send it again.": "Editja l-messaġġ tiegħek u erġa' ibgħatu."
 }

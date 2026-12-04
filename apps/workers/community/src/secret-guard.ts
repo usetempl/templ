@@ -1,3 +1,4 @@
+import { cryptoMemberSecret } from "@templ/chat/crypto-member-text";
 import { detectSupportSecret } from "@templ/chat/support-secret-check";
 import {
   screenTeamText,
@@ -27,8 +28,9 @@ export async function detectStoredSecret(text: string): Promise<SecretKind | nul
   try { return await detectSupportSecret(text); }
   catch { throw new HttpError(503, "The secret check is unavailable. Try again.", undefined, "secret-check-unavailable"); }
 }
-export async function refusePhrase(text: unknown, copy: "sent" | "saved"): Promise<void> {
-  const kind = typeof text === "string" ? await detectStoredSecret(text) : null;
+export async function refusePhrase(text: unknown, copy: "sent" | "saved", cryptoReceipt = false): Promise<void> {
+  const kind = typeof text !== "string" ? null
+    : cryptoReceipt ? await cryptoMemberSecret(text) : await detectStoredSecret(text);
   if (kind)
     throw new HttpError(422, kind === "phrase" ? SECRET_COPY[copy] : SECRET_COPY[copy === "sent" ? "keySent" : "keySaved"], undefined, SECRET_REFUSED);
 }
@@ -61,13 +63,14 @@ export async function screenConversationWrite(
   path: string,
   method: string,
   body: Record<string, unknown>,
+  cryptoReceipt = false,
 ): Promise<void> {
   if (method !== "POST") return;
   const match = CONVERSATION_ROUTE.exec(path);
   if (!match) return;
   const [, action, thread, sub, messageId, messageAction] = match;
   if (action === "ask") {
-    await refusePhrase(body.text, "sent");
+    await refusePhrase(body.text, "sent", cryptoReceipt);
     await refusePhrase(record(body.context).description, "sent");
     for (const field of ["appUrl", "email"]) {
       await screenSupportLeadText(record(body.lead)[field]);
@@ -80,7 +83,7 @@ export async function screenConversationWrite(
     await refusePhrase(body.acknowledgment, "saved");
     await refusePhrase(body.businessHours, "saved");
   } else if (thread && sub === "messages") {
-    if (!messageId || messageAction === "edit") await refusePhrase(body.text, "sent");
+    if (!messageId || messageAction === "edit") await refusePhrase(body.text, "sent", cryptoReceipt);
   } else if (thread && sub === "workflow") {
     if (body.action === "note") await refusePhrase(body.text, "saved");
     else if (body.action === "context")

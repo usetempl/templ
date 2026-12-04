@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Teessoo kee kan uummataa (public address) haasaa kana keessatti qooduuf ergaa tokko mallatteessi. Kun maallaqa tokkollee hin sochoosu.",
   "Chat settings": "Qindaa’ina haasaa",
   "Need help with a wallet or payment?": "Boorsaa kiriptoo ykn kaffaltii irratti gargaarsa barbaaddaa?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Waa’ee Bitcoin, Solana, Ethereum, neetworkiiwwan layer 2 ykn appiiwwan DeFi gaafadhu."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Waa’ee Bitcoin, Solana, Ethereum, neetworkiiwwan layer 2 ykn appiiwwan DeFi gaafadhu.",
+  "Send first part": "Kutaa jalqabaa ergi",
+  "Long message. The rest stays here for your next send.": "Ergaa dheeraa. Kan hafe ergaa itti aanuuf as tura.",
+  "Private details were removed.": "Odeeffannoon dhuunfaa haqameera.",
+  "Edit your message and send it again.": "Ergaa kee sirreessiitii irra deebiin ergi."
 }

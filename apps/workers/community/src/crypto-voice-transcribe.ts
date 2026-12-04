@@ -1,10 +1,11 @@
 /** One admitted voice note at the worker: hold its cost in the desk's month
- * and under Templ's operating cap, call the model once, book the cost, check
- * the words and answer `{ text }`. The recording and its words stay in this
+ * and under Templ's operating cap, call the model once, book the cost, return
+ * the checked transcript. The recording and its words stay in this
  * request's memory. Nothing is logged but a fixed failure name, and the
  * gateway is told to keep no log and no cache entry. */
 import { spendMonth } from "@templ/chat/managed-agent";
-import { OPERATIONAL_LIMITS } from "@templ/chat/plans";
+import { CRYPTO_PRIVATE_VALUE, redactCryptoMemberText } from "@templ/chat/crypto-member-text";
+import { findRecoveryPhrases } from "@templ/chat/support-safety";
 import { CRYPTO_SUPPORT_WORKSPACE } from "@templ/chat/support-models";
 import { HttpError, json } from "./common";
 import {
@@ -20,13 +21,13 @@ import {
 } from "./managed-agent/crypto-voice-ledger";
 import { TEMPL_SPEND_OBJECT } from "./managed-agent/knowledge-hooks";
 import { templCapCents } from "./managed-agent/room";
-import { refusePhrase } from "./secret-guard";
 import { knowledgeStub, type KnowledgeEnv } from "./support-knowledge-client";
 
 const DESK_ROOM = "room:" + CRYPTO_SUPPORT_WORKSPACE;
 export const CRYPTO_VOICE_MODEL = "@cf/openai/whisper-large-v3-turbo";
 const CALL_MS = 30_000;
 const MIN_VOICED_SECONDS = 0.3;
+const MAX_TRANSCRIPT_BYTES = 32 * 1024;
 const UNAVAILABLE =
   "Voice notes are unavailable right now. Type your question instead.";
 const REFUSALS: Record<CryptoVoiceRefusal, [status: number, text: string]> = {
@@ -65,6 +66,7 @@ export function cryptoVoiceTranscript(raw: unknown): { text: string } | "silent"
   const words = segments
     ? segments.filter(spoken).map((segment) => segment.text as string).join(" ")
     : result.text;
+  if (words.length > MAX_TRANSCRIPT_BYTES || new TextEncoder().encode(words).byteLength > MAX_TRANSCRIPT_BYTES) return "failed";
   const text = words
     .replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, char => char === "\u200c" || char === "\u200d" ? char : " ")
     .replace(/\s+/g, " ").trim();
@@ -205,16 +207,23 @@ export async function transcribeCryptoVoiceNote(
       undefined,
       "voice-note-silent",
     );
-  const { text } = transcript;
-  // Speech arrives with capitals and commas a typed phrase would not have.
-  await refusePhrase(text, "sent");
-  await refusePhrase(text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim(), "sent");
-  if (new TextEncoder().encode(text).length > OPERATIONAL_LIMITS.messageMaxBytes)
-    throw new HttpError(
-      422,
-      "This voice note is too long to send. Record a shorter one.",
-      undefined,
-      "voice-note-too-long",
-    );
-  return json({ text });
+  const sentences = transcript.text.replace(/[^.!?;。！？；]+/gu, hideDictatedPhrases);
+  const words = hideDictatedPhrases(sentences);
+  const text = await redactCryptoMemberText(words);
+  return json(text === transcript.text ? { text } : { text, redacted: true });
+}
+
+function hideDictatedPhrases(text: string): string {
+  const spaces = text.replace(/\b(?:comma|period|full stop|hyphen|dash|virgule|vírgula|coma)\b/giu, word => " ".repeat(word.length));
+  const ranges = findRecoveryPhrases(text);
+  if (spaces !== text) ranges.push(...findRecoveryPhrases(spaces));
+  if (!ranges.length) return text;
+  ranges.sort((a, b) => a.start - b.start);
+  let end = 0;
+  let safe = "";
+  for (const range of ranges) {
+    if (range.start >= end) safe += text.slice(end, range.start) + CRYPTO_PRIVATE_VALUE;
+    end = Math.max(end, range.end);
+  }
+  return safe + text.slice(end);
 }

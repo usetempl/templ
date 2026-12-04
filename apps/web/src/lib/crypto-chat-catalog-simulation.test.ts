@@ -15,6 +15,7 @@ const serviceReplies: Record<string, Record<string, string>> = JSON.parse(readFi
 const sourceReview = JSON.parse(readFileSync(new URL("../../test/fixtures/crypto-chat-language-review.json", import.meta.url), "utf8"));
 const novemberUpdate = JSON.parse(readFileSync(new URL("../../test/fixtures/crypto-language-updates-2026-11-28.json", import.meta.url), "utf8"));
 const voiceReview = JSON.parse(readFileSync(new URL("../../test/fixtures/crypto-voice-language-review.json", import.meta.url), "utf8"));
+const receiptReview = JSON.parse(readFileSync(new URL("../../test/fixtures/crypto-receipt-language-review-2026-12-04.json", import.meta.url), "utf8"));
 const digest = (file: string) => createHash("sha256").update(readFileSync(file)).digest("hex");
 const emergency = "Emergency help for a scam or hack";
 const fields = (text: string) => (text.match(/\{[a-zA-Z][\w]*\}/g) ?? []).sort();
@@ -30,9 +31,18 @@ it("retains each reviewed service reply catalog when the crypto desk adds a repl
   const catalogDigest = (catalog: typeof serviceReplies) =>
     createHash("sha256").update(JSON.stringify(catalog, null, 2) + "\n").digest("hex");
   const walletActivity = JSON.parse(readFileSync(new URL("../../test/fixtures/crypto-wallet-activity-language-review-2026-12-01.json", import.meta.url), "utf8"));
-  expect(catalogDigest(serviceReplies)).toBe(walletActivity.afterSha256);
+  expect(catalogDigest(serviceReplies)).toBe(receiptReview.catalogSha256);
+  const originalScope = withoutReply(serviceReplies, receiptReview.scopePrompt);
+  const earlier = Object.fromEntries(Object.entries(originalScope).map(([locale, replies]) => {
+    expect(replies[receiptReview.currentPrompt]?.trim(), locale).toBeTruthy();
+    return [locale, Object.fromEntries(Object.entries(replies).map(([prompt, reply]) =>
+      prompt === receiptReview.currentPrompt ? [receiptReview.previousPrompt, receiptReview.previousReplies[locale]] : [prompt, reply],
+    ))];
+  }));
+  expect(catalogDigest(earlier)).toBe(receiptReview.previousCatalogSha256);
+  expect(receiptReview.previousCatalogSha256).toBe(walletActivity.afterSha256);
   expect(Object.keys(walletActivity.previousReplies).sort()).toEqual(Object.keys(serviceReplies).sort());
-  const beforeWalletActivity = Object.fromEntries(Object.entries(serviceReplies).map(([locale, replies]) => {
+  const beforeWalletActivity = Object.fromEntries(Object.entries(earlier).map(([locale, replies]) => {
     expect(replies[walletActivity.currentPrompt]?.trim(), locale).toBeTruthy();
     expect(replies[walletActivity.previousPrompt], locale).toBeUndefined();
     return [locale, Object.fromEntries(Object.entries(replies).map(([prompt, reply]) =>
@@ -47,7 +57,7 @@ it("retains each reviewed service reply catalog when the crypto desk adds a repl
   expect(catalogDigest(beforeOutageNotice)).toBe("0a30452838c8b8bdbdd512ec3260eb70c46dfad92dde8573078dfb4fe0611381");
   expect(catalogDigest(withoutReply(beforeOutageNotice, receiptFallback))).toBe(filipinoNetworkQuestion.afterSha256);
   expect(digest(resolve(directory, "../../../workers/community/src/managed-agent/crypto-service-translations.json"))).toBe(
-    walletActivity.afterSha256,
+    receiptReview.catalogSha256,
   );
 });
 
@@ -69,11 +79,17 @@ simulate("every language offered by the crypto desk can render its full interfac
   const additions = novemberUpdate.interfaceAdditions;
   expect(digest(resolve(directory, "../../test/fixtures/crypto-voice-language-review.json"))).toBe(additions.priorReviewSha256);
   expect(voiceReview.interfaceStringsPerLocale + additions.addedEnglishStrings.length).toBe(additions.interfaceStringsPerLocale);
+  const receiptHashes: string[][] = [];
   const themeReviewHashes: string[][] = [];
   const november28Hashes: string[][] = [];
   for (const { code, sha256 } of voiceReview.locales) {
     const path = resolve(directory, code + ".json");
     const pack = JSON.parse(readFileSync(path, "utf8")) as Record<string, string>;
+    receiptHashes.push([code, digest(path)]);
+    for (const key of receiptReview.interfaceAdditions) {
+      expect(pack[key]?.trim(), code + ": " + key).toBeTruthy();
+      delete pack[key];
+    }
     if (code === "pt-BR" || code === "pt-PT") {
       expect(pack["Crypto Help Desk"]).toBe("Ajuda com cripto");
       pack["Crypto Help Desk"] = code === "pt-BR" ? "Central de ajuda sobre cripto" : "Apoio sobre criptomoedas";
@@ -91,6 +107,7 @@ simulate("every language offered by the crypto desk can render its full interfac
     const previous = JSON.stringify(pack, null, 2) + "\n";
     expect(createHash("sha256").update(previous).digest("hex"), code).toBe(sha256);
   }
+  expect(createHash("sha256").update(JSON.stringify(receiptHashes)).digest("hex")).toBe(receiptReview.orderedLocaleDigestsSha256);
   expect(createHash("sha256").update(JSON.stringify(november28Hashes)).digest("hex")).toBe(additions.orderedLocaleDigestsSha256);
   // The 114 published Color theme catalogs at public commit f154772.
   expect(createHash("sha256").update(JSON.stringify(themeReviewHashes)).digest("hex")).toBe(

@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Υπογράψτε ένα μήνυμα για να μοιραστείτε τη δημόσια διεύθυνσή σας σε αυτήν τη συνομιλία. Η ενέργεια αυτή δεν μετακινεί καθόλου χρήματα.",
   "Chat settings": "Ρυθμίσεις συνομιλίας",
   "Need help with a wallet or payment?": "Χρειάζεστε βοήθεια με ένα πορτοφόλι ή μια πληρωμή;",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Ρωτήστε για Bitcoin, Solana, Ethereum, δίκτυα Layer 2 ή εφαρμογές DeFi."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Ρωτήστε για Bitcoin, Solana, Ethereum, δίκτυα Layer 2 ή εφαρμογές DeFi.",
+  "Send first part": "Αποστολή πρώτου μέρους",
+  "Long message. The rest stays here for your next send.": "Μεγάλο μήνυμα. Το υπόλοιπο μένει εδώ για την επόμενη αποστολή σας.",
+  "Private details were removed.": "Τα προσωπικά στοιχεία αφαιρέθηκαν.",
+  "Edit your message and send it again.": "Επεξεργαστείτε το μήνυμά σας και στείλτε το ξανά."
 }

@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Allkirjasta sõnum, et jagada selles vestluses oma avalikku aadressi. Raha sellega ei liigu.",
   "Chat settings": "Vestluse seaded",
   "Need help with a wallet or payment?": "Kas vajad abi rahakoti või maksega?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Küsi Bitcoini, Solana, Ethereumi, 2. kihi võrkude või DeFi-rakenduste kohta."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Küsi Bitcoini, Solana, Ethereumi, 2. kihi võrkude või DeFi-rakenduste kohta.",
+  "Send first part": "Saada esimene osa",
+  "Long message. The rest stays here for your next send.": "Pikk sõnum. Ülejäänu jääb siia sinu järgmiseks saatmiseks.",
+  "Private details were removed.": "Privaatsed andmed eemaldati.",
+  "Edit your message and send it again.": "Muuda oma sõnumit ja saada see uuesti."
 }

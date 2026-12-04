@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Pasirašykite žinutę, kad šiame pokalbyje pasidalytumėte savo viešuoju adresu. Jokie pinigai nebus pervedami.",
   "Chat settings": "Pokalbio nustatymai",
   "Need help with a wallet or payment?": "Reikia pagalbos dėl piniginės ar mokėjimo?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Klauskite apie „Bitcoin“, „Solana“, „Ethereum“, antrojo sluoksnio tinklus ar decentralizuotų finansų (DeFi) programėles."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Klauskite apie „Bitcoin“, „Solana“, „Ethereum“, antrojo sluoksnio tinklus ar decentralizuotų finansų (DeFi) programėles.",
+  "Send first part": "Siųsti pirmąją dalį",
+  "Long message. The rest stays here for your next send.": "Ilga žinutė. Likusi dalis lieka čia kitam siuntimui.",
+  "Private details were removed.": "Asmeninė informacija buvo pašalinta.",
+  "Edit your message and send it again.": "Pataisykite žinutę ir išsiųskite dar kartą."
 }

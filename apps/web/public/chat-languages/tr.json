@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Herkese açık adresinizi bu sohbette paylaşmak için bir mesaj imzalayın. Bu işlemle hiçbir para aktarılmaz.",
   "Chat settings": "Sohbet ayarları",
   "Need help with a wallet or payment?": "Cüzdan veya ödeme konusunda yardıma mı ihtiyacınız var?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, katman 2 ağları veya DeFi uygulamaları hakkında soru sorun."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, katman 2 ağları veya DeFi uygulamaları hakkında soru sorun.",
+  "Send first part": "İlk bölümü gönder",
+  "Long message. The rest stays here for your next send.": "Uzun mesaj. Kalanı bir sonraki gönderiminiz için burada kalır.",
+  "Private details were removed.": "Özel bilgiler kaldırıldı.",
+  "Edit your message and send it again.": "Mesajınızı düzenleyip tekrar gönderin."
 }

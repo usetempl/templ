@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "ഈ ചാറ്റിൽ നിങ്ങളുടെ പബ്ലിക് വിലാസം പങ്കിടാൻ ഒരു സന്ദേശത്തിൽ ഒപ്പിടൂ. ഇതുകൊണ്ട് പണമൊന്നും കൈമാറ്റം ചെയ്യപ്പെടില്ല.",
   "Chat settings": "ചാറ്റ് ക്രമീകരണങ്ങൾ",
   "Need help with a wallet or payment?": "വാലറ്റോ പേയ്‌മെന്റോ സംബന്ധിച്ച് സഹായം വേണോ?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, ലെയർ 2 നെറ്റ്‌വർക്കുകൾ, DeFi ആപ്പുകൾ എന്നിവയെക്കുറിച്ച് ചോദിക്കൂ."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, ലെയർ 2 നെറ്റ്‌വർക്കുകൾ, DeFi ആപ്പുകൾ എന്നിവയെക്കുറിച്ച് ചോദിക്കൂ.",
+  "Send first part": "ആദ്യ ഭാഗം അയയ്ക്കുക",
+  "Long message. The rest stays here for your next send.": "നീണ്ട സന്ദേശം. ബാക്കി ഭാഗം അടുത്ത തവണ അയയ്ക്കാൻ ഇവിടെ തന്നെ ഉണ്ടാകും.",
+  "Private details were removed.": "സ്വകാര്യ വിവരങ്ങൾ നീക്കം ചെയ്തു.",
+  "Edit your message and send it again.": "നിങ്ങളുടെ സന്ദേശം തിരുത്തി വീണ്ടും അയയ്ക്കുക."
 }

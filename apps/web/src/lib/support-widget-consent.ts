@@ -265,7 +265,7 @@ export function consent(
         if (
           current !== revision || state().conversation !== conversation ||
           session?.principalId !== client.session?.principalId ||
-          draft.value.trim() !== text ||
+          (typeof __TEMPL_WIDGET_OPS__ === "undefined" && prepare ? !draft.value.trimStart().startsWith(text) : draft.value.trim() !== text) ||
           rows !== JSON.stringify(pickedRows(pickedInputs())) ||
           selected !== (walletTick?.checked ? offeredWallet : undefined)
         )

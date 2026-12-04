@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Fa wo wallet hyɛ nkrasɛm bi ase (sign) na fa wo public address kyerɛ wɔ nkɔmmɔbɔ yi mu. Eyi remfa sika biara nkɔ baabiara.",
   "Chat settings": "Nkɔmmɔbɔ ho nhyehyɛe",
   "Need help with a wallet or payment?": "Wohia mmoa wɔ wallet anaa sikatua ho?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bisa Bitcoin, Solana, Ethereum, layer 2 network ahorow anaa DeFi app ahorow ho asɛm."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bisa Bitcoin, Solana, Ethereum, layer 2 network ahorow anaa DeFi app ahorow ho asɛm.",
+  "Send first part": "Fa ɔfã a edi kan no kɔ",
+  "Long message. The rest stays here for your next send.": "Nkra no yɛ tenten. Ɛfã a aka no bɛtena ha ama wo nkra a edi hɔ.",
+  "Private details were removed.": "Yɛayi nsɛm a ɛyɛ kokoam no afi mu.",
+  "Edit your message and send it again.": "Sesa wo nkra no na fa kɔ bio."
 }

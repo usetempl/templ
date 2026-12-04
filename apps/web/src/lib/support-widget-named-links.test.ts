@@ -3,7 +3,7 @@ import { CRYPTO_PROVIDER_PAGES } from "@templ/chat/crypto-help-links";
 import { createPrivateKey, createPublicKey } from "node:crypto";
 import { base58Encode } from "@templ/chat/solana";
 import { simulate } from "@templ/chat/simulation.test.helpers";
-import { expect } from "vitest";
+import { expect, vi } from "vitest";
 import { cryptoDeskLink, cryptoDeskSources } from "./crypto-desk";
 import type { TailHost } from "./support-widget";
 import { consent } from "./support-widget-consent";
@@ -112,6 +112,7 @@ simulate("sim:crypto delivers receipt text and questions with redacted wallet se
   const french = "Montant envoyé : 0,78\nRéseau utilisé : Ethereum ERC-20\nAdresse de dépôt : 0x" + hex.slice(0, 40) +
     "\nHash de la transaction (TxID) : " + hash + "\nAdresse de retour : 0x" + hex.slice(24);
   for (const text of [french, hex, "0x" + hex, "https://etherscan.io/tx/" + hash, hash + " " + hash,
+    "Someone asked for my private key. My transaction ID is " + hash,
     "What happened? https://wrong.invalid/tx/" + hash, "Why is it pending?"]) {
     draft.value = text;
     const sent: string[] = [];
@@ -124,6 +125,18 @@ simulate("sim:crypto delivers receipt text and questions with redacted wallet se
     const sent: string[] = [];
     expect(await delivery.send(draft.value, (_, prepared) => sent.push(prepared!))).toBe("sent");
     expect(sent).toEqual(["private key: [private value removed]\nCan I recover my wallet?"]);
+  }
+  const signature = base58Encode(Uint8Array.from({ length: 64 }, () => draw.int(0, 255)));
+  const unsupported = vi.spyOn(crypto.subtle, "importKey").mockRejectedValue(new DOMException("Unsupported algorithm", "NotSupportedError"));
+  try {
+    for (const value of [signature, secret]) {
+      const received: string[] = [];
+      draft.value = "Solana transaction ID: " + value;
+      expect(await delivery.send(draft.value, (_, prepared) => received.push(prepared!))).toBe("sent");
+      expect(received).toEqual(["Solana transaction ID: " + (value === secret ? "[private value removed]" : signature)]);
+    }
+  } finally {
+    unsupported.mockRestore();
   }
   draft.value = secret;
   expect(await delivery.send(secret, (_, prepared) => expect(prepared).toBe("[private value removed]"))).toBe("sent");

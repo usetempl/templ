@@ -274,15 +274,15 @@ type Asked = {
   size: number;
   aborted(): boolean;
   uploaded(): void;
-  answer(text: string): void;
+  answer(text: string, redacted?: boolean): void;
   refuse(reason: unknown): void;
 };
 /** A transcription service that answers when the scenario says so. */
 function transcription() {
   const requests: Asked[] = [];
   const transcribe: typeof transcribeVoiceNote = (_host, wav, id, { signal, uploaded }) =>
-    new Promise<string>((answer, refuse) => {
-      requests.push({ id, size: wav.size, aborted: () => signal.aborted, uploaded, answer, refuse });
+    new Promise((resolve, refuse) => {
+      requests.push({ id, size: wav.size, aborted: () => signal.aborted, uploaded, answer: (text, redacted = false) => resolve({ text, redacted }), refuse });
     });
   return { requests, transcribe };
 }
@@ -414,8 +414,9 @@ simulate("a voice note reaches the case only as text sent through the composer",
       expect(entry.released).toBe(true);
       expect(request.size).toBe(44 + entry.frames * 2);
       const text = draw.text("gm wen refund 0x ", draw.int(3, 40)).trim() || "gm";
-      const end = draw.pick(["text", "editable", "busy", "too-long", "failed", "connection", "stopped", "wordless", "switched"]);
+      const end = draw.pick(["text", "editable", "redacted", "busy", "too-long", "failed", "connection", "stopped", "wordless", "switched"]);
       expect(entry.samples?.some(sample => sample !== 0)).toBe(true);
+      const long = draw.pick(["我想查账单。".repeat(240), "I still see a pending transfer. ".repeat(150)]);
       if (draw.chance(0.7)) {
         request.uploaded();
         expect(desk.state()).toBe("transcribing");
@@ -436,19 +437,17 @@ simulate("a voice note reaches the case only as text sent through the composer",
         expect(request.aborted()).toBe(true);
         request.answer(text);
       } else {
-        if (end === "editable") desk.draft.maxLength = 1;
-        request.answer(end === "wordless" ? "" : end === "editable" ? "longer transcript" : text);
+        request.answer(end === "wordless" ? "" : end === "editable" ? long : text, end === "redacted");
       }
       await settle();
       check();
       const recoverable = ["failed", "busy", "connection", "too-long", "wordless"].includes(end);
       expect(entry.samples?.some(sample => sample !== 0)).toBe(recoverable);
       expect(desk.find("play").hidden).toBe(!recoverable);
-      if (end === "editable") {
-        expect(desk.lines()).toContain("This voice note is too long for one message. Shorten it, then send.");
+      if (end === "editable" || end === "redacted") {
+        expect(desk.lines()).toContain("Your voice note is in the message box. Check it, then send.");
         expect(desk.submitted.length).toBe(before);
-        expect(desk.draft.value).toBe("longer transcript");
-        desk.draft.removeAttribute("maxlength");
+        expect(desk.draft.value).toBe(end === "editable" ? long : text);
       } else if (end !== "text") {
         if (end === "too-long") expect(desk.lines()).toContain("Record a shorter voice note.");
         expect(desk.state()).toBe(recoverable ? "review" : "idle");
@@ -482,9 +481,9 @@ simulate("a voice note reaches the case only as text sent through the composer",
 });
 
 simulate("a completed recording cannot overwrite a typed draft or transfer to a different case", async draw => {
-  for (const transition of draw.shuffle(["typed", "case", "member"] as const)) {
+  for (const transition of draw.shuffle(["typed", "case", "member", "long", "at-limit", "redacted"] as const)) {
     const desk = chat({ hosted: true, cryptoVoiceNotes: true });
-    let thread = "first-case";
+    let thread: string | null = ["long", "at-limit", "redacted"].includes(transition) ? null : "first-case";
     desk.host.thread = () => thread;
     const audio = microphones(), service = transcription();
     const voice = mountCryptoVoiceNotes(desk.host, desk.store, { capture: audio.capture, transcribe: service.transcribe });
@@ -509,6 +508,31 @@ simulate("a completed recording cannot overwrite a typed draft or transfer to a 
       desk.draft.value = "";
       desk.draft.dispatchEvent(new Event("input", {bubbles: true}));
       expect(desk.state()).toBe("review");
+      desk.find("send").click();
+      await settle();
+      expect(service.requests).toHaveLength(1);
+      expect(desk.submitted).toEqual(["A voice transcript."]);
+    } else if (transition === "long" || transition === "at-limit" || transition === "redacted") {
+      const text = transition === "redacted" ? "Can I recover my wallet? [private value removed]"
+        : "界".repeat(1333) + (transition === "long" ? "!!" : "!");
+      desk.find("send").click();
+      service.requests[0].answer(text, transition === "redacted");
+      await settle();
+      expect(desk.draft.value).toBe(text);
+      expect(desk.submitted).toEqual(transition === "at-limit" ? [text] : []);
+      if (transition !== "at-limit") {
+        expect(desk.lines()).toContain("Your voice note is in the message box. Check it, then send.");
+        expect((desk.draft.getRootNode() as ShadowRoot).activeElement).toBe(desk.draft);
+      }
+      const splitKey = `templ:voice-split:${CRYPTO_SUPPORT_WORKSPACE}:visitor`;
+      if (transition === "long") {
+        expect(sessionStorage.getItem(splitKey)).toMatch(UUID);
+        thread = "first-case";
+        for (const listener of desk.host.firstMessageListeners!) listener(thread, "different-visitor");
+        expect(sessionStorage.getItem(splitKey)).toMatch(UUID);
+        for (const listener of desk.host.firstMessageListeners!) listener(thread, "visitor");
+      }
+      expect(sessionStorage.getItem(splitKey)).toBeNull();
     } else {
       if (transition === "case") thread = "another-case";
       else desk.switchMember();
@@ -518,6 +542,7 @@ simulate("a completed recording cannot overwrite a typed draft or transfer to a 
       expect(service.requests).toHaveLength(0);
       expect(entry.samples?.some(sample => sample !== 0)).toBe(false);
     }
+    desk.draft.blur();
     desk.lifetime.abort();
   }
 }, { runs: 2 });
@@ -666,7 +691,7 @@ simulate("a note goes to this workspace's transcription with the visitor's own s
     build: BUILD, signal: new AbortController().signal, uploaded: () => void uploads++, send,
   });
   if (failure) await expect(run).rejects.toMatchObject({ voice: failure });
-  else await expect(run).resolves.toBe("gm, wen refund");
+  else await expect(run).resolves.toEqual({ text: "gm, wen refund", redacted: false });
   const requests = statuses.length;
   expect(sent.length).toBe(requests);
   expect(uploads).toBe(requests);

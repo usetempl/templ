@@ -596,7 +596,7 @@ const heard = (text: string, voiced = 2.4, extra: object = {}) => ({
 });
 const SCENARIOS = [
   "spoken", "short-speech", "untidy", "mixed-segments", "vad-empty", "ghost", "shapeless", "throws", "phrase",
-  "spoken-phrase", "long", "refused-room", "no-ledger", "no-binding", "no-note", "duplicate",
+  "spoken-phrase", "dictated-phrase", "private-value", "long", "too-much-output", "refused-room", "no-ledger", "no-binding", "no-note", "duplicate",
   "swapped", "budget", "operating-cap",
 ] as const;
 /** The spend meter object's storage, with what it has booked or holds. */
@@ -664,6 +664,8 @@ describe("crypto desk voice note transcription", () => {
           }),
         };
         const spokenPhrase = PHRASE.split(" ").map((word, index) => (index ? word : "Legal")).join(", ") + ".";
+        const long = ("我还没有收到转账。".repeat(220) + QUESTION);
+        const key = "0x" + hex(draw, 64);
         const reply =
           scenario === "untidy" ? heard(`  ${QUESTION.replace(". ", `.\n${String.fromCodePoint(0x200b)}\t`)}${String.fromCodePoint(0x202e)} `)
           : scenario === "mixed-segments" ? heard("ignored", 2.4, { segments: [
@@ -679,7 +681,10 @@ describe("crypto desk voice note transcription", () => {
           : scenario === "shapeless" ? draw.pick<unknown>([null, "text", [], {}, { response: QUESTION }, { text: 7 }, { text: QUESTION }])
           : scenario === "phrase" ? heard(PHRASE)
           : scenario === "spoken-phrase" ? heard(spokenPhrase)
-          : scenario === "long" ? heard(Array.from({ length: 420 }, () => "confirmation").join(" "))
+          : scenario === "dictated-phrase" ? heard(QUESTION + " " + PHRASE.split(" ").join(" comma ") + ". Please help.")
+          : scenario === "private-value" ? heard(QUESTION + " My private key is " + key + ". Please help.")
+          : scenario === "long" ? heard(long)
+          : scenario === "too-much-output" ? heard(QUESTION.repeat(500))
           : heard(QUESTION);
         const runs: unknown[][] = [];
         let release = () => {};
@@ -777,13 +782,19 @@ describe("crypto desk voice note transcription", () => {
           expect(result, label).toMatchObject({ status: 200, body: { text: "My transfer is pending. What should I check?" } });
         else if (scenario === "vad-empty" || scenario === "ghost")
           expect(result, label).toMatchObject({ status: 422, body: { reason: "voice-note-silent" } });
-        else if (scenario === "shapeless" || scenario === "throws" || scenario === "no-ledger")
+        else if (scenario === "shapeless" || scenario === "throws" || scenario === "no-ledger" || scenario === "too-much-output")
           expect(result, label).toMatchObject({ status: 503, body: { reason: "voice-note-unavailable" } });
         else if (scenario === "phrase" || scenario === "spoken-phrase") {
-          expect(result, label).toMatchObject({ status: 422, body: { reason: "secret-refused" } });
+          expect(result, label).toMatchObject({ status: 200, body: { redacted: true, text: expect.stringContaining("[private value removed]") } });
+          expect(/sausage|yellow/i.test(text), label).toBe(false);
+        } else if (scenario === "dictated-phrase" || scenario === "private-value") {
+          expect(result, label).toMatchObject({ status: 200, body: { redacted: true, text: expect.stringContaining(QUESTION) } });
+          expect(result.body.text, label).toContain("Please help.");
+          expect(result.body.text, label).toContain("[private value removed]");
+          expect(text, label).not.toContain(key);
           expect(/sausage|yellow/i.test(text), label).toBe(false);
         } else if (scenario === "long")
-          expect(result, label).toMatchObject({ status: 422, body: { reason: "voice-note-too-long" } });
+          expect(result, label).toMatchObject({ status: 200, body: { text: long } });
         else if (scenario === "budget" || scenario === "operating-cap")
           expect(result, label).toMatchObject({ status: 503, body: { reason: "voice-note-budget" } });
         else expect(result.status, label).toBe(404);

@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "ಈ ಚಾಟ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಸಾರ್ವಜನಿಕ ವಿಳಾಸವನ್ನು ಹಂಚಿಕೊಳ್ಳಲು ಒಂದು ಸಂದೇಶಕ್ಕೆ ಸಹಿ ಮಾಡಿ. ಇದರಿಂದ ಯಾವುದೇ ಹಣ ವರ್ಗಾವಣೆಯಾಗುವುದಿಲ್ಲ.",
   "Chat settings": "ಚಾಟ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
   "Need help with a wallet or payment?": "ವಾಲೆಟ್ ಅಥವಾ ಪಾವತಿಯ ಬಗ್ಗೆ ಸಹಾಯ ಬೇಕೇ?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, ಲೇಯರ್ 2 ನೆಟ್‌ವರ್ಕ್‌ಗಳು ಅಥವಾ DeFi ಆ್ಯಪ್‌ಗಳ ಬಗ್ಗೆ ಕೇಳಿ."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, ಲೇಯರ್ 2 ನೆಟ್‌ವರ್ಕ್‌ಗಳು ಅಥವಾ DeFi ಆ್ಯಪ್‌ಗಳ ಬಗ್ಗೆ ಕೇಳಿ.",
+  "Send first part": "ಮೊದಲ ಭಾಗವನ್ನು ಕಳುಹಿಸಿ",
+  "Long message. The rest stays here for your next send.": "ಉದ್ದದ ಸಂದೇಶ. ಉಳಿದ ಭಾಗ ನಿಮ್ಮ ಮುಂದಿನ ಕಳುಹಿಸುವಿಕೆಗಾಗಿ ಇಲ್ಲೇ ಇರುತ್ತದೆ.",
+  "Private details were removed.": "ಖಾಸಗಿ ವಿವರಗಳನ್ನು ತೆಗೆದುಹಾಕಲಾಗಿದೆ.",
+  "Edit your message and send it again.": "ನಿಮ್ಮ ಸಂದೇಶವನ್ನು ತಿದ್ದಿ ಮತ್ತೆ ಕಳುಹಿಸಿ."
 }

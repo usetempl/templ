@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Осы чатта ашық мекенжайыңызды бөлісу үшін хабарламаға қол қойыңыз. Бұл кезде ешқандай ақша аударылмайды.",
   "Chat settings": "Чат параметрлері",
   "Need help with a wallet or payment?": "Әмиян немесе төлем бойынша көмек керек пе?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, екінші деңгейлі желілер немесе DeFi қолданбалары туралы сұраңыз."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, екінші деңгейлі желілер немесе DeFi қолданбалары туралы сұраңыз.",
+  "Send first part": "Бірінші бөлігін жіберу",
+  "Long message. The rest stays here for your next send.": "Хабар ұзын. Қалғаны келесі жіберуге осында қалады.",
+  "Private details were removed.": "Жеке мәліметтер өшірілді.",
+  "Edit your message and send it again.": "Хабарыңызды өңдеп, қайта жіберіңіз."
 }

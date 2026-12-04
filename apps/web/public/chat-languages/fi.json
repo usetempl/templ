@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Allekirjoita viesti, jotta voit jakaa julkisen osoitteesi tässä keskustelussa. Rahaa ei siirry lainkaan.",
   "Chat settings": "Keskustelun asetukset",
   "Need help with a wallet or payment?": "Tarvitsetko apua lompakon tai maksun kanssa?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Kysy Bitcoinista, Solanasta, Ethereumista, toisen kerroksen verkoista tai DeFi-sovelluksista."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Kysy Bitcoinista, Solanasta, Ethereumista, toisen kerroksen verkoista tai DeFi-sovelluksista.",
+  "Send first part": "Lähetä ensimmäinen osa",
+  "Long message. The rest stays here for your next send.": "Pitkä viesti. Loput jäävät tähän seuraavaa lähetystä varten.",
+  "Private details were removed.": "Yksityiset tiedot poistettiin.",
+  "Edit your message and send it again.": "Muokkaa viestiäsi ja lähetä se uudelleen."
 }

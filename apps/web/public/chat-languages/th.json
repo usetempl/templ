@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "ลงนามในข้อความเพื่อแชร์ที่อยู่สาธารณะของคุณในแชทนี้ ขั้นตอนนี้จะไม่มีการโอนเงินใด ๆ ทั้งสิ้น",
   "Chat settings": "การตั้งค่าแชท",
   "Need help with a wallet or payment?": "ต้องการความช่วยเหลือเรื่องกระเป๋าเงินหรือการชำระเงินไหม",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "ถามเรื่อง Bitcoin, Solana, Ethereum, เครือข่ายเลเยอร์ 2 หรือแอป DeFi ได้"
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "ถามเรื่อง Bitcoin, Solana, Ethereum, เครือข่ายเลเยอร์ 2 หรือแอป DeFi ได้",
+  "Send first part": "ส่งส่วนแรก",
+  "Long message. The rest stays here for your next send.": "ข้อความยาว ส่วนที่เหลือจะอยู่ตรงนี้สำหรับการส่งครั้งถัดไป",
+  "Private details were removed.": "ลบข้อมูลส่วนตัวออกแล้ว",
+  "Edit your message and send it again.": "แก้ไขข้อความแล้วส่งอีกครั้ง"
 }

@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Ստորագրեք հաղորդագրություն, որպեսզի այս զրույցում կիսվեք ձեր հանրային հասցեով։ Դրանով ոչ մի գումար չի փոխանցվի։",
   "Chat settings": "Զրույցի կարգավորումներ",
   "Need help with a wallet or payment?": "Օգնությո՞ւն է պետք դրամապանակի կամ վճարման հարցում։",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Հարցրեք Bitcoin-ի, Solana-ի, Ethereum-ի, երկրորդ շերտի ցանցերի կամ DeFi հավելվածների մասին։"
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Հարցրեք Bitcoin-ի, Solana-ի, Ethereum-ի, երկրորդ շերտի ցանցերի կամ DeFi հավելվածների մասին։",
+  "Send first part": "Ուղարկել առաջին մասը",
+  "Long message. The rest stays here for your next send.": "Երկար հաղորդագրություն։ Մնացածը կմնա այստեղ՝ հաջորդ ուղարկման համար։",
+  "Private details were removed.": "Անձնական տվյալները հեռացվել են։",
+  "Edit your message and send it again.": "Խմբագրեք ձեր հաղորդագրությունը և նորից ուղարկեք։"
 }

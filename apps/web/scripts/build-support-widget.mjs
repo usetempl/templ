@@ -86,6 +86,7 @@ const bundle = async (contents, define = {}, banner) =>
         },
       ],
       define: {
+        __TEMPL_WIDGET_BUILD__: JSON.stringify(digest.slice(0, 16)),
         __TEMPL_WIDGET_DRAFTS__: '"drafts"',
         __TEMPL_WIDGET_CARD__: '"card"',
         __TEMPL_WIDGET_CONTEXT__: '"context"',
@@ -257,7 +258,6 @@ export const solana = (wallet) =>
 const bytes = await bundle(
   readFileSync(`${lib}support-widget-public.ts`, "utf8"),
   {
-    __TEMPL_WIDGET_BUILD__: JSON.stringify(digest.slice(0, 16)),
     __TEMPL_WIDGET_CONTEXT__: JSON.stringify(chunks.snapshot.path),
     __TEMPL_WIDGET_EXTRAS__: JSON.stringify(chunks.extras.path),
     __TEMPL_WIDGET_EVM__: JSON.stringify(chunks.evm.path),

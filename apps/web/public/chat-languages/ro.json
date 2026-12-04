@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Semnează un mesaj pentru a-ți partaja adresa publică în acest chat. Semnarea mesajului nu mută niciun ban.",
   "Chat settings": "Setări chat",
   "Need help with a wallet or payment?": "Ai nevoie de ajutor cu un portofel sau cu o plată?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Întreabă despre Bitcoin, Solana, Ethereum, rețele de nivel 2 (L2) sau aplicații DeFi."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Întreabă despre Bitcoin, Solana, Ethereum, rețele de nivel 2 (L2) sau aplicații DeFi.",
+  "Send first part": "Trimite prima parte",
+  "Long message. The rest stays here for your next send.": "Mesaj lung. Restul rămâne aici pentru următoarea trimitere.",
+  "Private details were removed.": "Detaliile private au fost eliminate.",
+  "Edit your message and send it again.": "Editează mesajul și trimite-l din nou."
 }

@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "ኣብዚ ዕላል እዚ ህዝባዊ ኣድራሻኻ ንምክፋል መልእኽቲ ፈርም። እዚ ዝኾነ ገንዘብ ኣየንቀሳቕስን እዩ።",
   "Chat settings": "ቅጥዕታት ዕላል",
   "Need help with a wallet or payment?": "ብዛዕባ ቦርሳ ወይ ክፍሊት ሓገዝ የድልየካ ድዩ?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "ብዛዕባ Bitcoin፣ Solana፣ Ethereum፣ መርበባት Layer 2 ወይ መተግበሪታት DeFi ሕተት።"
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "ብዛዕባ Bitcoin፣ Solana፣ Ethereum፣ መርበባት Layer 2 ወይ መተግበሪታት DeFi ሕተት።",
+  "Send first part": "ቀዳማይ ክፋል ስደድ",
+  "Long message. The rest stays here for your next send.": "ነዊሕ መልእኽቲ። እቲ ዝተረፈ ንዝቕጽል ምልኣኽካ ኣብዚ ይጸንሕ።",
+  "Private details were removed.": "ውልቃዊ ዝርዝራት ተኣልዮም።",
+  "Edit your message and send it again.": "መልእኽትኻ ኣመሓይሽካ እንደገና ስደዶ።"
 }

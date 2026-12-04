@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Sayina umyalezo ukuze wabelane ngedilesi yakho kawonke-wonke kule ncoko. Akukho mali iza kuthunyelwa.",
   "Chat settings": "Iisetingi zencoko",
   "Need help with a wallet or payment?": "Ufuna uncedo ngesipaji okanye ngentlawulo?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Buza nge-Bitcoin, nge-Solana, nge-Ethereum, ngeenethiwekhi ze-layer 2 okanye ngee-app ze-DeFi."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Buza nge-Bitcoin, nge-Solana, nge-Ethereum, ngeenethiwekhi ze-layer 2 okanye ngee-app ze-DeFi.",
+  "Send first part": "Thumela inxalenye yokuqala",
+  "Long message. The rest stays here for your next send.": "Umyalezo omde. Okushiyekileyo kuza kuhlala apha ukuze ukuthumele ngokulandelayo.",
+  "Private details were removed.": "Iinkcukacha zobuqu zisusiwe.",
+  "Edit your message and send it again.": "Hlela umyalezo wakho uze uwuthumele kwakhona."
 }

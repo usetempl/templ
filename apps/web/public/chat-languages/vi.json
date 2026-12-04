@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Ký một tin nhắn để chia sẻ địa chỉ công khai của bạn trong cuộc trò chuyện này. Thao tác này không chuyển bất kỳ khoản tiền nào.",
   "Chat settings": "Cài đặt trò chuyện",
   "Need help with a wallet or payment?": "Bạn cần trợ giúp về ví hoặc thanh toán?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Hỏi về Bitcoin, Solana, Ethereum, các mạng Layer 2 hoặc ứng dụng DeFi."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Hỏi về Bitcoin, Solana, Ethereum, các mạng Layer 2 hoặc ứng dụng DeFi.",
+  "Send first part": "Gửi phần đầu",
+  "Long message. The rest stays here for your next send.": "Tin nhắn dài. Phần còn lại vẫn ở đây để bạn gửi tiếp.",
+  "Private details were removed.": "Thông tin riêng tư đã được xóa.",
+  "Edit your message and send it again.": "Hãy sửa tin nhắn và gửi lại."
 }

@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Saxiix farriin si aad cinwaankaaga guud ugu wadaagto wada-sheekaysigan. Tani wax lacag ah ma wareejinayso.",
   "Chat settings": "Dejinta wada-sheekaysiga",
   "Need help with a wallet or payment?": "Ma u baahan tahay caawimaad ku saabsan boorso ama lacag-bixin?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Weydii su’aal ku saabsan Bitcoin, Solana, Ethereum, shabakadaha lakabka 2aad ama barnaamijyada DeFi."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Weydii su’aal ku saabsan Bitcoin, Solana, Ethereum, shabakadaha lakabka 2aad ama barnaamijyada DeFi.",
+  "Send first part": "Dir qaybta koowaad",
+  "Long message. The rest stays here for your next send.": "Fariin dheer. Inta kale halkan ayay ku sugnaanaysaa dirista xigta.",
+  "Private details were removed.": "Faahfaahinta gaarka ah waa la saaray.",
+  "Edit your message and send it again.": "Wax ka beddel fariintaada oo mar kale dir."
 }

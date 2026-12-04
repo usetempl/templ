@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "אפשר לחתום על הודעה כדי לשתף את הכתובת הציבורית שלך בצ'אט הזה. הפעולה הזו לא מעבירה שום כסף.",
   "Chat settings": "הגדרות הצ'אט",
   "Need help with a wallet or payment?": "דרושה לך עזרה עם ארנק או תשלום?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "אפשר לשאול על Bitcoin, Solana, Ethereum, רשתות שכבה 2 או אפליקציות DeFi."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "אפשר לשאול על Bitcoin, Solana, Ethereum, רשתות שכבה 2 או אפליקציות DeFi.",
+  "Send first part": "שליחת החלק הראשון",
+  "Long message. The rest stays here for your next send.": "הודעה ארוכה. השאר יישאר כאן לשליחה הבאה שלך.",
+  "Private details were removed.": "פרטים פרטיים הוסרו.",
+  "Edit your message and send it again.": "ערכו את ההודעה ושלחו אותה שוב."
 }

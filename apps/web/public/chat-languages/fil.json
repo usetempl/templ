@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Pumirma ng mensahe para ibahagi ang iyong pampublikong address sa chat na ito. Hindi nito gagalawin ang pera mo.",
   "Chat settings": "Mga setting ng chat",
   "Need help with a wallet or payment?": "Kailangan mo ba ng tulong sa wallet o pagbabayad?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Magtanong tungkol sa Bitcoin, Solana, Ethereum, mga layer 2 o mga DeFi app."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Magtanong tungkol sa Bitcoin, Solana, Ethereum, mga layer 2 o mga DeFi app.",
+  "Send first part": "Ipadala ang unang bahagi",
+  "Long message. The rest stays here for your next send.": "Mahabang mensahe. Maiiwan dito ang natitira para sa susunod mong pagpapadala.",
+  "Private details were removed.": "Tinanggal ang mga pribadong detalye.",
+  "Edit your message and send it again.": "I-edit ang iyong mensahe at ipadala itong muli."
 }

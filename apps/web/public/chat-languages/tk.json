@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Bu söhbetdeşlikde açyk salgyňyzy paýlaşmak üçin habara gol çekiň. Munuň bilen hiç hili pul geçirilmeýär.",
   "Chat settings": "Söhbetdeşlik sazlamalary",
   "Need help with a wallet or payment?": "Gapjyk ýa-da töleg boýunça kömek gerekmi?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, 2-nji gatlak torlary ýa-da DeFi programmalary barada soraň."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, 2-nji gatlak torlary ýa-da DeFi programmalary barada soraň.",
+  "Send first part": "Birinji bölegi iber",
+  "Long message. The rest stays here for your next send.": "Uzyn hat. Galany indiki iberişiňiz üçin şu ýerde galýar.",
+  "Private details were removed.": "Şahsy maglumatlar aýryldy.",
+  "Edit your message and send it again.": "Hatyňyzy üýtgedip, gaýtadan iberiň."
 }

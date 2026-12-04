@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "ይፋዊ አድራሻዎን በዚህ ቻት ውስጥ ለማጋራት መልእክት ይፈርሙ። ይህ ምንም ገንዘብ አያንቀሳቅስም።",
   "Chat settings": "የቻት ቅንብሮች",
   "Need help with a wallet or payment?": "በዋሌት ወይም በክፍያ ጉዳይ እገዛ ይፈልጋሉ?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "ስለ Bitcoin፣ Solana፣ Ethereum፣ Layer 2 ኔትወርኮች ወይም DeFi መተግበሪያዎች ይጠይቁ።"
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "ስለ Bitcoin፣ Solana፣ Ethereum፣ Layer 2 ኔትወርኮች ወይም DeFi መተግበሪያዎች ይጠይቁ።",
+  "Send first part": "የመጀመሪያውን ክፍል ላክ",
+  "Long message. The rest stays here for your next send.": "ረጅም መልእክት ነው። ቀሪው ለሚቀጥለው መላክ እዚህ ይቆያል።",
+  "Private details were removed.": "የግል መረጃዎች ተወግደዋል።",
+  "Edit your message and send it again.": "መልእክትዎን አስተካክለው እንደገና ይላኩት።"
 }

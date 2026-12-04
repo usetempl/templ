@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "अस्मिन् सम्भाषणे स्वकीयं सार्वजनिक-सङ्केतं दर्शयितुं सन्देशे हस्ताक्षरं करोतु। अनेन किमपि धनं न स्थानान्तरितं भविष्यति।",
   "Chat settings": "सम्भाषण-विन्यासाः",
   "Need help with a wallet or payment?": "वॉलेट्-विषये धनप्रदानविषये वा साहाय्यम् आवश्यकं किम्?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, द्वितीयस्तरजालानि, DeFi-अनुप्रयोगान् वा अधिकृत्य पृच्छतु।"
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, द्वितीयस्तरजालानि, DeFi-अनुप्रयोगान् वा अधिकृत्य पृच्छतु।",
+  "Send first part": "प्रथमभागं प्रेषयतु",
+  "Long message. The rest stays here for your next send.": "दीर्घः सन्देशः। शेषः भागः अग्रिमप्रेषणाय अत्रैव तिष्ठति।",
+  "Private details were removed.": "गोपनीयविवरणानि अपाकृतानि।",
+  "Edit your message and send it again.": "स्वसन्देशं संशोध्य पुनः प्रेषयतु।"
 }

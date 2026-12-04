@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "وقّع رسالة لمشاركة عنوانك العام في هذه المحادثة. هذا لن ينقل أي أموال.",
   "Chat settings": "إعدادات المحادثة",
   "Need help with a wallet or payment?": "هل تحتاج إلى مساعدة بخصوص محفظة أو عملية دفع؟",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "اسأل عن Bitcoin أو Solana أو Ethereum أو شبكات الطبقة الثانية أو تطبيقات التمويل اللامركزي (DeFi)."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "اسأل عن Bitcoin أو Solana أو Ethereum أو شبكات الطبقة الثانية أو تطبيقات التمويل اللامركزي (DeFi).",
+  "Send first part": "أرسل الجزء الأول",
+  "Long message. The rest stays here for your next send.": "رسالة طويلة. سيبقى الباقي هنا لترسله في المرة القادمة.",
+  "Private details were removed.": "تمت إزالة التفاصيل الخاصة.",
+  "Edit your message and send it again.": "عدّل رسالتك وأرسلها مرة أخرى."
 }

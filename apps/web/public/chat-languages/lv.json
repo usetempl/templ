@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Paraksti ziņu, lai šajā sarunā kopīgotu savu publisko adresi. Nekāda nauda netiks pārskaitīta.",
   "Chat settings": "Sarunas iestatījumi",
   "Need help with a wallet or payment?": "Vajadzīga palīdzība ar kriptomaku vai maksājumu?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Jautā par Bitcoin, Solana, Ethereum, 2. slāņa tīkliem vai DeFi lietotnēm."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Jautā par Bitcoin, Solana, Ethereum, 2. slāņa tīkliem vai DeFi lietotnēm.",
+  "Send first part": "Sūtīt pirmo daļu",
+  "Long message. The rest stays here for your next send.": "Garš ziņojums. Pārējais paliek šeit nākamajai sūtīšanai.",
+  "Private details were removed.": "Privātā informācija tika noņemta.",
+  "Edit your message and send it again.": "Labojiet ziņojumu un nosūtiet to vēlreiz."
 }

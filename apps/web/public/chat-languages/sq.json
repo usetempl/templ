@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Nënshkruaj një mesazh për të ndarë adresën tënde publike në këtë bisedë. Kjo nuk i lëviz paratë e tua.",
   "Chat settings": "Cilësimet e bisedës",
   "Need help with a wallet or payment?": "Të duhet ndihmë për një portofol ose pagesë?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Pyet për Bitcoin, Solana, Ethereum, rrjetet Layer 2 ose aplikacionet DeFi."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Pyet për Bitcoin, Solana, Ethereum, rrjetet Layer 2 ose aplikacionet DeFi.",
+  "Send first part": "Dërgo pjesën e parë",
+  "Long message. The rest stays here for your next send.": "Mesazh i gjatë. Pjesa tjetër mbetet këtu për dërgimin e radhës.",
+  "Private details were removed.": "Të dhënat private u hoqën.",
+  "Edit your message and send it again.": "Ndryshoni mesazhin dhe dërgojeni përsëri."
 }

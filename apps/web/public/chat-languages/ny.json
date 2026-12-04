@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Sainani uthenga kuti mugawane adiresi yanu yapagulu m'macheza awa. Izi sizisuntha ndalama zilizonse.",
   "Chat settings": "Zokonda za macheza",
   "Need help with a wallet or payment?": "Mukufuna thandizo pa chikwama cha crypto kapena malipiro?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Funsani za Bitcoin, Solana, Ethereum, ma netiweki a layer 2 kapena mapulogalamu a DeFi."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Funsani za Bitcoin, Solana, Ethereum, ma netiweki a layer 2 kapena mapulogalamu a DeFi.",
+  "Send first part": "Tumizani gawo loyamba",
+  "Long message. The rest stays here for your next send.": "Uthenga wautali. Zotsalazo zikhala pano kuti mutumize nthawi ina.",
+  "Private details were removed.": "Zambiri zachinsinsi zachotsedwa.",
+  "Edit your message and send it again.": "Konzani uthenga wanu ndipo mutumizenso."
 }

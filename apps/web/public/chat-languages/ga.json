@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Sínigh teachtaireacht chun do sheoladh poiblí a roinnt sa chomhrá seo. Ní bhogfaidh sé seo aon airgead.",
   "Chat settings": "Socruithe comhrá",
   "Need help with a wallet or payment?": "An bhfuil cabhair uait le sparán nó le híocaíocht?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Cuir ceist faoi Bitcoin, Solana, Ethereum, líonraí ciseal 2 nó aipeanna DeFi."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Cuir ceist faoi Bitcoin, Solana, Ethereum, líonraí ciseal 2 nó aipeanna DeFi.",
+  "Send first part": "Seol an chéad chuid",
+  "Long message. The rest stays here for your next send.": "Teachtaireacht fhada. Fanfaidh an chuid eile anseo don chéad seoladh eile.",
+  "Private details were removed.": "Baineadh sonraí príobháideacha.",
+  "Edit your message and send it again.": "Cuir do theachtaireacht in eagar agus seol arís í."
 }

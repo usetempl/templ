@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Барои нишон додани суроғаи оммавии худ дар ин чат паёмеро имзо кунед. Бо ин амал ягон пул интиқол намеёбад.",
   "Chat settings": "Танзимоти чат",
   "Need help with a wallet or payment?": "Оид ба ҳамён ё пардохт кумак лозим аст?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Дар бораи Bitcoin, Solana, Ethereum, шабакаҳои Layer 2 ё барномаҳои DeFi пурсед."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Дар бораи Bitcoin, Solana, Ethereum, шабакаҳои Layer 2 ё барномаҳои DeFi пурсед.",
+  "Send first part": "Қисми аввалро фиристед",
+  "Long message. The rest stays here for your next send.": "Паёми дароз. Қисми боқимонда барои фиристодани навбатӣ дар ин ҷо мемонад.",
+  "Private details were removed.": "Маълумоти шахсӣ хориҷ карда шуд.",
+  "Edit your message and send it again.": "Паёматонро таҳрир карда, аз нав фиристед."
 }

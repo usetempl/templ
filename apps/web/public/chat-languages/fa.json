@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "برای به اشتراک گذاشتن نشانی عمومی خود در این گفت‌وگو، یک پیام را امضا کنید. با این کار هیچ پولی جابه‌جا نمی‌شود.",
   "Chat settings": "تنظیمات گفت‌وگو",
   "Need help with a wallet or payment?": "برای کیف پول یا پرداخت به کمک نیاز دارید؟",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "دربارهٔ Bitcoin، Solana، Ethereum، شبکه‌های لایهٔ دوم یا برنامه‌های دیفای بپرسید."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "دربارهٔ Bitcoin، Solana، Ethereum، شبکه‌های لایهٔ دوم یا برنامه‌های دیفای بپرسید.",
+  "Send first part": "ارسال بخش اول",
+  "Long message. The rest stays here for your next send.": "پیام طولانی است. بقیه‌اش برای ارسال بعدی شما همین‌جا می‌ماند.",
+  "Private details were removed.": "اطلاعات خصوصی حذف شد.",
+  "Edit your message and send it again.": "پیامتان را ویرایش کنید و دوباره بفرستید."
 }

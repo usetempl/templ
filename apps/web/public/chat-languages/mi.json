@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Hainatia tētahi karere hei tuari i tō wāhitau tūmatanui ki tēnei kōrerorero. Kāore he moni e nekehia.",
   "Chat settings": "Ngā tautuhinga kōrerorero",
   "Need help with a wallet or payment?": "E hiahia āwhina ana koe mō tētahi pūkoro matihiko, mō tētahi utunga rānei?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Pātai mai mō Bitcoin, Solana, Ethereum, ngā whatunga Layer 2, ngā taupānga DeFi rānei."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Pātai mai mō Bitcoin, Solana, Ethereum, ngā whatunga Layer 2, ngā taupānga DeFi rānei.",
+  "Send first part": "Tukuna te wāhanga tuatahi",
+  "Long message. The rest stays here for your next send.": "He karere roa. Ka noho mai te toenga ki konei mō tō tuku e whai ake nei.",
+  "Private details were removed.": "Kua tangohia ngā kōrero tūmataiti.",
+  "Edit your message and send it again.": "Whakatikahia tō karere, ka tuku anō ai."
 }

@@ -50,6 +50,7 @@ export function cryptoVoiceRecovery(host: TailHost, language: CryptoChatLanguage
   const bubbles = before.closest(".panel")?.querySelector(".messages");
   let adoption: Promise<void> = Promise.resolve();
   let signing: Promise<void> = Promise.resolve();
+  let splitDraft: { key: string; id: string } | undefined;
   const view = host.draft.ownerDocument.defaultView!;
   const current = (create = false): VoiceLocalScope | undefined => {
     const device = getVoiceDeviceKey(create);
@@ -189,6 +190,34 @@ export function cryptoVoiceRecovery(host: TailHost, language: CryptoChatLanguage
     await adoption;
     return safe(entry);
   }
+  const splitKey = (from: VoiceLocalScope) => `templ:voice-split:${from.workspace}:${from.visitor}`;
+  function markSplit(from: VoiceLocalScope, id?: string) {
+    if (from.thread) return;
+    const key = splitKey(from);
+    splitDraft = id ? { key, id } : undefined;
+    try {
+      if (id) sessionStorage.setItem(key, id);
+      else sessionStorage.removeItem(key);
+    } catch { /* The open tab can still recover a note with storage disabled. */ }
+  }
+  function firstMessage(thread: string, principal: string) {
+    const from = scope;
+    if (!from || from.thread || from.visitor !== principal || host.thread?.() !== thread) return;
+    const key = splitKey(from);
+    let id = splitDraft?.key === key ? splitDraft.id : undefined;
+    try { id ??= sessionStorage.getItem(key) ?? undefined; } catch { /* Optional storage. */ }
+    if (!id) return;
+    const noteId = id;
+    markSplit(from);
+    signing = signing.then(async () => {
+      await adoption;
+      await writes.get(noteId);
+      if (signal.aborted || host.client.session?.principalId !== principal || !cryptoVoiceNotesOn(host)) return;
+      if (await moveVoiceNote(from, { ...from, thread }, noteId, null)) refresh(true);
+    });
+  }
+  host.draft.addEventListener("input", () => { if (scope && !scope.thread) markSplit(scope); }, { signal });
+  (host.firstMessageListeners ??= new Set()).add(firstMessage);
   function received(thread: string, principal: string, ids: string[]) {
     if (principal !== host.client.session?.principalId || !cryptoVoiceNotesOn(host) || signal.aborted) return;
     if (!ids.length || !getVoiceDeviceKey()) return;
@@ -238,12 +267,15 @@ export function cryptoVoiceRecovery(host: TailHost, language: CryptoChatLanguage
     for (const group of bubbles?.querySelectorAll(".crypto-voice-local-actions") ?? []) group.remove();
     paint();
   });
-  signal.addEventListener("abort", () => { off(); stopPlayback(); list.remove(); delete host.voiceRecovery; }, { once: true });
+  signal.addEventListener("abort", () => {
+    off(); stopPlayback(); list.remove(); delete host.voiceRecovery;
+    host.firstMessageListeners?.delete(firstMessage);
+  }, { once: true });
   function submit(id: string, send: () => void) {
     const hook = host.voiceRecovery;
     if (!hook) return;
     hook.submitId = id;
     try { send(); } finally { delete hook.submitId; }
   }
-  return { current, safe, refresh, paint, save, remove, newGuest, adoptGuest, clearProvisional, submit };
+  return { current, safe, refresh, paint, save, remove, newGuest, adoptGuest, clearProvisional, submit, markSplit };
 }

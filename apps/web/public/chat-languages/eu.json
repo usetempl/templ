@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Sinatu mezu bat zure helbide publikoa txat honetan partekatzeko. Horrek ez du dirurik mugituko.",
   "Chat settings": "Txataren ezarpenak",
   "Need help with a wallet or payment?": "Laguntza behar duzu diru-zorro edo ordainketa batekin?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Galdetu gai hauei buruz: Bitcoin, Solana, Ethereum, bigarren geruzako sareak eta DeFi aplikazioak."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Galdetu gai hauei buruz: Bitcoin, Solana, Ethereum, bigarren geruzako sareak eta DeFi aplikazioak.",
+  "Send first part": "Bidali lehen zatia",
+  "Long message. The rest stays here for your next send.": "Mezu luzea. Gainerakoa hemen geratzen da hurrengo bidalketarako.",
+  "Private details were removed.": "Datu pribatuak kendu dira.",
+  "Edit your message and send it again.": "Editatu zure mezua eta bidali berriro."
 }

@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Sinya ubutumwa kugira ngo usangize aderesi yawe rusange muri iki kiganiro. Ibi ntibizimura amafaranga na make.",
   "Chat settings": "Igenamiterere ry’ikiganiro",
   "Need help with a wallet or payment?": "Ukeneye ubufasha ku bijyanye n’ikofi cyangwa kwishyura?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Baza ibijyanye na Bitcoin, Solana, Ethereum, imiyoboro ya Layer 2 cyangwa porogaramu za DeFi."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Baza ibijyanye na Bitcoin, Solana, Ethereum, imiyoboro ya Layer 2 cyangwa porogaramu za DeFi.",
+  "Send first part": "Ohereza igice cya mbere",
+  "Long message. The rest stays here for your next send.": "Ubutumwa burebure. Ibisigaye biguma hano ngo ubyohereze ubutaha.",
+  "Private details were removed.": "Amakuru bwite yakuweho.",
+  "Edit your message and send it again.": "Hindura ubutumwa bwawe hanyuma wongere ubwohereze."
 }

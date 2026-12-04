@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Saina meseji kuti ugovere kero yako yepachena (public address) muhurukuro ino. Izvi hazvitamisi mari ipi zvayo.",
   "Chat settings": "Marongero ehurukuro",
   "Need help with a wallet or payment?": "Unoda rubatsiro nezvewallet kana kubhadhara?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bvunza nezveBitcoin, Solana, Ethereum, manetiweki eLayer 2 kana maapp eDeFi."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bvunza nezveBitcoin, Solana, Ethereum, manetiweki eLayer 2 kana maapp eDeFi.",
+  "Send first part": "Tumira chikamu chekutanga",
+  "Long message. The rest stays here for your next send.": "Meseji refu. Zvasara zvinosara pano kuti uzvitumire nguva inotevera.",
+  "Private details were removed.": "Ruzivo rwakavanzika rwabviswa.",
+  "Edit your message and send it again.": "Gadzirisa meseji yako uye uitumire zvakare."
 }

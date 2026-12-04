@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Soniavo ny hafatra iray mba hizarana ny adiresy ampahibemason’ny poketranao ato amin’ity resaka ity. Tsy hamindra vola mihitsy izany.",
   "Chat settings": "Fikiran’ny resaka",
   "Need help with a wallet or payment?": "Mila fanampiana momba ny poketra na fandoavam-bola ve ianao?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Mametraha fanontaniana momba ny Bitcoin, Solana, Ethereum, Layer 2 na ireo fampiharana DeFi."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Mametraha fanontaniana momba ny Bitcoin, Solana, Ethereum, Layer 2 na ireo fampiharana DeFi.",
+  "Send first part": "Alefaso ny ampahany voalohany",
+  "Long message. The rest stays here for your next send.": "Hafatra lava. Mijanona eto ny ambiny ho an'ny fandefasana manaraka.",
+  "Private details were removed.": "Nesorina ny antsipiriany manokana.",
+  "Edit your message and send it again.": "Ovay ny hafatrao ary alefaso indray."
 }

@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "پەیامێک واژۆ بکە بۆ ئەوەی ناونیشانی گشتیی خۆت لەم چاتەدا هاوبەش بکەیت. ئەمە هیچ پارەیەک ناگوازێتەوە.",
   "Chat settings": "ڕێکخستنەکانی چات",
   "Need help with a wallet or payment?": "پێویستت بە یارمەتییە بۆ جزدان یان پارەدان؟",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "دەربارەی Bitcoin، Solana، Ethereum، تۆڕەکانی Layer 2 یان ئەپەکانی DeFi بپرسە."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "دەربارەی Bitcoin، Solana، Ethereum، تۆڕەکانی Layer 2 یان ئەپەکانی DeFi بپرسە.",
+  "Send first part": "بەشی یەکەم بنێرە",
+  "Long message. The rest stays here for your next send.": "نامەیەکی درێژە. ئەوەی ماوەتەوە لێرە دەمێنێتەوە بۆ ناردنی داهاتووت.",
+  "Private details were removed.": "زانیارییە تایبەتەکان لابران.",
+  "Edit your message and send it again.": "نامەکەت دەستکاری بکە و دووبارە بینێرەوە."
 }

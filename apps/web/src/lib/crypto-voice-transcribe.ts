@@ -80,7 +80,7 @@ export async function transcribeVoiceNote(
     const { status } = answer;
     // A guest session that ended early renews once and sends the same note again.
     if (status === 401 && !attempt) continue;
-    let body: { text?: unknown; reason?: unknown } | undefined;
+    let body: { text?: unknown; redacted?: unknown; reason?: unknown } | undefined;
     try {
       body = JSON.parse(answer.body);
     } catch {
@@ -88,7 +88,7 @@ export async function transcribeVoiceNote(
     }
     if (status >= 200 && status < 300) {
       if (typeof body?.text !== "string") throw failure("failed");
-      return body.text.trim();
+      return { text: body.text.trim(), redacted: body.redacted === true };
     }
     switch (body?.reason) {
       case "secret-refused": throw failure("secret");

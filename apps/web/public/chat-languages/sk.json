@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Podpíšte správu, aby ste v tomto chate zdieľali svoju verejnú adresu. Žiadne peniaze sa tým nepresunú.",
   "Chat settings": "Nastavenia chatu",
   "Need help with a wallet or payment?": "Potrebujete pomoc s peňaženkou alebo platbou?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Opýtajte sa na Bitcoin, Solanu, Ethereum, siete druhej vrstvy alebo aplikácie DeFi."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Opýtajte sa na Bitcoin, Solanu, Ethereum, siete druhej vrstvy alebo aplikácie DeFi.",
+  "Send first part": "Odoslať prvú časť",
+  "Long message. The rest stays here for your next send.": "Dlhá správa. Zvyšok tu zostane na ďalšie odoslanie.",
+  "Private details were removed.": "Súkromné údaje boli odstránené.",
+  "Edit your message and send it again.": "Upravte správu a odošlite ju znova."
 }

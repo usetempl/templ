@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "მოაწერეთ ხელი შეტყობინებას, რათა ამ ჩატში თქვენი საჯარო მისამართი გააზიაროთ. ამით ფული არსად გადაირიცხება.",
   "Chat settings": "ჩატის პარამეტრები",
   "Need help with a wallet or payment?": "გჭირდებათ დახმარება საფულესთან ან გადახდასთან დაკავშირებით?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "დაგვისვით შეკითხვა Bitcoin-ზე, Solana-ზე, Ethereum-ზე, მეორე დონის (L2) ქსელებზე ან DeFi აპლიკაციებზე."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "დაგვისვით შეკითხვა Bitcoin-ზე, Solana-ზე, Ethereum-ზე, მეორე დონის (L2) ქსელებზე ან DeFi აპლიკაციებზე.",
+  "Send first part": "პირველი ნაწილის გაგზავნა",
+  "Long message. The rest stays here for your next send.": "გრძელი შეტყობინებაა. დანარჩენი აქ დარჩება შემდეგი გაგზავნისთვის.",
+  "Private details were removed.": "პირადი მონაცემები წაიშალა.",
+  "Edit your message and send it again.": "შეასწორეთ შეტყობინება და ხელახლა გაგზავნეთ."
 }

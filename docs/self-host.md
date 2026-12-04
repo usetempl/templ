@@ -55,8 +55,12 @@ Crypto Help opens in English. Press **Help** or type your first question. The ch
 
 On your installation, configure the desk workspace and HTTPS origin, then enable the workspace-only `cryptoChatLanguage` flag for that workspace. The portable default leaves the desk unconfigured. Run `pnpm test:simulation` to check the current language packs and fixed service replies. The dated review records two model-assisted checks of the original 231 interface strings and 11 fixed replies per language. It also lists the languages sampled for generated answers. [Language registry](../packages/chat/src/crypto-languages.ts). [Reviewed catalog hashes](../apps/web/test/fixtures/crypto-chat-language-review.json)
 
+## Sending a receipt to Crypto Help
+
+Paste the transaction link and your question. You can include the transaction ID and the sender or recipient address in the same message. If the receipt is long, select **Send first part**. The remaining text stays in the message box. Crypto Help removes recognized wallet secrets and tells you when it does.
+
 ## Crypto Help Desk voice notes
 
-If your Crypto Help Desk offers voice notes, visitors can record up to three minutes. Cloudflare transcribes the audio, and the support team receives the text.
+If your Crypto Help Desk offers voice notes, visitors can record up to three minutes. Cloudflare transcribes the audio, and the support team receives the text. If the transcript is long or contains a recognized wallet secret, you can review the text in the message box before sending. The desk hides the secret.
 
 If your browser can save recordings, reopen the same chat in that browser to play a finished draft or a note you sent. You can delete a recording there. Clearing the site’s data removes all local recordings. Text you already sent stays in your case. If your browser can’t save a draft, you can still listen and send it before you leave the page.

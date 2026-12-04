@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "এই চেটত আপোনাৰ ৰাজহুৱা ঠিকনা শ্বেয়াৰ কৰিবলৈ এটা বাৰ্তাত স্বাক্ষৰ কৰক। ইয়াৰ ফলত কোনো টকা-পইচা স্থানান্তৰ নহয়।",
   "Chat settings": "চেটৰ ছেটিং",
   "Need help with a wallet or payment?": "ৱালেট বা পৰিশোধৰ ক্ষেত্ৰত সহায় লাগে নেকি?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, লেয়াৰ ২ নেটৱৰ্ক বা DeFi এপৰ বিষয়ে সোধক।"
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, লেয়াৰ ২ নেটৱৰ্ক বা DeFi এপৰ বিষয়ে সোধক।",
+  "Send first part": "প্ৰথম অংশ পঠিয়াওক",
+  "Long message. The rest stays here for your next send.": "দীঘল বাৰ্তা। বাকী অংশ আপোনাৰ পৰৱৰ্তী পঠিওৱাৰ বাবে ইয়াতে থাকিব।",
+  "Private details were removed.": "ব্যক্তিগত তথ্য আঁতৰোৱা হৈছে।",
+  "Edit your message and send it again.": "আপোনাৰ বাৰ্তা সম্পাদনা কৰি পুনৰ পঠিয়াওক।"
 }

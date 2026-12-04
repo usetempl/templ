@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Buwọ́ lu ìfiránṣẹ́ kan láti pín àdírẹ́sì gbangba rẹ nínú ìtàkùrọ̀sọ yìí. Èyí kò ní gbé owó kankan lọ síbikíbi.",
   "Chat settings": "Àwọn ètò ìtàkùrọ̀sọ",
   "Need help with a wallet or payment?": "Ṣé o nílò ìrànlọ́wọ́ nípa àpò owó tàbí ìsanwó?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Béèrè nípa Bitcoin, Solana, Ethereum, àwọn nẹ́tíwọ́ọ̀kì layer 2 tàbí àwọn áàpù DeFi."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Béèrè nípa Bitcoin, Solana, Ethereum, àwọn nẹ́tíwọ́ọ̀kì layer 2 tàbí àwọn áàpù DeFi.",
+  "Send first part": "Fi apá àkọ́kọ́ ránṣẹ́",
+  "Long message. The rest stays here for your next send.": "Ìfiránṣẹ́ gígùn ni. Èyí tó kù yóò wà níbí fún ìfiránṣẹ́ rẹ tó kàn.",
+  "Private details were removed.": "A ti yọ àwọn àlàyé àdáni kúrò.",
+  "Edit your message and send it again.": "Ṣàtúnṣe ìfiránṣẹ́ rẹ kí o sì tún fi ránṣẹ́."
 }

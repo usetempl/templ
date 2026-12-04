@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Undirritaðu skilaboð til að deila opinbera vistfanginu þínu í þessu spjalli. Við þetta færast engir peningar.",
   "Chat settings": "Stillingar spjalls",
   "Need help with a wallet or payment?": "Vantar þig aðstoð með veski eða greiðslu?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Spurðu um Bitcoin, Solana, Ethereum, net á öðru lagi (L2) eða DeFi-forrit."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Spurðu um Bitcoin, Solana, Ethereum, net á öðru lagi (L2) eða DeFi-forrit.",
+  "Send first part": "Senda fyrsta hluta",
+  "Long message. The rest stays here for your next send.": "Löng skilaboð. Restin bíður hér fyrir næstu sendingu.",
+  "Private details were removed.": "Persónuupplýsingar voru fjarlægðar.",
+  "Edit your message and send it again.": "Breyttu skilaboðunum og sendu þau aftur."
 }

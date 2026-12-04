@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Siyen yon mesaj pou pataje adrès piblik ou nan chat sa a. Sa p ap deplase okenn lajan.",
   "Chat settings": "Paramèt chat la",
   "Need help with a wallet or payment?": "Ou bezwen èd ak yon bous oswa yon peman?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Poze kesyon sou Bitcoin, Solana, Ethereum, rezo Layer 2 oswa aplikasyon DeFi."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Poze kesyon sou Bitcoin, Solana, Ethereum, rezo Layer 2 oswa aplikasyon DeFi.",
+  "Send first part": "Voye premye pati a",
+  "Long message. The rest stays here for your next send.": "Mesaj la long. Rès la ap rete la pou pwochen fwa ou voye.",
+  "Private details were removed.": "Nou retire enfòmasyon prive yo.",
+  "Edit your message and send it again.": "Modifye mesaj ou a epi voye l ankò."
 }

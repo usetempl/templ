@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Llofnodwch neges i rannu eich cyfeiriad cyhoeddus yn y sgwrs hon. Ni fydd hyn yn symud unrhyw arian.",
   "Chat settings": "Gosodiadau'r sgwrs",
   "Need help with a wallet or payment?": "Angen help gyda waled neu daliad?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Gofynnwch am Bitcoin, Solana, Ethereum, rhwydweithiau haen 2 neu apiau DeFi."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Gofynnwch am Bitcoin, Solana, Ethereum, rhwydweithiau haen 2 neu apiau DeFi.",
+  "Send first part": "Anfon y rhan gyntaf",
+  "Long message. The rest stays here for your next send.": "Neges hir. Bydd y gweddill yn aros yma i chi ei anfon nesaf.",
+  "Private details were removed.": "Cafodd manylion preifat eu tynnu.",
+  "Edit your message and send it again.": "Golygwch eich neges a'i hanfon eto."
 }

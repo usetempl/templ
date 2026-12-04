@@ -32,6 +32,9 @@ const ATTRIBUTES = ["aria-label", "aria-description", "placeholder", "title", "d
 const REFERENCE: Record<Labelled, string> = { "aria-label": "aria-labelledby", "aria-description": "aria-describedby" };
 const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const LOCAL_STYLE = `
+.crypto-draft-parts:not([hidden]){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:0 6px;color:var(--m);font-size:13px}
+.crypto-draft-parts button{min-height:44px;color:var(--t);font-weight:600;text-decoration:underline}
+.form:has(.crypto-draft-parts:not([hidden])) .composer>.send{display:none}
 :host(:not([lang])) .panel:has(.chat-empty:not([hidden])) .composer textarea:not(.crypto-entry-hint)::placeholder{opacity:0}
 @media (max-width:340px){.panel.shared-chat .head{gap:3px;padding-inline:8px}}
 :host([lang]) .shared-chat .flex-brand>.drawer-create{max-inline-size:100%;min-inline-size:0;white-space:normal;overflow-wrap:anywhere;text-align:start}

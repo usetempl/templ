@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "メッセージに署名して、このチャットでパブリックアドレスを共有します。お金が移動することはありません。",
   "Chat settings": "チャット設定",
   "Need help with a wallet or payment?": "ウォレットやお支払いでお困りですか？",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin、Solana、Ethereum、レイヤー2、DeFiアプリについて質問できます。"
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin、Solana、Ethereum、レイヤー2、DeFiアプリについて質問できます。",
+  "Send first part": "最初の部分を送信",
+  "Long message. The rest stays here for your next send.": "長いメッセージです。残りは次に送れるようにここに残ります。",
+  "Private details were removed.": "個人情報は削除されました。",
+  "Edit your message and send it again.": "メッセージを編集して、もう一度送信してください。"
 }

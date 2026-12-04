@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Teken pesen kanggo nuduhake alamat publik sampeyan ing obrolan iki. Ora ana dhuwit sing bakal dipindhah.",
   "Chat settings": "Setelan obrolan",
   "Need help with a wallet or payment?": "Butuh pitulungan bab dompet kripto utawa pambayaran?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Takon bab Bitcoin, Solana, Ethereum, layer 2, utawa aplikasi DeFi."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Takon bab Bitcoin, Solana, Ethereum, layer 2, utawa aplikasi DeFi.",
+  "Send first part": "Kirim bagéan kapisan",
+  "Long message. The rest stays here for your next send.": "Pesen dawa. Sisané tetep ing kéné kanggo kiriman sabanjuré.",
+  "Private details were removed.": "Rincian pribadi wis dibusak.",
+  "Edit your message and send it again.": "Owahi pesenmu lan kirim manèh."
 }

@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Írj alá egy üzenetet, hogy megoszd a nyilvános címedet ebben a csevegésben. Ez semmilyen pénzmozgással nem jár.",
   "Chat settings": "Csevegés beállításai",
   "Need help with a wallet or payment?": "Segítségre van szükséged tárcával vagy fizetéssel kapcsolatban?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Kérdezz a Bitcoinról, a Solanáról, az Ethereumról, a második rétegű (L2) hálózatokról vagy a DeFi-alkalmazásokról."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Kérdezz a Bitcoinról, a Solanáról, az Ethereumról, a második rétegű (L2) hálózatokról vagy a DeFi-alkalmazásokról.",
+  "Send first part": "Első rész küldése",
+  "Long message. The rest stays here for your next send.": "Hosszú üzenet. A többi itt marad a következő küldéshez.",
+  "Private details were removed.": "A személyes adatokat eltávolítottuk.",
+  "Edit your message and send it again.": "Szerkeszd az üzenetet, és küldd el újra."
 }

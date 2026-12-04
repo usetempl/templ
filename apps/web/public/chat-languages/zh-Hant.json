@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "簽署一則訊息，即可在此聊天中分享您的公開地址。這不會動用您的任何資金。",
   "Chat settings": "聊天設定",
   "Need help with a wallet or payment?": "需要錢包或付款方面的協助嗎？",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "歡迎詢問 Bitcoin、Solana、Ethereum、Layer 2 或 DeFi 應用程式相關問題。"
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "歡迎詢問 Bitcoin、Solana、Ethereum、Layer 2 或 DeFi 應用程式相關問題。",
+  "Send first part": "傳送第一部分",
+  "Long message. The rest stays here for your next send.": "訊息較長。其餘內容會保留在這裡，方便你下次傳送。",
+  "Private details were removed.": "已移除私人資料。",
+  "Edit your message and send it again.": "請修改訊息後重新傳送。"
 }

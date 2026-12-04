@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Бу чатта ачык адресыгыз белән уртаклашу өчен хәбәргә имза куегыз. Моның белән бернинди акча да күчерелми.",
   "Chat settings": "Чат көйләүләре",
   "Need help with a wallet or payment?": "Янчык яки түләү буенча ярдәм кирәкме?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, икенче катлам челтәрләре яки DeFi кушымталары турында сорагыз."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Bitcoin, Solana, Ethereum, икенче катлам челтәрләре яки DeFi кушымталары турында сорагыз.",
+  "Send first part": "Беренче өлешне җибәрү",
+  "Long message. The rest stays here for your next send.": "Озын хәбәр. Калганы киләсе җибәрүегез өчен монда кала.",
+  "Private details were removed.": "Шәхси мәгълүматлар бетерелде.",
+  "Edit your message and send it again.": "Хәбәрегезне төзәтеп, яңадан җибәрегез."
 }

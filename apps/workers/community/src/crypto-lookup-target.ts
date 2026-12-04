@@ -115,17 +115,25 @@ function explorerTarget(raw: string): Target | undefined {
 export function resolveCryptoLookup(text: string, verified: readonly CryptoWalletRef[], previousQuestion?: string): CryptoLookupSelection {
   if (!text || text.length > 8192 || noLookup.test(text) || describeBitcoinPaymentFormat(text) !== text) return { kind: "none" };
   const targets = new Map<string, Target>();
-  let explorer = false, ambiguousId = false, unsupportedLink = false, invalidAddress = false;
+  let unsupportedLink = false, invalidAddress = false;
   const add = (target: Target) => targets.set(target.chain + "/" + target.value, target);
   const prose = text.replace(/(?:[a-z][a-z0-9+.-]*:\/\/|(?:[a-z0-9-]+\.)+[a-z]{2,}\/)[^\s<>]+/gi, raw => {
-    const target = explorerTarget(raw.replace(/[.,!?)\]]+$/g, ""));
-    if (target) { add(target); explorer = true; }
+    const link = raw.replace(/[.,!?)\]]+$/g, "").replace(/#(?:eventlog|internaltx|tokentxns|statechange|overview)$/, "");
+    const target = explorerTarget(link);
+    if (target) add(target);
     else unsupportedLink = true;
     return " ";
   });
+  const explorer = targets.size > 0;
+  const linked = [...targets.values()];
+  const linkedTransaction = linked.length === 1 && linked[0]?.subject === "transaction" ? linked[0] : undefined;
   const rest = lightning.test(prose) ? prose.replace(labeledPaymentHash, "$1") : prose;
   for (const word of rest.match(/[\p{L}\p{N}_-]+/gu) ?? []) {
-    if (opaqueHex.test(word) || isSolanaSignature(word)) { ambiguousId = true; continue; }
+    if (opaqueHex.test(word) || isSolanaSignature(word)) {
+      const id = linkedTransaction?.chain === "solana" ? word : word.toLowerCase();
+      if (id !== linkedTransaction?.value) return { kind: "clarify", reason: "need-explorer" };
+      continue;
+    }
     const address = addressTarget(word);
     if (address) add(address);
     else if (/^(?:0x[0-9a-z]{12,}|(?:bc1|tb1|bcrt1)[a-z0-9]{12,})$/i.test(word)) invalidAddress = true;
@@ -136,12 +144,15 @@ export function resolveCryptoLookup(text: string, verified: readonly CryptoWalle
   const explicitMainnet = /\bethereum\b|\b(?:on|via|na|no|en|sur|auf) (?:eth(?:ereum)? )?mainnet\b|以太坊/i.test(rest);
   const networks = (rollups.length || hasRollupLink) && !explicitMainnet ? chains.filter(chain => chain !== "ethereum") : chains;
   const evmNetwork = networks.length === 1 && isCryptoEvmNetwork(networks[0]!) ? networks[0] : undefined;
-  if (ambiguousId) return { kind: "clarify", reason: "need-explorer" };
   if (invalidAddress) return { kind: "clarify", reason: "need-address" };
-  if (targets.size > 1) return { kind: "clarify", reason: "choose-wallet" };
+  const walletRequest = directRequest.test(rest) || newestTransactionRequest.test(rest) ||
+    (specificWallet.test(rest) && (asksToReadActivity.test(rest) || asksForActivityFact.test(rest)) &&
+      /\b(?:balance|history|holdings?|saldo|solde|hist[oó]rico|guthaben)\b|余额|餘額|残高/iu.test(rest));
+  const receipt = linkedTransaction && !walletRequest;
+  if (!receipt && targets.size > 1) return { kind: "clarify", reason: "choose-wallet" };
   const latestTransaction = newestTransactionRequest.test(rest);
   const newest = latestTransaction ? { newestTransaction: true as const } : {};
-  const target = targets.values().next().value;
+  const target = receipt ? linkedTransaction : targets.values().next().value;
   if (target) {
     if (otherNetwork.test(rest) || networks.length > 1) return { kind: "clarify", reason: "choose-network" };
     if (!explorer && target.chain === "ethereum") {

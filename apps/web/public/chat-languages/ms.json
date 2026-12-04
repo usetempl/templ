@@ -268,5 +268,9 @@
   "Sign a message to share your public address in this chat. This won’t move any money.": "Tandatangani mesej untuk berkongsi alamat awam anda dalam sembang ini. Tindakan ini tidak akan memindahkan sebarang wang.",
   "Chat settings": "Tetapan sembang",
   "Need help with a wallet or payment?": "Perlukan bantuan tentang dompet atau pembayaran?",
-  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Tanya tentang Bitcoin, Solana, Ethereum, rangkaian lapisan 2 atau aplikasi DeFi."
+  "Ask about Bitcoin, Solana, Ethereum, layer 2s or DeFi apps.": "Tanya tentang Bitcoin, Solana, Ethereum, rangkaian lapisan 2 atau aplikasi DeFi.",
+  "Send first part": "Hantar bahagian pertama",
+  "Long message. The rest stays here for your next send.": "Mesej panjang. Selebihnya kekal di sini untuk penghantaran seterusnya.",
+  "Private details were removed.": "Butiran peribadi telah dibuang.",
+  "Edit your message and send it again.": "Edit mesej anda dan hantar semula."
 }
