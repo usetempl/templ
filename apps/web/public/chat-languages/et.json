@@ -154,6 +154,8 @@
   "Could not check notifications. Try again.": "Teavitusi ei õnnestunud kontrollida. Proovi uuesti.",
   "Email settings could not open.": "E-posti seadeid ei õnnestunud avada.",
   "Opening email options…": "E-posti seadete avamine…",
+  "This chat is in testing.": "See vestlus on katsetamisel.",
+  "Report a problem": "Teata probleemist",
   "Report this answer": "Teata sellest vastusest",
   "You reported this answer": "Teatasid sellest vastusest",
   "What was wrong? (optional)": "Mis oli valesti? (valikuline)",

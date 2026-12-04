@@ -154,6 +154,8 @@
   "Could not check notifications. Try again.": "Билдирмелерди текшерүү мүмкүн болгон жок. Кайра аракет кылыңыз.",
   "Email settings could not open.": "Электрондук почтанын жөндөөлөрү ачылбай калды.",
   "Opening email options…": "Электрондук почтанын жөндөөлөрү ачылууда…",
+  "This chat is in testing.": "Бул чат азыр сыноодон өтүп жатат.",
+  "Report a problem": "Көйгөй тууралуу билдирүү",
   "Report this answer": "Бул жоопко даттануу",
   "You reported this answer": "Бул жоопко даттандыңыз",
   "What was wrong? (optional)": "Эмнеси туура эмес болду? (милдеттүү эмес)",

@@ -154,6 +154,8 @@
   "Could not check notifications. Try again.": "အသိပေးချက်တွေကို စစ်လို့ မရပါ။ ထပ်စမ်းကြည့်ပါ။",
   "Email settings could not open.": "အီးမေးလ် ဆက်တင်များကို ဖွင့်လို့ မရပါ။",
   "Opening email options…": "အီးမေးလ် ရွေးချယ်စရာများကို ဖွင့်နေပါတယ်…",
+  "This chat is in testing.": "ဒီချတ်ကို စမ်းသပ်နေဆဲပါ။",
+  "Report a problem": "ပြဿနာတစ်ခုကို အသိပေးပါ",
   "Report this answer": "ဒီအဖြေကို တိုင်ကြားရန်",
   "You reported this answer": "ဒီအဖြေကို တိုင်ကြားထားပါပြီ",
   "What was wrong? (optional)": "ဘာမှားနေလဲ။ (မဖြည့်လည်း ရပါတယ်)",

@@ -154,6 +154,8 @@
   "Could not check notifications. Try again.": "Мэдэгдлийг шалгаж чадсангүй. Дахин оролдоно уу.",
   "Email settings could not open.": "Имэйлийн тохиргоог нээж чадсангүй.",
   "Opening email options…": "Имэйлийн тохиргоог нээж байна…",
+  "This chat is in testing.": "Энэ чат туршилтын шатанд байна.",
+  "Report a problem": "Асуудал мэдэгдэх",
   "Report this answer": "Энэ хариуны талаар мэдээлэх",
   "You reported this answer": "Та энэ хариуны талаар мэдээлсэн",
   "What was wrong? (optional)": "Ямар асуудал байсан бэ? (заавал биш)",

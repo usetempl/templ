@@ -154,6 +154,8 @@
   "Could not check notifications. Try again.": "Bildirishnomalarni tekshirib bo‘lmadi. Qayta urinib ko‘ring.",
   "Email settings could not open.": "Elektron pochta sozlamalarini ochib bo‘lmadi.",
   "Opening email options…": "Elektron pochta sozlamalari ochilmoqda…",
+  "This chat is in testing.": "Bu chat hozir sinovdan o‘tkazilmoqda.",
+  "Report a problem": "Muammo haqida xabar bering",
   "Report this answer": "Bu javobdan shikoyat qilish",
   "You reported this answer": "Bu javobdan shikoyat qilgansiz",
   "What was wrong? (optional)": "Muammo nimada edi? (ixtiyoriy)",

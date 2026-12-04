@@ -154,6 +154,8 @@
   "Could not check notifications. Try again.": "No s’ha pogut comprovar l’estat dels avisos. Torna-ho a provar.",
   "Email settings could not open.": "No s’ha pogut obrir la configuració dels avisos per correu.",
   "Opening email options…": "S’estan obrint les opcions dels avisos per correu…",
+  "This chat is in testing.": "Aquest xat està en proves.",
+  "Report a problem": "Informa d’un problema",
   "Report this answer": "Denuncia aquesta resposta",
   "You reported this answer": "Has denunciat aquesta resposta",
   "What was wrong? (optional)": "Què ha fallat? (opcional)",

@@ -154,6 +154,8 @@
   "Could not check notifications. Try again.": "تعذّر التحقق من حالة الإشعارات. حاول مرة أخرى.",
   "Email settings could not open.": "تعذّر فتح إعدادات البريد الإلكتروني.",
   "Opening email options…": "جارٍ فتح خيارات البريد الإلكتروني…",
+  "This chat is in testing.": "هذه المحادثة قيد التجربة.",
+  "Report a problem": "أبلغ عن مشكلة",
   "Report this answer": "الإبلاغ عن هذا الرد",
   "You reported this answer": "أبلغت عن هذا الرد",
   "What was wrong? (optional)": "ما المشكلة؟ (اختياري)",

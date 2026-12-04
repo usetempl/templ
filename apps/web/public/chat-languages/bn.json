@@ -154,6 +154,8 @@
   "Could not check notifications. Try again.": "বিজ্ঞপ্তির অবস্থা দেখা যায়নি। আবার চেষ্টা করুন।",
   "Email settings could not open.": "ইমেইল সেটিংস খোলা যায়নি।",
   "Opening email options…": "ইমেইলের অপশনগুলো খোলা হচ্ছে…",
+  "This chat is in testing.": "এই চ্যাটটি পরীক্ষামূলকভাবে চলছে।",
+  "Report a problem": "সমস্যা জানান",
   "Report this answer": "এই উত্তরটি রিপোর্ট করুন",
   "You reported this answer": "আপনি এই উত্তরটি রিপোর্ট করেছেন",
   "What was wrong? (optional)": "কী সমস্যা ছিল? (ঐচ্ছিক)",

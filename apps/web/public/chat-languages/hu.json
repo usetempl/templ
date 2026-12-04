@@ -154,6 +154,8 @@
   "Could not check notifications. Try again.": "Nem sikerült ellenőrizni az értesítéseket. Próbáld újra.",
   "Email settings could not open.": "Nem sikerült megnyitni az e-mail-beállításokat.",
   "Opening email options…": "E-mail-beállítások megnyitása…",
+  "This chat is in testing.": "Ez a chat próbaüzemben működik.",
+  "Report a problem": "Hiba bejelentése",
   "Report this answer": "Válasz jelentése",
   "You reported this answer": "Jelentetted ezt a választ",
   "What was wrong? (optional)": "Mi volt a gond? (nem kötelező)",

@@ -154,6 +154,8 @@
   "Could not check notifications. Try again.": "وضعیت اعلان‌ها بررسی نشد. دوباره تلاش کنید.",
   "Email settings could not open.": "تنظیمات ایمیل باز نشد.",
   "Opening email options…": "در حال باز کردن گزینه‌های ایمیل…",
+  "This chat is in testing.": "این گفت‌وگو در مرحلهٔ آزمایش است.",
+  "Report a problem": "گزارش مشکل",
   "Report this answer": "گزارش این پاسخ",
   "You reported this answer": "این پاسخ را گزارش کرده‌اید",
   "What was wrong? (optional)": "چه مشکلی داشت؟ (اختیاری)",

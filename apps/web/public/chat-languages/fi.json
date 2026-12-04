@@ -154,6 +154,8 @@
   "Could not check notifications. Try again.": "Ilmoitusten tilaa ei voitu tarkistaa. Yritä uudelleen.",
   "Email settings could not open.": "Sähköpostiasetuksia ei voitu avata.",
   "Opening email options…": "Avataan sähköpostiasetuksia…",
+  "This chat is in testing.": "Tämä chat on koekäytössä.",
+  "Report a problem": "Ilmoita ongelmasta",
   "Report this answer": "Ilmoita tästä vastauksesta",
   "You reported this answer": "Ilmoitit tästä vastauksesta",
   "What was wrong? (optional)": "Mikä oli vialla? (valinnainen)",

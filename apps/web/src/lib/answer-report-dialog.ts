@@ -18,6 +18,7 @@ export function openAnswerReportDialog(
   trigger: HTMLElement,
   submit: (reason: string) => Promise<void>,
   privatePreview = false,
+  chatProblem = false,
 ): void {
   if (!trigger.isConnected) return;
   const doc = trigger.ownerDocument;
@@ -50,8 +51,8 @@ export function openAnswerReportDialog(
   };
   const dialog = make("dialog", undefined, "answer-report");
   const form = make("form");
-  const title = make("h2", "Report this answer");
-  const label = make("label", "What was wrong? (optional)");
+  const title = make("h2", chatProblem ? "Report a problem" : "Report this answer");
+  const label = make("label", chatProblem ? "Message" : "What was wrong? (optional)");
   const field = make("textarea");
   const error = make("p", undefined, "error");
   const done = make("p");
@@ -63,6 +64,7 @@ export function openAnswerReportDialog(
   dialog.setAttribute("aria-modal", "true");
   field.maxLength = REASON_CHARS;
   field.rows = 3;
+  field.required = chatProblem;
   error.setAttribute("role", "alert");
   done.setAttribute("role", "status");
   cancel.type = "button";

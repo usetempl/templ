@@ -206,6 +206,8 @@ export const CRYPTO_CHAT_STRINGS = [
   "Opening email options…",
 
   // Answer reports and screenshots
+  "This chat is in testing.",
+  "Report a problem",
   "Report this answer",
   "You reported this answer",
   "What was wrong? (optional)",

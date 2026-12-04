@@ -154,6 +154,8 @@
   "Could not check notifications. Try again.": "Det gick inte att kontrollera aviseringarna. Försök igen.",
   "Email settings could not open.": "Det gick inte att öppna e-postinställningarna.",
   "Opening email options…": "Öppnar e-postinställningarna…",
+  "This chat is in testing.": "Vi testar den här chatten.",
+  "Report a problem": "Rapportera ett problem",
   "Report this answer": "Rapportera det här svaret",
   "You reported this answer": "Du har rapporterat det här svaret",
   "What was wrong? (optional)": "Vad var fel? (valfritt)",

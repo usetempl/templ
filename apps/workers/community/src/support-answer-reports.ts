@@ -24,6 +24,7 @@ import {
   ANSWER_REPORT_LIMITS,
   type SupportAnswerReportItem,
 } from "@templ/chat/support-quality";
+import { cryptoChatLanguageInput } from "./crypto-chat-language";
 import { HttpError, json } from "./common";
 import { managedPrincipal } from "./managed-agent/principal";
 import { readMessage } from "./message-store";
@@ -95,13 +96,15 @@ async function answerCase(
   record: TeamConversationRecord,
   cases: readonly CaseRead[],
   message: number,
+  chatProblem = false,
 ): Promise<CaseRead | null> {
   const row = await readMessage(storage, record.id, message);
   if (!row || "deletedAt" in row) return null;
   const author = row.author as ChatPrincipalId;
   if (
-    author !== (await managedPrincipal(record.room)) &&
-    !(context.bots ?? []).includes(author)
+    chatProblem
+      ? author !== record.member
+      : author !== (await managedPrincipal(record.room)) && !(context.bots ?? []).includes(author)
   )
     return null;
   const createdAt = Date.parse(row.createdAt);
@@ -194,6 +197,14 @@ export async function reportAnswer(
     throw new HttpError(403, "You cannot change this case right now.");
   if (gate.writable !== true)
     throw new HttpError(403, SUPPORT_REFUSAL, undefined, "support-paused");
+  const chatProblem = context.body.action === "report-problem";
+  const issue = chatProblem ? context.body.issue : undefined;
+  if (chatProblem) {
+    if (await cryptoChatLanguageInput(storage, context, undefined) !== null)
+      throw new HttpError(404, "Support action not found.");
+    if (typeof issue !== "string" || !/^[a-f0-9]{32}$/.test(issue))
+      throw new HttpError(400, "Invalid report.", undefined, "invalid-report");
+  }
   const message = Number(context.body.message);
   if (
     !Number.isSafeInteger(message) ||
@@ -206,6 +217,7 @@ export async function reportAnswer(
       "invalid-message",
     );
   const reason = await reportReason(context.body.reason);
+  if (chatProblem && !reason) throw new HttpError(400, "Describe the problem.", undefined, "report-reason");
   if (record.encryptedCases) throw notReportable();
   const read = await answerCase(
     storage,
@@ -213,11 +225,12 @@ export async function reportAnswer(
     record,
     await threadCases(storage, record),
     message,
+    chatProblem,
   );
   if (!read) throw notReportable();
   if (
     storedAnswerReports(await readQuality(storage, read.thread, read.seq)).some(
-      (report) => report.message === message,
+      (report) => issue ? report.issue === issue : report.message === message,
     )
   )
     return json({ reported: true });
@@ -230,8 +243,12 @@ export async function reportAnswer(
       undefined,
       "report-limit",
     );
+  // Numeric queue keys stay readable and deletable by the previous release.
+  // Chat reports start beyond the maximum 15-digit visitor message ID.
+  const last = Math.max(999_999_999_999_999, ...reports.map(report => report.message));
   const report: StoredAnswerReport = {
-    message,
+    ...(typeof issue === "string" ? { issue, question: message } : {}),
+    message: chatProblem ? last + 1 : message,
     at: context.now,
     reason,
     reviewedAt: null,
@@ -251,6 +268,7 @@ const reportItem = (
   thread,
   seq,
   message: report.message,
+  ...(report.issue ? { issue: report.issue } : {}),
   reportedAt: iso(report.at),
   reason: report.reason,
   reviewedAt: report.reviewedAt === null ? null : iso(report.reviewedAt),

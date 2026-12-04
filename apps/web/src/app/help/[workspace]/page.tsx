@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { isCryptoLanguage } from "@templ/chat/crypto-languages";
+import brazilianPortuguese from "../../../../public/chat-languages/pt-BR.json";
 import { CRYPTO_SUPPORT_WORKSPACE } from "@templ/chat/support-models";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
@@ -15,9 +17,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 export default async function HostedSupportPage({
-  params,
+  params, searchParams,
 }: {
   params: Promise<{ workspace: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { workspace } = await params;
   if (!supportPageWorkspace(workspace)) notFound();
@@ -37,13 +40,16 @@ export default async function HostedSupportPage({
   if (!support || support.workspace !== workspace) notFound();
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   const runtime = support.frameRequired ? SUPPORT_WIDGET_LATEST.chunks.framehost : SUPPORT_WIDGET_LATEST;
-  const Chat = !support.frameRequired && workspace === CRYPTO_SUPPORT_WORKSPACE
+  const lang = (await searchParams)?.lang;
+  const cryptoDesk = !support.frameRequired && workspace === CRYPTO_SUPPORT_WORKSPACE;
+  const entryLanguage = cryptoDesk && isCryptoLanguage(lang) ? lang : undefined;
+  const Chat = cryptoDesk
     ? (await import("./crypto-hosted-chat")).CryptoHostedChat : HostedSupportChat;
   return (
     <SupportChatThemeScope workspace={workspace} nonce={nonce}>
       {!support.frameRequired && <script nonce={nonce} dangerouslySetInnerHTML={{ __html: hostedPolicyScript(workspace) }} />}
       {runtime && <link rel="modulepreload" href={runtime.path} nonce={nonce} crossOrigin="anonymous" />}
-      <Chat workspace={workspace} name={support.name}
+      <Chat entryLanguage={entryLanguage} entryStrings={entryLanguage === "pt-BR" ? brazilianPortuguese : undefined} workspace={workspace} name={support.name}
         frameRequired={support.frameRequired} nonce={nonce} verifiedSites={support.verifiedSites} />
     </SupportChatThemeScope>
   );

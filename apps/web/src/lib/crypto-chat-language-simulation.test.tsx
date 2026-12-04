@@ -882,3 +882,68 @@ simulate("the first Portuguese question localizes the current desk name, people 
   expect(badges.textContent).toBe("YTAI");
   dispose();
 }, { runs: 1 });
+
+simulate("a campaign opens in Portuguese and the first delivered question sets the feedback language", async draw => {
+  const manual = draw.pick([true, false]);
+  if (manual) localStorage.setItem(SAVED, "de");
+  const store = createCryptoChatLanguage(CRYPTO_SUPPORT_WORKSPACE, API, staticFiles([]), "pt-BR");
+  await enable(store);
+  await vi.waitFor(() => expect(store.state.shown.code).toBe(manual ? "de" : "pt-BR"));
+  const sent: Sent[] = [];
+  const question = draw.pick(["Comment retrouver mon portefeuille ?", "Como posso recuperar minha carteira?"]);
+  const guess = question.startsWith("Comment") ? "fr" : "pt-BR";
+  await store.transport(service(() => true, sent))(`${BASE}/conversations/ask`, {
+    method: "POST", body: JSON.stringify({ text: question }),
+  });
+  expect(JSON.parse(String(sent[0].init?.body)).preferredLanguage).toBe(manual ? "de" : guess);
+  await vi.waitFor(() => expect(store.state.shown.code).toBe(manual ? "de" : guess));
+}, { runs: 6 });
+
+simulate("the testing banner waits for a delivered visitor question, then reports a chat problem in its language", async draw => {
+  const { cryptoChatFeedback } = await import("./crypto-chat-feedback");
+  const store = createCryptoChatLanguage(CRYPTO_SUPPORT_WORKSPACE, API, async () => json(portuguese), "pt-BR");
+  await enable(store);
+  await vi.waitFor(() => expect(store.state.shown.code).toBe("pt-BR"));
+  const root = document.body.appendChild(make("div")).attachShadow({ mode: "open" });
+  const panel = make("div", "panel");
+  const head = make("div", "head");
+  const messages = make("div", "messages");
+  const draft = make("textarea"), actions = make("div"), style = make("style");
+  head.append(actions);
+  panel.append(head, messages, draft);
+  root.append(style, panel);
+  const lifetime = new AbortController();
+  const calls: {path: string; body: Record<string, unknown>}[] = [];
+  const host = {
+    draft, style, el: (tag: keyof HTMLElementTagNameMap, text = "", cls = "") => make(tag, cls, text),
+    policy: { answerReports: true }, lifetime: lifetime.signal, thread: () => THREAD,
+    client: { session: { principalId: "guest" }, adopt: () => [null, async (path: string, body: Record<string, unknown>) => { calls.push({ path, body }); }] },
+  } as unknown as TailHost;
+  const cleanup = localizeCryptoChat(root, store);
+  const render = cryptoChatFeedback(host, actions, store);
+  const banner = panel.querySelector<HTMLElement>(".crypto-test-notice")!;
+  render();
+  expect(banner.hidden).toBe(true);
+  const own = make("div", "message own"); messages.append(own);
+  render();
+  expect(banner.hidden).toBe(true);
+  own.dataset.messageId = String(draw.int(1, 99));
+  render();
+  expect(banner.hidden).toBe(false);
+  expect(head.nextElementSibling).toBe(banner);
+  expect(banner.textContent).toContain("Este chat está em teste.");
+  banner.querySelector("button")!.click();
+  const dialog = await vi.waitFor(() => {
+    const modal = root.querySelector<HTMLDialogElement>("dialog[open]");
+    expect(modal?.querySelector("h2")?.textContent).toBe("Informar um problema");
+    return modal!;
+  });
+  const field = dialog.querySelector("textarea")!;
+  expect(field.required).toBe(true);
+  field.value = "Não consigo ouvir o áudio.";
+  dialog.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+  await vi.waitFor(() => expect(calls).toHaveLength(1));
+  expect(calls[0]).toMatchObject({ path: `/conversations/${THREAD}/workflow`, body: { action: "report-problem", message: own.dataset.messageId, reason: field.value } });
+  lifetime.abort();
+  cleanup();
+}, { runs: 2 });

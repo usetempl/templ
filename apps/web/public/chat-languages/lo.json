@@ -154,6 +154,8 @@
   "Could not check notifications. Try again.": "ກວດສອບການແຈ້ງເຕືອນບໍ່ໄດ້. ລອງໃໝ່.",
   "Email settings could not open.": "ເປີດການຕັ້ງຄ່າອີເມວບໍ່ໄດ້.",
   "Opening email options…": "ກຳລັງເປີດຕົວເລືອກອີເມວ…",
+  "This chat is in testing.": "ແຊັດນີ້ຍັງຢູ່ໃນໄລຍະທົດລອງ.",
+  "Report a problem": "ແຈ້ງບັນຫາ",
   "Report this answer": "ລາຍງານຄຳຕອບນີ້",
   "You reported this answer": "ທ່ານໄດ້ລາຍງານຄຳຕອບນີ້ແລ້ວ",
   "What was wrong? (optional)": "ມີບັນຫາຫຍັງ? (ບໍ່ບັງຄັບ)",

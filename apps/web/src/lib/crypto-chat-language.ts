@@ -80,7 +80,9 @@ export const cryptoChatText = (
  * choice, saved for this workspace, comes first. Without one, the guest's first
  * new message is read in this tab once; a clear match is kept for that guest and
  * anything unclear keeps English. */
-export function createCryptoChatLanguage(workspace: string, apiUrl: string, load: typeof fetch = fetch) {
+export function createCryptoChatLanguage(workspace: string, apiUrl: string, load: typeof fetch = fetch, entryCode?: unknown, entryStrings?: Readonly<Record<string, string>>) {
+  const campaign = cryptoLanguage(entryCode);
+  const preferences = () => [...(campaign ? [campaign.code] : []), ...(globalThis.navigator?.languages ?? [])];
   const key = supportStorageKey("language", workspace);
   const matchKey = supportStorageKey("language-match", workspace);
   const [guestKey, threadKey] = ["guest", "guest-thread"].map(kind => supportStorageKey(kind, workspace));
@@ -91,9 +93,17 @@ export function createCryptoChatLanguage(workspace: string, apiUrl: string, load
   const listeners = new Set<() => void>();
   const bundles = new Map<string, Promise<ReadonlyMap<string, string>>>();
   const english = new Map<string, string>();
+  if (campaign && entryStrings) {
+    const initial = checkedLanguageBundle(entryStrings);
+    if (initial.size === KEYS.size) {
+      for (const [source, shown] of initial) english.set(shown, source);
+      bundles.set(campaign.code, Promise.resolve(initial));
+    }
+  }
   /** Guests seen with an earlier conversation; their next message is not a first one. */
   const returning = new Set<string>();
   let request = 0;
+  let choosing = false;
   let loading: AbortController | undefined;
   let kept: Match | undefined;
   let pending: Match | undefined;
@@ -137,7 +147,7 @@ export function createCryptoChatLanguage(workspace: string, apiUrl: string, load
   function follow(found: Match | undefined) {
     if (found?.code === state.matched) return;
     set({ matched: found?.code });
-    if (state.enabled && !state.chosen && !state.loading) void show(found?.code ?? ENGLISH, false);
+    if (state.enabled && !state.chosen && !choosing) void show(found?.code ?? campaign ?? ENGLISH, false);
   }
   /** A first message's match, read once per guest before its first new conversation. */
   function first(path: string, send: { newCaseFrom?: unknown; text: string }) {
@@ -151,7 +161,7 @@ export function createCryptoChatLanguage(workspace: string, apiUrl: string, load
       earlier ||= localStorage.getItem(threadKey) !== null;
     } catch { /* Unreadable storage reads as a first visit. */ }
     if (earlier || path !== `${base}/conversations/ask` || send.newCaseFrom !== undefined) return;
-    return pending = { guest: print, code: cryptoLanguage(firstMessageLanguage(send.text, globalThis.navigator?.languages)) ?? ENGLISH };
+    return pending = { guest: print, code: cryptoLanguage(firstMessageLanguage(send.text, preferences())) ?? campaign ?? ENGLISH };
   }
   function set(next: Partial<CryptoChatLanguageState>) {
     state = { ...state, ...next };
@@ -189,8 +199,10 @@ export function createCryptoChatLanguage(workspace: string, apiUrl: string, load
   /** Shows a language. A new choice is saved only once its interface is ready. */
   async function show(language: CryptoChatLanguage, choice: boolean) {
     const current = ++request;
+    choosing = choice;
     if (state.loading?.code !== language.code) cancelPending();
     if (language.code === ENGLISH.code) {
+      choosing = false;
       if (choice) remember(language);
       set({ shown: language, strings: new Map(), loading: undefined, failed: undefined, ...(choice ? { chosen: language } : {}) });
       return;
@@ -199,10 +211,14 @@ export function createCryptoChatLanguage(workspace: string, apiUrl: string, load
     try {
       const strings = await bundle(language.code);
       if (current !== request || !state.enabled) return;
+      choosing = false;
       if (choice) remember(language);
       set({ shown: language, strings, loading: undefined, ...(choice ? { chosen: language } : {}) });
     } catch {
-      if (current === request) set({ loading: undefined, failed: language });
+      if (current === request) {
+        choosing = false;
+        set({ loading: undefined, failed: language });
+      }
     }
   }
   function remember(language: CryptoChatLanguage) {
@@ -214,12 +230,13 @@ export function createCryptoChatLanguage(workspace: string, apiUrl: string, load
     if (enabled === state.enabled) return;
     if (!enabled) {
       ++request;
+      choosing = false;
       cancelPending();
       set({ enabled, shown: ENGLISH, strings: new Map(), loading: undefined, failed: undefined });
       return;
     }
     set({ enabled });
-    const language = state.chosen ?? state.matched;
+    const language = state.chosen ?? state.matched ?? campaign;
     if (language && language.code !== ENGLISH.code) void show(language, false);
   }
   /** An ordinary visitor send's fields, read without changing its body. */
@@ -249,7 +266,7 @@ export function createCryptoChatLanguage(workspace: string, apiUrl: string, load
           thread?.viewer !== "member" || thread.encryption || thread.previousConversation ||
           path !== `${base}/conversations/${thread.id}/messages` || page.nextBefore !== null ||
           opening?.id !== "1" || opening.author !== thread.member || typeof opening.text !== "string") return;
-        keep({ guest: print, code: cryptoLanguage(firstMessageLanguage(opening.text, globalThis.navigator?.languages)) ?? ENGLISH });
+        keep({ guest: print, code: cryptoLanguage(firstMessageLanguage(opening.text, preferences())) ?? campaign ?? ENGLISH });
       }, () => {});
     }
     else if (path === `${base}/conversations/status`)
@@ -276,7 +293,7 @@ export function createCryptoChatLanguage(workspace: string, apiUrl: string, load
     /** The English source of a string from any bundle loaded in this chat. */
     english: (text: string) => english.get(text),
     entryCopy: () => entryCopy(state.enabled
-      ? state.chosen?.code ?? state.matched?.code ?? deviceChatLanguage(globalThis.navigator?.languages ?? [])
+      ? state.chosen?.code ?? state.matched?.code ?? campaign?.code ?? deviceChatLanguage(globalThis.navigator?.languages ?? [])
       : "en"),
     /** The widget's transport: it reads the flag from each policy answer and adds the
      * chat's language to ordinary sends. Every other request passes through as it was. */
@@ -290,7 +307,7 @@ export function createCryptoChatLanguage(workspace: string, apiUrl: string, load
         if (url.pathname === `${base}/auth/policy` && (init?.method ?? "GET") === "GET") {
           const response = await inner(input, init);
           if (response.ok)
-            void response.clone().json().then(
+            await response.clone().json().then(
               (answer: { cryptoChatLanguage?: unknown } | null) => policy(answer?.cryptoChatLanguage === true),
               () => {},
             );
@@ -305,7 +322,7 @@ export function createCryptoChatLanguage(workspace: string, apiUrl: string, load
         const send = state.enabled ? ordinary(url.pathname, init.body) : undefined;
         if (!send) return inner(input, init);
         const guess = first(url.pathname, send);
-        const code = (state.chosen ?? state.matched ?? guess?.code)?.code;
+        const code = (state.chosen ?? state.matched ?? guess?.code ?? campaign)?.code;
         // The visitor's text keeps its exact bytes; only the leading field is new.
         const sent = inner(input, code ? { ...init, body: `{"preferredLanguage":${JSON.stringify(code)},${init.body.slice(1)}` } : init);
         if (guess) void sent.then(response => response.ok ? keep(guess) : void (pending === guess && (pending = undefined)),

@@ -154,6 +154,8 @@
   "Could not check notifications. Try again.": "通知の設定を確認できませんでした。もう一度お試しください。",
   "Email settings could not open.": "メール設定を開けませんでした。",
   "Opening email options…": "メール通知の設定を開いています…",
+  "This chat is in testing.": "このチャットは試験運用中です。",
+  "Report a problem": "問題を報告する",
   "Report this answer": "この回答を報告",
   "You reported this answer": "この回答を報告しました",
   "What was wrong? (optional)": "どこに問題がありましたか？（任意）",

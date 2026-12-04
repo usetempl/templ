@@ -154,6 +154,8 @@
   "Could not check notifications. Try again.": "无法查看通知状态，请重试。",
   "Email settings could not open.": "无法打开邮件通知设置。",
   "Opening email options…": "正在打开邮件通知选项…",
+  "This chat is in testing.": "此聊天服务正在试用中。",
+  "Report a problem": "反馈问题",
   "Report this answer": "举报这条回答",
   "You reported this answer": "你已举报这条回答",
   "What was wrong? (optional)": "哪里有问题？（选填）",

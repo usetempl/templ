@@ -154,6 +154,8 @@
   "Could not check notifications. Try again.": "შეტყობინებების შემოწმება ვერ მოხერხდა. სცადეთ ხელახლა.",
   "Email settings could not open.": "ელფოსტის პარამეტრები ვერ გაიხსნა.",
   "Opening email options…": "ელფოსტის პარამეტრები იხსნება…",
+  "This chat is in testing.": "ეს ჩატი ჯერ საცდელ რეჟიმშია.",
+  "Report a problem": "პრობლემის შეტყობინება",
   "Report this answer": "ამ პასუხზე საჩივრის შეტანა",
   "You reported this answer": "ამ პასუხზე საჩივარი უკვე გაგზავნეთ",
   "What was wrong? (optional)": "რა იყო პრობლემა? (არასავალდებულო)",

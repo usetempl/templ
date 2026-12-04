@@ -286,7 +286,7 @@ export async function widgetMemberThreadRoute(
       );
     return null;
   }
-  if (context.method === "POST" && context.body.action === "report-answer")
+  if (context.method === "POST" && (context.body.action === "report-answer" || context.body.action === "report-problem"))
     return reportAnswer(storage, context, record, role, gate);
   if (
     context.method !== "POST" ||

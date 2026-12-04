@@ -29,7 +29,7 @@ export default async function SlugPage({ params, searchParams }: SlugPageProps) 
   if (!isNativeRoomSlug(slug.toLowerCase())) notFound();
   if (visitorLink(await searchParams)) {
     const workspace = await hostedWorkspace(slug.toLowerCase());
-    if (workspace) return <HostedSupportPage params={Promise.resolve({ workspace })} />;
+    if (workspace) return <HostedSupportPage params={Promise.resolve({ workspace })} searchParams={searchParams} />;
   }
   return (
     <div style={{ height: "100%", minHeight: 0 }}>

@@ -169,6 +169,8 @@ type StoredLabel = {
 /** A member's report of one AI answer. It names no reporter: the thread's
  * member is the only one who can file it. */
 export type StoredAnswerReport = {
+  issue?: string;
+  question?: number;
   message: number;
   at: number;
   reason: string | null;
@@ -307,6 +309,7 @@ export function storedAnswerReports(
       typeof report !== "object" ||
       !natural(report.message) ||
       report.message < 1 ||
+      (report.issue !== undefined && (typeof report.issue !== "string" || !/^[a-f0-9]{32}$/.test(report.issue))) ||
       seen.has(report.message) ||
       !natural(report.at) ||
       (report.reason !== null &&

@@ -1233,7 +1233,7 @@ function TeamQueue({
                     onOpen={selectionActive ? () => toggleCase(row.id) : () => onOpen(row.id, row)}
                   >
                       <span className={styles.rowMeta}>
-                        {reports.groups.has(row.id) && <span className={styles.tag}>Reported answer</span>}
+                        {reports.groups.has(row.id) && <span className={styles.tag}>{reports.groups.get(row.id)?.some(item => item.issue) ? "Chat problem" : "Reported answer"}</span>}
                         {chip && <span className={styles.tag} title={chip.text}>{chip.text}</span>}
                         {statusLabel && <span className={styles.tag}>{statusLabel}</span>}
                         {row.staffMessagesStopped && <span className={styles.tag}>{t("room.team.rowStopped")}</span>}

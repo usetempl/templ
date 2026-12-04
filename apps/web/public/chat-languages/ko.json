@@ -154,6 +154,8 @@
   "Could not check notifications. Try again.": "알림 상태를 확인하지 못했어요. 다시 시도해 주세요.",
   "Email settings could not open.": "이메일 설정을 열지 못했어요.",
   "Opening email options…": "이메일 설정을 여는 중…",
+  "This chat is in testing.": "이 채팅은 시범 운영 중이에요.",
+  "Report a problem": "문제 신고",
   "Report this answer": "이 답변 신고",
   "You reported this answer": "이 답변을 신고했어요",
   "What was wrong? (optional)": "어떤 문제가 있었나요? (선택 사항)",

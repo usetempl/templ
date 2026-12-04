@@ -154,6 +154,8 @@
   "Could not check notifications. Try again.": "Bildirimler kontrol edilemedi. Tekrar deneyin.",
   "Email settings could not open.": "E-posta ayarları açılamadı.",
   "Opening email options…": "E-posta seçenekleri açılıyor…",
+  "This chat is in testing.": "Bu sohbet test aşamasında.",
+  "Report a problem": "Sorun bildir",
   "Report this answer": "Bu yanıtı bildir",
   "You reported this answer": "Bu yanıtı bildirdiniz",
   "What was wrong? (optional)": "Sorun neydi? (isteğe bağlı)",

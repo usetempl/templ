@@ -154,6 +154,8 @@
   "Could not check notifications. Try again.": "Provjera obavijesti nije uspjela. Pokušaj ponovno.",
   "Email settings could not open.": "Otvaranje postavki e-pošte nije uspjelo.",
   "Opening email options…": "Otvaranje opcija e-pošte…",
+  "This chat is in testing.": "Ovaj je chat još u probnoj fazi.",
+  "Report a problem": "Prijavi poteškoću",
   "Report this answer": "Prijavi ovaj odgovor",
   "You reported this answer": "Ovaj je odgovor prijavljen",
   "What was wrong? (optional)": "Što nije bilo u redu? (neobavezno)",

@@ -154,6 +154,8 @@
   "Could not check notifications. Try again.": "Провера обавештења није успела. Покушајте поново.",
   "Email settings could not open.": "Подешавања обавештења е-поштом нису се отворила.",
   "Opening email options…": "Отварање опција за обавештења е-поштом…",
+  "This chat is in testing.": "Овај чет је још у пробној фази.",
+  "Report a problem": "Пријави проблем",
   "Report this answer": "Пријавите овај одговор",
   "You reported this answer": "Пријавили сте овај одговор",
   "What was wrong? (optional)": "У чему је био проблем? (није обавезно)",

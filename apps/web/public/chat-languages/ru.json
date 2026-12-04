@@ -154,6 +154,8 @@
   "Could not check notifications. Try again.": "Не удалось проверить, включены ли уведомления. Попробуйте ещё раз.",
   "Email settings could not open.": "Не удалось открыть настройки уведомлений по почте.",
   "Opening email options…": "Открываем настройки уведомлений по почте…",
+  "This chat is in testing.": "Этот чат работает в тестовом режиме.",
+  "Report a problem": "Сообщить о проблеме",
   "Report this answer": "Пожаловаться на ответ",
   "You reported this answer": "Вы пожаловались на этот ответ",
   "What was wrong? (optional)": "Что было не так? (необязательно)",

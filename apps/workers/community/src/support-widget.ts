@@ -1754,6 +1754,7 @@ const WIDGET_WORKFLOW_ACTIONS: readonly unknown[] = [
   "ask-person",
   "guest-email",
   "report-answer",
+  "report-problem",
 ];
 const WRITABLE =
   /^\/conversations\/(?:join|ask|tc-[0-9a-f]{32}\/(?:messages|resolve|stop|workflow))$/;

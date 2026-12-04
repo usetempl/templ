@@ -154,6 +154,8 @@
   "Could not check notifications. Try again.": "Ekki tókst að athuga tilkynningar. Reyndu aftur.",
   "Email settings could not open.": "Ekki tókst að opna tölvupóststillingar.",
   "Opening email options…": "Er að opna tölvupóststillingar…",
+  "This chat is in testing.": "Þetta spjall er í prófun.",
+  "Report a problem": "Tilkynna vandamál",
   "Report this answer": "Tilkynna þetta svar",
   "You reported this answer": "Þú tilkynntir þetta svar",
   "What was wrong? (optional)": "Hvað var að? (valfrjálst)",

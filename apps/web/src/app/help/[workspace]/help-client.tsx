@@ -29,6 +29,8 @@ const unsubscribed = () => () => {};
 export type HostedSupportChatProps = {
   workspace: string;
   name: string;
+  entryLanguage?: string;
+  entryStrings?: Readonly<Record<string, string>>;
   nonce?: string;
   frameRequired: boolean;
   verifiedSites?: string[];
@@ -39,10 +41,11 @@ type LanguageControls = {
   pickers: typeof cryptoLanguagePickers;
   localize: typeof localizeCryptoChat;
   voiceNotes: typeof cryptoVoiceNotes;
+  feedback: typeof import("@/lib/crypto-chat-feedback").cryptoChatFeedback;
 };
 
 export function HostedSupportChat({
-  workspace, name, nonce, frameRequired, verifiedSites = [], languageControls,
+  workspace, name, nonce, frameRequired, verifiedSites = [], languageControls, entryStrings, entryLanguage,
 }: HostedSupportChatProps & { languageControls?: LanguageControls }) {
   const release = useRelease();
   const signInNetworks = widgetSignInNetworks(release);
@@ -50,10 +53,11 @@ export function HostedSupportChat({
   const cryptoDesk = workspace === CRYPTO_SUPPORT_WORKSPACE;
   const language = languageControls?.store;
   const languageState = useSyncExternalStore(language?.subscribe ?? unsubscribed, () => language?.state, () => undefined);
-  const t = (text: CryptoChatString) => languageState?.strings.get(text) ?? text;
+  const opening = !languageState?.enabled ? entryStrings : undefined;
+  const t = (text: CryptoChatString) => languageState?.strings.get(text) ?? opening?.[text] ?? text;
   const foreign = languageState?.enabled && languageState.shown.code !== "en" ? languageState.shown : undefined;
 
-  const deskName = cryptoDeskName(foreign ? languageState?.strings : undefined);
+  const deskName = opening?.["Crypto Help Desk"] ?? cryptoDeskName(foreign ? languageState?.strings : undefined);
   useEffect(() => {
     if (!cryptoDesk || !foreign) return;
     const originalTitle = document.title;
@@ -136,6 +140,7 @@ export function HostedSupportChat({
         ...(!frameRequired && (ownSupport || cryptoDesk) ? {
           decorateOwnMenu: cryptoDesk ? (host, actions) => {
             const refresh = addCryptoChatMenu(host, actions, language?.t);
+            const feedback = languageControls?.feedback(host, actions, languageControls.store);
             const pickers = languageControls?.pickers(host, actions, languageControls.store);
             // Requests carry the same build id as this page's other widget requests.
             const voiceNotes = languageControls?.voiceNotes(
@@ -145,6 +150,7 @@ export function HostedSupportChat({
               refresh();
               pickers?.();
               voiceNotes?.();
+              feedback?.();
             };
           } : addOwnChatMenu,
         } : {}),
@@ -190,7 +196,7 @@ export function HostedSupportChat({
   }, [workspace, name, nonce, frameRequired, retry, signInNetworks, ownSupport, cryptoDesk, language, languageControls]);
   return (
     <SupportChatFrame workspace={workspace} accent={accent} label={cryptoDesk ? deskName : `Support for ${name}`}
-      siteAppearance={ownSupport} lang={foreign?.code} dir={foreign?.dir}>
+      siteAppearance={ownSupport} lang={foreign?.code ?? (opening ? entryLanguage : undefined)} dir={foreign?.dir}>
       {!cryptoDesk && state === "ready" && (
         <p className={styles.channelInfo}>
           {verifiedSites.length ? <>Verified sites{": "}{verifiedSites.map((site, i) => (
@@ -225,7 +231,7 @@ export function HostedSupportChat({
         cryptoDesk={cryptoDesk}
         logo={cryptoDesk ? CRYPTO_DESK.logo : undefined}
         reducedMotionLogo={cryptoDesk ? CRYPTO_DESK.stillLogo : undefined}
-        translate={foreign && (text => languageState?.strings.get(text) ?? text)}
+        translate={text => languageState?.strings.get(text) ?? opening?.[text] ?? text}
         retry={state === "failed" ? () => { setState("loading"); setRetry(value => !value); } : undefined} />}
       <div
         ref={container}

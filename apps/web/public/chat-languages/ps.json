@@ -154,6 +154,8 @@
   "Could not check notifications. Try again.": "خبرتیاوې و نه کتل شوې. بیا هڅه وکړئ.",
   "Email settings could not open.": "د برېښنالیک امستنې پرانیستل نه شوې.",
   "Opening email options…": "د برېښنالیک اختیارونه پرانیستل کېږي…",
+  "This chat is in testing.": "دا چټ لا د ازموینې په پړاو کې دی.",
+  "Report a problem": "ستونزه راپور کړئ",
   "Report this answer": "د دې ځواب راپور ورکړئ",
   "You reported this answer": "تاسو د دې ځواب راپور ورکړی دی",
   "What was wrong? (optional)": "څه ستونزه وه؟ (اختیاري)",

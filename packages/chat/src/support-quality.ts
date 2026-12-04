@@ -407,9 +407,10 @@ export const ANSWER_REPORT_LIMITS = {
   reviewedDays: 90,
 } as const;
 export type SupportAnswerReportItem = {
+  issue?: string;
   thread: string;
   seq: number;
-  /** The reported AI answer's message id in the thread. */
+  /** The numeric review key. For an answer report it is the AI message ID. */
   message: number;
   reportedAt: string;
   /** The user's own words. Owner and Admins only; never in another view,

@@ -154,6 +154,8 @@
   "Could not check notifications. Try again.": "Nuk arritëm t’i kontrollonim njoftimet. Provo përsëri.",
   "Email settings could not open.": "Cilësimet e emailit nuk u hapën.",
   "Opening email options…": "Po hapen opsionet e emailit…",
+  "This chat is in testing.": "Ky chat është ende në provë.",
+  "Report a problem": "Raporto një problem",
   "Report this answer": "Raporto këtë përgjigje",
   "You reported this answer": "E ke raportuar këtë përgjigje",
   "What was wrong? (optional)": "Çfarë problemi pati? (opsionale)",

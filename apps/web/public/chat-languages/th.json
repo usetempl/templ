@@ -154,6 +154,8 @@
   "Could not check notifications. Try again.": "ตรวจสอบการแจ้งเตือนไม่ได้ ลองอีกครั้ง",
   "Email settings could not open.": "เปิดการตั้งค่าอีเมลไม่ได้",
   "Opening email options…": "กำลังเปิดตัวเลือกอีเมล…",
+  "This chat is in testing.": "แชตนี้อยู่ระหว่างทดลองใช้งาน",
+  "Report a problem": "แจ้งปัญหา",
   "Report this answer": "รายงานคำตอบนี้",
   "You reported this answer": "คุณรายงานคำตอบนี้แล้ว",
   "What was wrong? (optional)": "คำตอบนี้มีปัญหาอะไร (ไม่บังคับ)",

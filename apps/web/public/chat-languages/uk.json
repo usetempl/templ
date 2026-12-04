@@ -154,6 +154,8 @@
   "Could not check notifications. Try again.": "Не вдалося перевірити сповіщення. Спробуйте ще раз.",
   "Email settings could not open.": "Не вдалося відкрити налаштування сповіщень електронною поштою.",
   "Opening email options…": "Відкриваємо налаштування сповіщень електронною поштою…",
+  "This chat is in testing.": "Цей чат працює в тестовому режимі.",
+  "Report a problem": "Повідомити про проблему",
   "Report this answer": "Поскаржитися на цю відповідь",
   "You reported this answer": "Ви поскаржилися на цю відповідь",
   "What was wrong? (optional)": "Що було не так? (необов’язково)",

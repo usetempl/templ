@@ -154,6 +154,8 @@
   "Could not check notifications. Try again.": "Չհաջողվեց ստուգել ծանուցումների կարգավիճակը։ Կրկին փորձեք։",
   "Email settings could not open.": "Չհաջողվեց բացել էլ. փոստի կարգավորումները։",
   "Opening email options…": "Էլ. փոստի ընտրանքները բացվում են…",
+  "This chat is in testing.": "Այս զրույցը դեռ փորձարկվում է։",
+  "Report a problem": "Հայտնել խնդրի մասին",
   "Report this answer": "Բողոքել այս պատասխանից",
   "You reported this answer": "Դուք բողոքել եք այս պատասխանից",
   "What was wrong? (optional)": "Ի՞նչն էր սխալ (ըստ ցանկության)",

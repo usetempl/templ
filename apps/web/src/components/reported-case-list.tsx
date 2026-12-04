@@ -188,7 +188,7 @@ export function ReportedCaseRow({
 }) {
   const first = items[0];
   const reason = items.find((item) => item.reason)?.reason;
-  const label = reason ?? `AI answer #${first.message}`;
+  const label = reason ?? (first.issue ? "Chat problem" : `AI answer #${first.message}`);
   return (
     <InboxCaseRow
       label={label}
@@ -200,8 +200,8 @@ export function ReportedCaseRow({
       <span className={styles.rowMeta}>
         <span className={styles.tag}>
           {items.length > 1
-            ? `${items.length} reported answers`
-            : "Reported answer"}
+            ? `${items.length} ${items.some((item) => item.issue) ? "reports" : "reported answers"}`
+            : first.issue ? "Chat problem" : "Reported answer"}
         </span>
       </span>
     </InboxCaseRow>
@@ -296,7 +296,7 @@ export function ReportedCaseList({
                 {items.map((item) => (
                   <li key={reportId(item)}>
                     <p>
-                      <strong>Answer #{item.message}</strong> ·{" "}
+                      <strong>{item.issue ? "Chat problem" : `Answer #${item.message}`}</strong> ·{" "}
                       {copy.reportedOn(day(item.reportedAt))}
                     </p>
                     <p>{item.reason ?? copy.reportNoReason}</p>

@@ -154,6 +154,8 @@
   "Could not check notifications. Try again.": "Impossible de vérifier l’état des notifications. Réessayez.",
   "Email settings could not open.": "Impossible d’ouvrir les paramètres de notification par e-mail.",
   "Opening email options…": "Ouverture des paramètres de notification par e-mail…",
+  "This chat is in testing.": "Ce chat est en phase de test.",
+  "Report a problem": "Signaler un problème",
   "Report this answer": "Signaler cette réponse",
   "You reported this answer": "Vous avez signalé cette réponse",
   "What was wrong? (optional)": "Quel était le problème ? (facultatif)",
